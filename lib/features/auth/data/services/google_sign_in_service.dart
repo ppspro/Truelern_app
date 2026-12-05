@@ -8,6 +8,9 @@ class GoogleSignInService {
     : _googleSignIn =
           googleSignIn ??
           GoogleSignIn(
+            clientId: const String.fromEnvironment('GOOGLE_IOS_CLIENT_ID').isEmpty
+                ? null
+                : const String.fromEnvironment('GOOGLE_IOS_CLIENT_ID'),
             serverClientId: '765360296728-9djdevn7k3vle3k4hjc0naq5k6el4s9e.apps.googleusercontent.com',
             scopes: const ['email', 'profile'],
           );
