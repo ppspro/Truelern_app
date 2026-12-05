@@ -1,0 +1,191 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../core/router/route_paths.dart';
+
+/// The single bottom navigation surface used by the authenticated parent app.
+///
+/// The shell passes its [selectedIndex] and branch callback so each tab keeps
+/// its own navigation stack. Standalone parent pages derive the active tab from
+/// their route and use the same destinations, spacing, colors and motion.
+class ParentBottomNavBar extends StatelessWidget {
+  const ParentBottomNavBar({super.key, this.selectedIndex, this.onTabSelected});
+
+  final int? selectedIndex;
+  final ValueChanged<int>? onTabSelected;
+
+  static const _items = <_ParentNavItem>[
+    _ParentNavItem(
+      label: 'Home',
+      icon: Icons.home_outlined,
+      activeIcon: Icons.home_rounded,
+      route: AppRoutePaths.parentDashboard,
+    ),
+    _ParentNavItem(
+      label: 'My Classes',
+      icon: Icons.school_outlined,
+      activeIcon: Icons.school_rounded,
+      route: AppRoutePaths.parentClasses,
+    ),
+    _ParentNavItem(
+      label: 'Assignments',
+      icon: Icons.assignment_outlined,
+      activeIcon: Icons.assignment_rounded,
+      route: AppRoutePaths.parentAssignments,
+    ),
+    _ParentNavItem(
+      label: 'Profile',
+      icon: Icons.person_outline_rounded,
+      activeIcon: Icons.person_rounded,
+      route: AppRoutePaths.parentProfile,
+    ),
+  ];
+
+  int _routeIndex(BuildContext context) {
+    if (selectedIndex != null) {
+      return selectedIndex!.clamp(0, _items.length - 1);
+    }
+
+    try {
+      final path = GoRouterState.of(context).uri.path;
+      if (path.startsWith(AppRoutePaths.parentClasses)) return 1;
+      if (path.startsWith(AppRoutePaths.parentAssignments)) return 2;
+      if (path.startsWith(AppRoutePaths.parentProfile) ||
+          path.startsWith('/parent/security') ||
+          path == AppRoutePaths.accountSettings ||
+          path == AppRoutePaths.parentInvoices ||
+          path == AppRoutePaths.parentCertificates ||
+          path == AppRoutePaths.parentCounselor ||
+          path == AppRoutePaths.achievements) {
+        return 3;
+      }
+    } catch (_) {
+      // Isolated widget tests may render the bar without a GoRouter.
+    }
+    return 0;
+  }
+
+  void _select(BuildContext context, int index) {
+    if (onTabSelected != null) {
+      onTabSelected!(index);
+      return;
+    }
+    context.go(_items[index].route);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final currentIndex = _routeIndex(context);
+
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Color(0xCCFAF8FF),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24),
+              topRight: Radius.circular(24),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Color(0x0A000000),
+                blurRadius: 20,
+                offset: Offset(0, -4),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            top: false,
+            child: SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  for (var index = 0; index < _items.length; index++)
+                    Expanded(
+                      child: _ParentNavButton(
+                        item: _items[index],
+                        selected: currentIndex == index,
+                        onTap: () => _select(context, index),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ParentNavItem {
+  const _ParentNavItem({
+    required this.label,
+    required this.icon,
+    required this.activeIcon,
+    required this.route,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData activeIcon;
+  final String route;
+}
+
+class _ParentNavButton extends StatelessWidget {
+  const _ParentNavButton({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _ParentNavItem item;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? const Color(0xFF0037B1) : const Color(0xFF747686);
+
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      child: InkWell(
+        key: Key('parent_nav_${item.label.toLowerCase().replaceAll(' ', '_')}'),
+        onTap: onTap,
+        splashColor: const Color(0xFF0037B1).withValues(alpha: 0.08),
+        highlightColor: Colors.transparent,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                selected ? item.activeIcon : item.icon,
+                size: 22,
+                color: color,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                item.label,
+                style: GoogleFonts.hankenGrotesk(
+                  color: color,
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  height: 16 / 13,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
