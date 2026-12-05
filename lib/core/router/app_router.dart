@@ -306,12 +306,6 @@ final routerProvider = Provider<GoRouter>((ref) {
         },
       ),
 
-      // 2b. Parent Alias Route (redirects /parent to /parent/dashboard)
-      GoRoute(
-        path: AppRoutePaths.parent,
-        redirect: (context, state) => AppRoutePaths.parentDashboard,
-      ),
-
       // 3. Parent Experience Shell (StatefulShellRoute for persistent bottom nav)
       StatefulShellRoute.indexedStack(
         parentNavigatorKey: rootNavigatorKey,
