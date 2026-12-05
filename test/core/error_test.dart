@@ -76,5 +76,24 @@ void main() {
       expect(failure.statusCode, 500);
       expect(failure.message, 'Internal server error');
     });
+
+    test('maps HTTP 503 to a service-unavailable message', () {
+      final dioException = DioException(
+        requestOptions: RequestOptions(path: '/auth/login'),
+        type: DioExceptionType.badResponse,
+        response: Response(
+          requestOptions: RequestOptions(path: '/auth/login'),
+          statusCode: 503,
+          data: '<html>Service Unavailable</html>',
+        ),
+      );
+      final failure = ErrorHandler.fromDioException(dioException);
+      expect(failure, isA<ServerFailure>());
+      expect(failure.statusCode, 503);
+      expect(
+        failure.message,
+        'TrueLern service is temporarily unavailable. Please try again shortly.',
+      );
+    });
   });
 }

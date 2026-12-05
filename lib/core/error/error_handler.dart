@@ -31,6 +31,13 @@ abstract final class ErrorHandler {
         final statusCode = dioException.response?.statusCode;
         final responseData = dioException.response?.data;
 
+        if (statusCode == 502 || statusCode == 503 || statusCode == 504) {
+          return ServerFailure(
+            'TrueLern service is temporarily unavailable. Please try again shortly.',
+            statusCode: statusCode,
+          );
+        }
+
         final message =
             _extractMessage(responseData) ??
             dioException.message ??
