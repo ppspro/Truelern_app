@@ -51,7 +51,9 @@ class AuthInterceptor extends QueuedInterceptor {
         requestPath.contains('/auth/mobile/logout') ||
         requestPath.contains('/auth/forgot-password');
 
-    if (response?.statusCode == 401 && !isAuthEndpoint) {
+    final hasRetriedRequest = err.requestOptions.extra['authRetry'] == true;
+
+    if (response?.statusCode == 401 && !isAuthEndpoint && !hasRetriedRequest) {
       try {
         final refreshToken = await storageService.getRefreshToken();
         if (refreshToken != null && refreshToken.isNotEmpty) {
@@ -93,6 +95,7 @@ class AuthInterceptor extends QueuedInterceptor {
 
             // Retry original request with newly rotated token
             final retryOptions = err.requestOptions;
+            retryOptions.extra['authRetry'] = true;
             retryOptions.headers[ApiConstants.authorizationHeader] =
                 '${ApiConstants.bearerPrefix}$newAccessToken';
 

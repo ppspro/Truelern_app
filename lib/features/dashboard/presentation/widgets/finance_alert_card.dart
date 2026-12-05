@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/router/route_paths.dart';
 
 /// Shows outstanding tuition balance from the dashboard API response.
 ///
@@ -87,17 +89,29 @@ class FinanceAlertCard extends StatelessWidget {
             ),
           ),
           if (hasBalance)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.error,
+            Semantics(
+              button: true,
+              label: 'View invoices',
+              child: InkWell(
+                key: const Key('finance_view_invoices_button'),
                 borderRadius: BorderRadius.circular(8),
-              ),
-              child: Text(
-                'View',
-                style: AppTypography.bodySmall.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w600,
+                onTap: () => context.push(AppRoutePaths.parentInvoices),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.error,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    'View',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
                 ),
               ),
             ),

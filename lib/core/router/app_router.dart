@@ -46,6 +46,7 @@ import '../../features/finance/domain/entities/invoice_entity.dart';
 import '../../features/dashboard/presentation/screens/parent_messages_screen.dart';
 import '../../features/dashboard/presentation/screens/parent_notifications_screen.dart';
 import '../../features/dashboard/presentation/screens/parent_account_settings_screen.dart';
+import '../../features/dashboard/presentation/screens/parent_achievements_screen.dart';
 import '../../features/assessments/domain/entities/assessment_attempt_details_entity.dart';
 import '../../features/assessments/presentation/screens/parent_assessments_screen.dart';
 import '../../features/assessments/presentation/screens/assessment_runner_screen.dart';
@@ -565,7 +566,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutePaths.achievements,
         name: AppRouteNames.achievements,
-        builder: (context, state) => const ParentAssessmentsScreen(),
+        builder: (context, state) => const ParentAchievementsScreen(),
       ),
       GoRoute(
         path: AppRoutePaths.learningProgress,

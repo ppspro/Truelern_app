@@ -107,11 +107,14 @@ class ParentHamburgerDrawer extends ConsumerWidget {
       return 'Learning Progress';
     }
     // 5. Assessments: /parent/assessments
-    if (path.startsWith(AppRoutePaths.assessments) ||
-        path.startsWith(AppRoutePaths.achievements)) {
+    if (path.startsWith(AppRoutePaths.assessments)) {
       return 'Assessments';
     }
-    // 5b. Certificates: /parent/certificates
+    // 5b. Achievements: /parent/achievements
+    if (path.startsWith(AppRoutePaths.achievements)) {
+      return 'Achievements';
+    }
+    // 5c. Certificates: /parent/certificates
     if (path.startsWith(AppRoutePaths.parentCertificates)) {
       return 'Certificates';
     }
@@ -396,6 +399,21 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                         context,
                         AppRoutePaths.assessments,
                         'Assessments',
+                        currentPath,
+                        effectiveActiveItem,
+                      ),
+                    ),
+                    _buildMenuItem(
+                      context: context,
+                      label: 'Achievements',
+                      iconSvg: _svgAssessments,
+                      iconWidth: 18,
+                      iconHeight: 18,
+                      isActive: effectiveActiveItem == 'Achievements',
+                      onTap: () => _navigate(
+                        context,
+                        AppRoutePaths.achievements,
+                        'Achievements',
                         currentPath,
                         effectiveActiveItem,
                       ),
