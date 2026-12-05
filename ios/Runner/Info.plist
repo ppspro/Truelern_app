@@ -18,6 +18,8 @@
 	<string>truelearn</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>GIDClientID</key>
+	<string>765360296728-n98nmrlmtshlpucqracd6amu08s9156p.apps.googleusercontent.com</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
@@ -26,6 +28,23 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>TrueLern uses the camera when you choose to capture or upload learning content.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>TrueLern saves content to your photo library when you choose to export it.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>TrueLern uses your photo library when you choose to upload learning content.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.765360296728-n98nmrlmtshlpucqracd6amu08s9156p</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

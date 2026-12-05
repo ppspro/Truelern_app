@@ -1,0 +1,33 @@
+name: iOS App Store release (signed)
+
+# This workflow is intentionally separate from the unsigned BrowserStack build.
+# Enable it only after configuring Apple Developer signing secrets.
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+      # Restore the certificate, provisioning profile, ExportOptions.plist, and
+      # signed `flutter build ipa` steps here when Apple Developer credentials
+      # are available. The unsigned workflow never needs these secrets.
+      - name: Signed build not enabled
+        run: |
+          echo "Configure Apple signing before enabling the App Store build."
+          exit 1

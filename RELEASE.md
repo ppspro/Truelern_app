@@ -2,9 +2,15 @@
 
 The production app identifier is `com.truelern.app` and the current release is `1.0.1 (2)`.
 
-## iOS IPA
+## iOS BrowserStack IPA
 
-The GitHub Actions workflow at `.github/workflows/ios-release.yml` runs on a macOS runner for manual dispatches and `v*` tags. It intentionally fails before building if App Store signing secrets are missing. Configure these repository secrets:
+`.github/workflows/ios-release.yml` builds an unsigned release app on `macos-latest` with `flutter build ios --release --no-codesign`, packages `Runner.app` under `Payload/`, and uploads `Truelern-unsigned.ipa` as a workflow artifact. It requires no Apple Developer account, certificate, provisioning profile, or team ID. This artifact is intended for BrowserStack App Live testing and is not suitable for App Store distribution.
+
+`IOS_GOOGLE_CLIENT_ID` is optional for the unsigned workflow because the verified iOS client ID and reversed URL scheme are also present in `ios/Runner/Info.plist`; setting the secret lets CI pass the same value to Dart at build time.
+
+## Signed App Store IPA
+
+The placeholder workflow at `.github/workflows/ios-app-store-release.yml` is kept separate and intentionally fails until Apple Developer signing is configured. When enabled, configure these repository secrets:
 
 - `IOS_CERTIFICATE_BASE64`: base64 of the Apple Distribution `.p12` certificate
 - `IOS_CERTIFICATE_PASSWORD`: password for that `.p12`
