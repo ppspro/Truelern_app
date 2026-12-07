@@ -24,6 +24,53 @@ final programDetailsProvider =
             : body;
         return ProgramDetailsEntity.fromJson(data);
       } catch (_) {
-        return null;
+        // Some production accounts currently receive HTTP 500 from the
+        // aggregate /program endpoint even though the canonical academics and
+        // progress endpoints are healthy. Keep Topic Detail functional by
+        // composing the fields that those endpoints expose.
+        try {
+          final academicsResponse = await apiClient.get<Map<String, dynamic>>(
+            '/parent/children/$childStudentId/academics',
+          );
+          final academicsBody = academicsResponse.data;
+          final academicsData = academicsBody?['data'];
+          final courses = academicsData is Map<String, dynamic>
+              ? academicsData['courses']
+              : null;
+          final course = courses is List && courses.isNotEmpty
+              ? courses.first
+              : null;
+
+          if (course is! Map<String, dynamic>) return null;
+
+          double? progress;
+          try {
+            final progressResponse =
+                await apiClient.get<Map<String, dynamic>>(
+                  '/parent/children/$childStudentId/progress',
+                );
+            final progressData = progressResponse.data?['data'];
+            final rawProgress = progressData is Map<String, dynamic>
+                ? progressData['overallCompletion']
+                : null;
+            progress = rawProgress is num
+                ? rawProgress.toDouble()
+                : double.tryParse(rawProgress?.toString() ?? '');
+          } catch (_) {
+            // Course details remain useful when only the progress request fails.
+          }
+
+          return ProgramDetailsEntity(
+            programId: course['id']?.toString(),
+            courseId: course['id']?.toString(),
+            courseName: course['name']?.toString(),
+            courseCode: course['code']?.toString(),
+            level: course['difficulty']?.toString(),
+            duration: course['duration']?.toString(),
+            progress: progress,
+          );
+        } catch (_) {
+          return null;
+        }
       }
     });
