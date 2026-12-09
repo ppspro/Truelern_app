@@ -9,6 +9,7 @@ import '../../../auth/presentation/controllers/auth_state.dart';
 import '../controllers/parent_profile_controller.dart';
 import '../controllers/parent_profile_state.dart';
 import '../controllers/children_controller.dart';
+import '../widgets/parent_hamburger_drawer.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 
 /// Parent Profile Screen.
@@ -76,6 +77,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
 
     return Scaffold(
       key: const Key('parent_profile_screen'),
+      drawer: const ParentHamburgerDrawer(),
       // No AppBar here — the shell screen suppresses its AppBar for this tab
       // and we build a custom one embedded in the body below.
       backgroundColor: const Color(0xFFF5F7FA),
@@ -134,51 +136,52 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
     );
   }
 
-  /// TopAppBar: hamburger left, "Profile" center (24px Bold white),
-  /// edit button right (blue bg, pencil icon, rounded-8).
+  /// TopAppBar: hamburger left, "Profile" center, notifications right.
   Widget _buildTopAppBar(BuildContext context) {
     return SizedBox(
       height: 56,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Hamburger — Node 76:1715
-          InkWell(
-            key: const Key('profile_menu_button'),
-            borderRadius: BorderRadius.circular(999),
-            onTap: () => Scaffold.maybeOf(context)?.openDrawer(),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 15),
-              child: _HamburgerIcon(color: Colors.white),
+          SizedBox(
+            width: 48,
+            child: InkWell(
+              key: const Key('profile_menu_button'),
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => Scaffold.maybeOf(context)?.openDrawer(),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 8, 8, 15),
+                child: _HamburgerIcon(color: Colors.white),
+              ),
             ),
           ),
 
           // "Profile" title — Node 76:1718/76:1719
-          Text(
-            'Profile',
-            style: GoogleFonts.hankenGrotesk(
-              fontSize: 25.5,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-              height: 32 / 24,
+          Expanded(
+            child: Center(
+              child: Text(
+                'Profile',
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 25.5,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  height: 32 / 24,
+                ),
+              ),
             ),
           ),
 
-          // Edit button — Node 76:1720 (blue bg, pencil icon)
-          InkWell(
-            borderRadius: BorderRadius.circular(8),
-            onTap: () =>
-                GoRouter.of(context).push(AppRoutePaths.parentPersonalInfo),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(8, 8, 8, 12),
-              decoration: BoxDecoration(
-                color: const Color(0x660037B1), // rgba(0,55,177,0.4)
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: const Icon(
-                Icons.edit_rounded,
+          // Notifications replace the duplicate header edit affordance.
+          SizedBox(
+            width: 48,
+            child: IconButton(
+              key: const Key('profile_bell_button'),
+              tooltip: 'Notifications',
+              onPressed: () => context.push(AppRoutePaths.notifications),
+              icon: const Icon(
+                Icons.notifications_none_rounded,
                 color: Colors.white,
-                size: 14,
+                size: 24,
               ),
             ),
           ),

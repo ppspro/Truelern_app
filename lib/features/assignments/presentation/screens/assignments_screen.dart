@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/route_paths.dart';
 import '../../../dashboard/domain/entities/child_entity.dart';
 import '../../../dashboard/presentation/controllers/children_controller.dart';
 import '../../../dashboard/presentation/controllers/children_state.dart';
+import '../../../dashboard/presentation/widgets/parent_hamburger_drawer.dart';
 import '../../../classes/presentation/widgets/classes_student_selector.dart';
 import '../../domain/entities/assignment_entity.dart';
 import '../controllers/assignments_controller.dart';
@@ -123,6 +125,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
 
     return Scaffold(
       key: const Key('assignments_screen'),
+      drawer: const ParentHamburgerDrawer(),
       backgroundColor: Colors.transparent,
       body: Stack(
         children: [
@@ -267,12 +270,7 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
               size: 24,
             ),
             onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('No new notifications'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              );
+              context.push(AppRoutePaths.notifications);
             },
             tooltip: 'Notifications',
           ),

@@ -15,6 +15,7 @@ import '../widgets/child_selector_row.dart';
 import '../widgets/dashboard_skeleton.dart';
 import '../widgets/featured_class_card.dart';
 import '../widgets/my_learning_section.dart';
+import '../widgets/parent_hamburger_drawer.dart';
 import '../controllers/children_controller.dart';
 import '../controllers/children_state.dart';
 import '../controllers/dashboard_controller.dart';
@@ -269,6 +270,7 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
 
     return Scaffold(
       key: const Key('parent_dashboard_screen'),
+      drawer: const ParentHamburgerDrawer(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -469,14 +471,26 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
             tooltip: 'Menu',
           ),
 
-          // "Dashboard" title — Node 76:3505
-          Text(
-            'Dashboard',
-            style: AppTypography.displayLarge.copyWith(
-              fontSize: 25.5,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
-              letterSpacing: -0.5,
+          // Brand wordmark keeps the dashboard header visually consistent
+          // with the drawer and the rest of the TrueLern experience.
+          Expanded(
+            child: Center(
+              child: Image.asset(
+                'assets/images/truelern_logo_header.png',
+                width: 132,
+                height: 36,
+                fit: BoxFit.contain,
+                semanticLabel: 'TrueLern',
+                errorBuilder: (context, error, stackTrace) => Text(
+                  'TrueLern',
+                  style: AppTypography.displayLarge.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF1A1B23),
+                    letterSpacing: -0.5,
+                  ),
+                ),
+              ),
             ),
           ),
 

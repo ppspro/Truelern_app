@@ -16,6 +16,7 @@ analyzer:
     - windows/**
     - web/**
     - ios/**
+    - _backend_source_20261205/**
 
 linter:
   # The lint rules applied to this project can be customized in the

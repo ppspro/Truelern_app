@@ -6,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../dashboard/domain/entities/child_entity.dart';
 import '../../../dashboard/presentation/controllers/children_controller.dart';
 import '../../../dashboard/presentation/controllers/children_state.dart';
+import '../../../dashboard/presentation/widgets/parent_hamburger_drawer.dart';
 import '../../domain/entities/class_entity.dart';
 import '../controllers/classes_controller.dart';
 import '../controllers/classes_state.dart';
@@ -262,6 +263,7 @@ class _ParentClassesScreenState extends ConsumerState<ParentClassesScreen> {
 
     return Scaffold(
       key: const Key('parent_classes_screen'),
+      drawer: const ParentHamburgerDrawer(),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

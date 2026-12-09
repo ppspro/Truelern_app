@@ -130,6 +130,15 @@ class FakeAuthRepository implements AuthRepository {
       );
 
   @override
+  Future<Map<String, dynamic>> getAccountDeletionPrecheck() async => {};
+
+  @override
+  Future<Map<String, dynamic>> deleteAccount({
+    required String confirmPhrase,
+    String? password,
+  }) async => {'success': true};
+
+  @override
   Future<void> logout() async {
     logoutCalled = true;
     currentUserId = null;
