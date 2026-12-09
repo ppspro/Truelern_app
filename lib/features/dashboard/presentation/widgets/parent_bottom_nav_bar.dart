@@ -54,12 +54,17 @@ class ParentBottomNavBar extends StatelessWidget {
       if (path.startsWith(AppRoutePaths.parentClasses)) return 1;
       if (path.startsWith(AppRoutePaths.parentAssignments)) return 2;
       if (path.startsWith(AppRoutePaths.parentProfile) ||
+          path.startsWith(AppRoutePaths.myChildren) ||
           path.startsWith('/parent/security') ||
-          path == AppRoutePaths.accountSettings ||
-          path == AppRoutePaths.parentInvoices ||
-          path == AppRoutePaths.parentCertificates ||
-          path == AppRoutePaths.parentCounselor ||
-          path == AppRoutePaths.achievements) {
+          path.startsWith(AppRoutePaths.accountSettings) ||
+          path.startsWith(AppRoutePaths.parentInvoices) ||
+          path.startsWith(AppRoutePaths.parentMessages) ||
+          path.startsWith(AppRoutePaths.notifications) ||
+          path.startsWith(AppRoutePaths.assessments) ||
+          path.startsWith(AppRoutePaths.learningProgress) ||
+          path.startsWith(AppRoutePaths.parentCertificates) ||
+          path.startsWith(AppRoutePaths.parentCounselor) ||
+          path.startsWith(AppRoutePaths.achievements)) {
         return 3;
       }
     } catch (_) {
