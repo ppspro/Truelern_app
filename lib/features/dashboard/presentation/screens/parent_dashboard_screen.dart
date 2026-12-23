@@ -347,9 +347,11 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
       greetingName = activeChild?.firstName ?? '';
     }
 
+    // Keep the student-specific dashboard greeting from the reference app.
+    // The name remains API-driven through the active child selection.
     final greetingText = greetingName.isNotEmpty
-        ? 'Hi, $greetingName'
-        : 'Welcome';
+        ? 'Hi, $greetingName! Let\'s go on today\'s adventure!'
+        : 'Welcome! Let\'s go on today\'s adventure!';
 
     final shouldCheckChildStatus =
         !isStudent &&
@@ -552,9 +554,9 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                                   Text(
                                     greetingText,
                                     style: AppTypography.displayLarge.copyWith(
-                                      fontSize: 32,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: -0.75,
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.5,
                                       color: context.themed(
                                         const Color(0xFF1A1B23),
                                         AppDarkColors.textPrimary,
