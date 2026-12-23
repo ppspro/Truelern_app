@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/app_router.dart' show rootNavigatorKey;
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/controllers/auth_state.dart';
@@ -510,7 +511,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
   }
 
   Future<void> _showThemePicker(BuildContext context) async {
-    final selected = await showModalBottomSheet<ThemeMode>(
+    final selected = await AppMotion.showSmoothBottomSheet<ThemeMode>(
       context: context,
       backgroundColor: context.appColors.surface,
       showDragHandle: true,

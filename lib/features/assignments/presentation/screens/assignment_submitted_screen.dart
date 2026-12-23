@@ -12,6 +12,7 @@ import '../controllers/assignment_submission_controller.dart';
 import '../widgets/assignments_skeleton.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../../core/widgets/clean_rich_text.dart';
 
@@ -112,7 +113,9 @@ class _AssignmentSubmittedScreenState
         }
       },
       child: Scaffold(
-        body: Stack(
+        body: ConfettiBurstOverlay(
+          enabled: !isLoading && !isError,
+          child: Stack(
         children: [
           // Background Gradient matching TrueLern Figma canvas (Node 76:2611)
           Container(
@@ -149,9 +152,11 @@ class _AssignmentSubmittedScreenState
                         ? _buildLoadingSkeleton()
                         : (isError
                               ? _buildErrorState(subState.errorMessage)
-                                : _buildSubmittedContent(
-                                    currentAssignment,
-                                    subState,
+                                : ScalePopReveal(
+                                    child: _buildSubmittedContent(
+                                      currentAssignment,
+                                      subState,
+                                    ),
                                   )),
                     ),
                   ),
@@ -159,6 +164,7 @@ class _AssignmentSubmittedScreenState
               ),
             ),
           ],
+        ),
         ),
       ),
     );

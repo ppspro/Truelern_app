@@ -61,6 +61,7 @@ import '../../features/dashboard/domain/entities/demo_booking_entity.dart';
 import '../../features/certificates/presentation/screens/certificates_screen.dart';
 import '../../features/counselor/presentation/screens/counselor_screen.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_motion.dart';
 import '../theme/app_typography.dart';
 import 'route_names.dart';
 
@@ -545,7 +546,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutePaths.assessmentRunner,
         name: AppRouteNames.assessmentRunner,
-        builder: (context, state) {
+        pageBuilder: (context, state) => buildHorizontalSlidePage(state: state, child: Builder(builder: (context) {
           if (state.extra is AssessmentAttemptDetailsEntity) {
             return AssessmentRunnerScreen(
               attemptDetails: state.extra as AssessmentAttemptDetailsEntity,
@@ -561,7 +562,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             studentName: extra['studentName'] as String?,
             redirectUrl: extra['redirectUrl'] as String?,
           );
-        },
+        })),
       ),
       GoRoute(
         path: AppRoutePaths.achievements,
@@ -595,20 +596,20 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutePaths.currentProgram,
         name: AppRouteNames.currentProgram,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) => const CurrentProgramScreen(),
+        pageBuilder: (context, state) => buildContainerTransformPage(state: state, child: const CurrentProgramScreen()),
       ),
       // Full-screen Topic Detail Route
       GoRoute(
         path: AppRoutePaths.topicDetail,
         name: AppRouteNames.topicDetail,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final extra = state.extra;
           final topicTitle = extra is String
               ? extra
               : (extra is Map ? extra['topicTitle']?.toString() : null);
           final topicId = extra is Map ? extra['topicId']?.toString() : null;
-          return TopicDetailScreen(topicTitle: topicTitle, topicId: topicId);
+          return buildContainerTransformPage(state: state, child: TopicDetailScreen(topicTitle: topicTitle, topicId: topicId));
         },
       ),
       // Full-screen Class Details Route with sub-routes
@@ -616,31 +617,31 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutePaths.classDetails,
         name: AppRouteNames.classDetails,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final classId = state.pathParameters['classId'] ?? '';
           final session = state.extra is ClassEntity
               ? state.extra as ClassEntity
               : null;
-          return ClassDetailsScreen(classId: classId, session: session);
+          return buildContainerTransformPage(state: state, child: ClassDetailsScreen(classId: classId, session: session));
         },
         routes: [
           GoRoute(
             path: 'preview',
             name: AppRouteNames.classPreview,
             parentNavigatorKey: rootNavigatorKey,
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final classId = state.pathParameters['classId'] ?? '';
               final session = state.extra is ClassEntity
                   ? state.extra as ClassEntity
                   : null;
-              return ClassPreviewScreen(classId: classId, session: session);
+              return buildHorizontalSlidePage(state: state, child: ClassPreviewScreen(classId: classId, session: session));
             },
           ),
           GoRoute(
             path: 'joining',
             name: AppRouteNames.joiningClass,
             parentNavigatorKey: rootNavigatorKey,
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final classId = state.pathParameters['classId'] ?? '';
               ClassEntity? session;
               String? childStudentId;
@@ -653,18 +654,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                 childStudentId = map['childStudentId'] as String?;
               }
 
-              return JoiningClassScreen(
+              return buildHorizontalSlidePage(state: state, child: JoiningClassScreen(
                 classId: classId,
                 session: session,
                 childStudentId: childStudentId,
-              );
+              ));
             },
           ),
           GoRoute(
             path: 'live',
             name: AppRouteNames.liveClassroom,
             parentNavigatorKey: rootNavigatorKey,
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final classId = state.pathParameters['classId'] ?? '';
               ClassEntity? session;
               ClassJoinEntity? joinData;
@@ -683,21 +684,21 @@ final routerProvider = Provider<GoRouter>((ref) {
                 booking = map['booking'] as DemoBookingEntity?;
               }
 
-              return LiveClassroomScreen(
+              return buildHorizontalSlidePage(state: state, child: LiveClassroomScreen(
                 classId: classId,
                 session: session,
                 joinData: joinData,
                 childStudentId: childStudentId,
                 fromDemo: fromDemo,
                 booking: booking,
-              );
+              ));
             },
           ),
           GoRoute(
             path: 'summary',
             name: AppRouteNames.classSummary,
             parentNavigatorKey: rootNavigatorKey,
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final classId = state.pathParameters['classId'] ?? '';
               ClassEntity? session;
               String? childStudentId;
@@ -708,11 +709,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 session = map['session'] as ClassEntity?;
                 childStudentId = map['childStudentId'] as String?;
               }
-              return ClassSummaryScreen(
+              return buildHorizontalSlidePage(state: state, child: ClassSummaryScreen(
                 classId: classId,
                 session: session,
                 childStudentId: childStudentId,
-              );
+              ));
             },
           ),
         ],
@@ -722,47 +723,47 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: AppRoutePaths.assignmentDetails,
         name: AppRouteNames.assignmentDetails,
         parentNavigatorKey: rootNavigatorKey,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final assignmentId = state.pathParameters['assignmentId'] ?? '';
           final assignment = state.extra is AssignmentEntity
               ? state.extra as AssignmentEntity
               : null;
-          return AssignmentSubmissionScreen(
+          return buildContainerTransformPage(state: state, child: AssignmentSubmissionScreen(
             assignmentId: assignmentId,
             assignment: assignment,
             showAllStatesOverview: false,
-          );
+          ));
         },
         routes: [
           GoRoute(
             path: 'submission',
             name: AppRouteNames.assignmentSubmission,
             parentNavigatorKey: rootNavigatorKey,
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final assignmentId = state.pathParameters['assignmentId'] ?? '';
               final assignment = state.extra is AssignmentEntity
                   ? state.extra as AssignmentEntity
                   : null;
-              return AssignmentSubmissionScreen(
+              return buildHorizontalSlidePage(state: state, child: AssignmentSubmissionScreen(
                 assignmentId: assignmentId,
                 assignment: assignment,
                 showAllStatesOverview: false,
-              );
+              ));
             },
           ),
           GoRoute(
             path: 'submitted',
             name: AppRouteNames.assignmentSubmitted,
             parentNavigatorKey: rootNavigatorKey,
-            builder: (context, state) {
+            pageBuilder: (context, state) {
               final assignmentId = state.pathParameters['assignmentId'] ?? '';
               final assignment = state.extra is AssignmentEntity
                   ? state.extra as AssignmentEntity
                   : null;
-              return AssignmentSubmittedScreen(
+              return buildHorizontalSlidePage(state: state, child: AssignmentSubmittedScreen(
                 assignmentId: assignmentId,
                 assignment: assignment,
-              );
+              ));
             },
           ),
         ],

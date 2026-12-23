@@ -102,7 +102,10 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
             }
             Navigator.of(context).maybePop();
           },
-          child: widget.navigationShell,
+          child: TabFadeThrough(
+            activeIndex: currentIndex,
+            child: widget.navigationShell,
+          ),
         ),
       ),
       bottomNavigationBar: _buildBottomNav(currentIndex),

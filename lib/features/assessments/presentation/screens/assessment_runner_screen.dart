@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../data/repositories/assessments_repository_impl.dart';
 import '../../domain/entities/assessment_attempt_details_entity.dart';
 import '../../domain/entities/assessment_question_entity.dart';
@@ -521,7 +522,9 @@ class _AssessmentRunnerScreenState
     }
 
     if (_submissionResult != null) {
-      return _buildResultView();
+      return ConfettiBurstOverlay(
+        child: ScalePopReveal(child: _buildResultView()),
+      );
     }
 
     final details = _attemptDetails;
@@ -550,7 +553,19 @@ class _AssessmentRunnerScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Question Card
-                    _buildQuestionCard(currentQ, questions.length),
+                    AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : AppMotion.horizontalSlide,
+                      switchInCurve: AppMotion.easeOutExpo,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => SlideTransition(
+                        position: Tween<Offset>(begin: const Offset(0.14, 0.0), end: Offset.zero).animate(animation),
+                        child: FadeTransition(opacity: animation, child: child),
+                      ),
+                      child: KeyedSubtree(
+                        key: ValueKey('q_${currentQ.id}_$_currentIndex'),
+                        child: _buildQuestionCard(currentQ, questions.length),
+                      ),
+                    ),
                     const SizedBox(height: 16),
 
                     // Navigation Buttons
