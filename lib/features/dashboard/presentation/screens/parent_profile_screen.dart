@@ -331,7 +331,10 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
             ),
           ],
         ),
-        child: Column(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 600),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // "Account Overview" heading (Node 76:1739/76:1740)
@@ -357,7 +360,9 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
 
             // Delete Account row (Node 76:1776)
             _buildDeleteAccountRow(context),
-          ],
+            ],
+          ),
+        ),
         ),
       ),
     );

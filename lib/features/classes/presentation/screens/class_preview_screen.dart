@@ -317,7 +317,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  child: Column(
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 600),
+                      child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // Section 1: Hero Class Info Card (Node 76:3185)
@@ -339,7 +342,9 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                       // Section 4: Action Buttons (Node 76:3254)
                       _buildActionButtons(context, resolvedSession),
                       const SizedBox(height: 24),
-                    ],
+                      ],
+                    ),
+                  ),
                   ),
                 ),
               ),

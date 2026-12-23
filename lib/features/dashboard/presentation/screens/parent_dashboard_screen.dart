@@ -389,7 +389,10 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                             horizontal: 16,
                             vertical: 8,
                           ),
-                          child: Column(
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 768),
+                              child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // Greeting — Figma Node 76:3511
@@ -440,7 +443,9 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                                 activeTopic: activeTopic,
                               ),
                               const SizedBox(height: 32),
-                            ],
+                              ],
+                            ),
+                          ),
                           ),
                         ),
                 ),

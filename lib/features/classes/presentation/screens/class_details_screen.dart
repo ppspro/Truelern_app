@@ -177,7 +177,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
             top: 8,
             bottom: 24,
           ),
-          child: Container(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(24),
@@ -190,7 +193,7 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
               ],
             ),
             clipBehavior: Clip.antiAlias,
-            child: Column(
+              child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Hero Section with Left Cyan Border Accent (Node 76:2072)
@@ -237,9 +240,11 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                   ),
                 ),
               ],
+              ),
             ),
           ),
         ),
+      ),
       );
     }
 

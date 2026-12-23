@@ -365,7 +365,10 @@ class _ParentClassesScreenState extends ConsumerState<ParentClassesScreen> {
     return RefreshIndicator(
       onRefresh: _onRefresh,
       color: const Color(0xFF0037B1),
-      child: CustomScrollView(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 768),
+          child: CustomScrollView(
         key: const Key('classes_scroll_view'),
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
@@ -548,7 +551,9 @@ class _ParentClassesScreenState extends ConsumerState<ParentClassesScreen> {
               ),
             ),
           ),
-        ],
+          ],
+        ),
+      ),
       ),
     );
   }

@@ -93,7 +93,10 @@ class _ParentSecurityPrivacyScreenState
                       horizontal: 16,
                       vertical: 24,
                     ),
-                    child: Column(
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // ── SECURITY SECTION (Node 104:323) ──
@@ -205,7 +208,9 @@ class _ParentSecurityPrivacyScreenState
                         ]),
 
                         const SizedBox(height: 32),
-                      ],
+                        ],
+                      ),
+                    ),
                     ),
                   ),
                 ),
