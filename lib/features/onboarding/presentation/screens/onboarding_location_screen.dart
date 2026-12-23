@@ -80,7 +80,7 @@ class _OnboardingLocationScreenState
     final isSubmitting = onboardingState.isSubmitting;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       body: Stack(
         children: [
           // Background decorative gradient blob (Node 382:732)
@@ -113,9 +113,17 @@ class _OnboardingLocationScreenState
                   child: Container(
                     padding: const EdgeInsets.all(28.0),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.themed(
+                        Colors.white,
+                        AppDarkColors.surface,
+                      ),
                       borderRadius: BorderRadius.circular(24.0),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                       boxShadow: const [
                         BoxShadow(
                           color: Color.fromRGBO(0, 0, 0, 0.06),
@@ -131,18 +139,34 @@ class _OnboardingLocationScreenState
                         Row(
                           children: [
                             InkWell(
-                              onTap: isSubmitting ? null : () => context.pop(),
+                              onTap: isSubmitting
+                                  ? null
+                                  : () {
+                                      if (context.canPop()) {
+                                        context.pop();
+                                      } else {
+                                        context.go(
+                                          AppRoutePaths.onboardingAccount,
+                                        );
+                                      }
+                                    },
                               borderRadius: BorderRadius.circular(8.0),
                               child: Container(
                                 padding: const EdgeInsets.all(6.0),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
+                                  color: context.themed(
+                                    const Color(0xFFF1F5F9),
+                                    AppDarkColors.surfaceSecondary,
+                                  ),
                                   borderRadius: BorderRadius.circular(8.0),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.arrow_back_ios_new_rounded,
                                   size: 16.0,
-                                  color: Color(0xFF475569),
+                                  color: context.themed(
+                                    const Color(0xFF475569),
+                                    AppDarkColors.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -150,6 +174,9 @@ class _OnboardingLocationScreenState
                             Image.asset(
                               'assets/images/truelern_brand_logo.png',
                               height: 38.0,
+                              color: context.isDarkMode
+                                  ? AppDarkColors.textPrimary
+                                  : null,
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) =>
                                   Text(
@@ -157,7 +184,7 @@ class _OnboardingLocationScreenState
                                     style: GoogleFonts.hankenGrotesk(
                                       fontSize: 22,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.primary,
+                                      color: context.appColors.brandForeground,
                                     ),
                                   ),
                             ),
@@ -175,7 +202,10 @@ class _OnboardingLocationScreenState
                             vertical: 4.0,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE0E7FF),
+                            color: context.themed(
+                              const Color(0xFFE0E7FF),
+                              AppDarkColors.infoBg,
+                            ),
                             borderRadius: BorderRadius.circular(6.0),
                           ),
                           child: Text(
@@ -184,7 +214,10 @@ class _OnboardingLocationScreenState
                               fontSize: 11.0,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
-                              color: const Color(0xFF4338CA),
+                              color: context.themed(
+                                const Color(0xFF4338CA),
+                                AppDarkColors.primaryForeground,
+                              ),
                             ),
                           ),
                         ),
@@ -197,7 +230,10 @@ class _OnboardingLocationScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 24.0,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF191C1E),
+                            color: context.themed(
+                              const Color(0xFF191C1E),
+                              AppDarkColors.textPrimary,
+                            ),
                           ),
                         ),
 
@@ -209,7 +245,10 @@ class _OnboardingLocationScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 14.0,
                             height: 1.45,
-                            color: const Color(0xFF64748B),
+                            color: context.themed(
+                              const Color(0xFF64748B),
+                              AppDarkColors.textSecondary,
+                            ),
                           ),
                         ),
 
@@ -239,7 +278,10 @@ class _OnboardingLocationScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 14.0,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF334155),
+                            color: context.themed(
+                              const Color(0xFF334155),
+                              AppDarkColors.textSecondary,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8.0),
@@ -253,27 +295,39 @@ class _OnboardingLocationScreenState
                               color: const Color(0xFF94A3B8),
                               fontSize: 14.0,
                             ),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.map_outlined,
-                              color: Color(0xFF64748B),
+                              color: context.themed(
+                                const Color(0xFF64748B),
+                                AppDarkColors.textMuted,
+                              ),
                               size: 20,
                             ),
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: context.themed(
+                              const Color(0xFFF8FAFC),
+                              AppDarkColors.surfaceSubtle,
+                            ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16.0,
                               vertical: 14.0,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
+                              borderSide: BorderSide(
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
+                              borderSide: BorderSide(
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -299,7 +353,10 @@ class _OnboardingLocationScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 14.0,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF334155),
+                            color: context.themed(
+                              const Color(0xFF334155),
+                              AppDarkColors.textSecondary,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8.0),
@@ -313,27 +370,39 @@ class _OnboardingLocationScreenState
                               color: const Color(0xFF94A3B8),
                               fontSize: 14.0,
                             ),
-                            prefixIcon: const Icon(
+                            prefixIcon: Icon(
                               Icons.location_city_outlined,
-                              color: Color(0xFF64748B),
+                              color: context.themed(
+                                const Color(0xFF64748B),
+                                AppDarkColors.textMuted,
+                              ),
                               size: 20,
                             ),
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: context.themed(
+                              const Color(0xFFF8FAFC),
+                              AppDarkColors.surfaceSubtle,
+                            ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16.0,
                               vertical: 14.0,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
+                              borderSide: BorderSide(
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
+                              borderSide: BorderSide(
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(

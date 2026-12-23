@@ -3,10 +3,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
+import '../../../../core/widgets/glass_child_selector.dart';
 import '../../../../core/router/route_paths.dart';
 import '../widgets/parent_hamburger_drawer.dart';
-import '../widgets/parent_bottom_nav_bar.dart';
 
 /// Parent Achievements Screen — PURE STATIC FRONTEND ONLY.
 ///
@@ -39,9 +40,7 @@ class ParentAchievementsScreen extends StatelessWidget {
   static const _badgeCommunicator =
       'assets/images/achieve_badge_communicator.png';
 
-  static const _svgChevronDown = 'assets/icons/achieve_chevron_down.svg';
   static const _svgLock = 'assets/icons/achieve_lock.svg';
-  static const _svgBack = 'assets/icons/achieve_back.svg';
   static const _svgNavHome = 'assets/icons/achieve_nav_home.svg';
   static const _svgNavClasses = 'assets/icons/achieve_nav_classes.svg';
   static const _svgNavAssignments = 'assets/icons/achieve_nav_assignments.svg';
@@ -51,19 +50,22 @@ class ParentAchievementsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('parent_achievements_screen'),
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       drawer: const ParentHamburgerDrawer(),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment(-0.6, -0.8),
-            end: Alignment(0.6, 0.8),
-            colors: [
-              Color(0xFFF3E8FF), // rgb(243, 232, 255) - lavender
-              Color(0xFFE0F2FE), // rgb(224, 242, 254) - light sky blue
-              Color(0xFFFFFFFF), // rgb(255, 255, 255) - white
-            ],
-            stops: [0.0, 0.5, 1.0],
+            begin: const Alignment(-0.6, -0.8),
+            end: const Alignment(0.6, 0.8),
+            colors: context.themedColors(
+              const [
+                Color(0xFFF3E8FF), // rgb(243, 232, 255) - lavender
+                Color(0xFFE0F2FE), // rgb(224, 242, 254) - light sky blue
+                Color(0xFFFFFFFF), // rgb(255, 255, 255) - white
+              ],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -103,7 +105,7 @@ class ParentAchievementsScreen extends StatelessWidget {
                               const SizedBox(height: 24),
 
                               // ── Leaderboard Rank Card (Node 76:1623) ───────
-                              _buildStandingCard(),
+                              _buildStandingCard(context),
 
                               const SizedBox(height: 24),
 
@@ -115,7 +117,10 @@ class ParentAchievementsScreen extends StatelessWidget {
                                   style: GoogleFonts.hankenGrotesk(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF1A1B23),
+                                    color: context.themed(
+                                      const Color(0xFF1A1B23),
+                                      AppDarkColors.textPrimary,
+                                    ),
                                     height: 24 / 16,
                                   ),
                                 ),
@@ -124,7 +129,7 @@ class ParentAchievementsScreen extends StatelessWidget {
                               const SizedBox(height: 16),
 
                               // ── Badges 2x2 Grid (Node 101:3) ───────────────
-                              _buildBadgesGrid(),
+                              _buildBadgesGrid(context),
 
                               const SizedBox(height: 32),
                             ],
@@ -137,7 +142,7 @@ class ParentAchievementsScreen extends StatelessWidget {
               ),
 
               // ── Bottom Navigation Bar (Node 76:1686) ───────────────
-              const ParentBottomNavBar(),
+              _buildBottomNavBar(context),
             ],
           ),
         ),
@@ -145,21 +150,10 @@ class ParentAchievementsScreen extends StatelessWidget {
     );
   }
 
-  /// Top App Bar (Node 76:1679)
-  /// Height 64px, rgba(250,248,255,0.8), back button, centered title.
+  /// Top App Bar matching transparent Home Screen AppBar geometry
   Widget _buildTopAppBar(BuildContext context) {
-    return Container(
-      height: 64,
-      decoration: const BoxDecoration(
-        color: Color(0xCCFAF8FF), // rgba(250, 248, 255, 0.8)
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0D000000), // 0px 1px 2px rgba(0,0,0,0.05)
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+    return SizedBox(
+      height: 59,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -170,7 +164,10 @@ class ParentAchievementsScreen extends StatelessWidget {
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 25.5,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
                 height: 32 / 24,
               ),
             ),
@@ -195,7 +192,14 @@ class ParentAchievementsScreen extends StatelessWidget {
                   width: 40,
                   height: 40,
                   alignment: Alignment.center,
-                  child: SvgPicture.asset(_svgBack, width: 16, height: 16),
+                  child: Icon(
+                    Icons.arrow_back_ios_new,
+                    size: 20,
+                    color: context.themed(
+                      const Color(0xFF191C1E),
+                      AppDarkColors.textPrimary,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -205,84 +209,27 @@ class ParentAchievementsScreen extends StatelessWidget {
     );
   }
 
-  /// Child Selector Pill (Node 76:1809)
+  /// Child Selector Pill (Node 76:1809 — Modern iOS Blue Glassmorphic UI)
   Widget _buildChildSelector(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(9999),
-        border: Border.all(
-          color: const Color(0x4DC4C5D7), // rgba(196, 197, 215, 0.3)
-          width: 1,
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000), // 0px 1px 1px rgba(0,0,0,0.05)
-            blurRadius: 1,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 9),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Circular Avatar (Node 76:1810)
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF2F4F7),
-              shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFF747686), width: 1),
-            ),
-            child: Center(
-              child: Text(
-                'TL',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0037B1),
-                  letterSpacing: 0.5,
-                  height: 16 / 11,
-                ),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          // Name (Node 76:1814/76:1815)
-          Text(
-            'Alex',
-            style: GoogleFonts.hankenGrotesk(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF191C1E),
-              letterSpacing: 0.5,
-              height: 16 / 12,
-            ),
-          ),
-
-          const SizedBox(width: 8),
-
-          // Chevron Down (Node 76:1816/76:1817)
-          SvgPicture.asset(_svgChevronDown, width: 9, height: 5.55),
-        ],
-      ),
-    );
+    return const GlassChildSelectorPill(label: 'Alex', initialText: 'TL');
   }
 
   /// Leaderboard Rank Card (Node 76:1623)
   /// "Your Standing", "Keep learning to climb higher!", "RANK 12" badge, "450 XP", progress bar.
-  Widget _buildStandingCard() {
+  Widget _buildStandingCard(BuildContext context) {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xB3FFFFFF), // rgba(255, 255, 255, 0.7)
+        color: context.themed(
+          const Color(0xB3FFFFFF), // rgba(255, 255, 255, 0.7)
+          AppDarkColors.surface,
+        ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0x80FFFFFF), // rgba(255, 255, 255, 0.5)
+          color: context.themed(
+            const Color(0x80FFFFFF), // rgba(255, 255, 255, 0.5)
+            AppDarkColors.border,
+          ),
           width: 1,
         ),
         boxShadow: const [
@@ -339,7 +286,10 @@ class ParentAchievementsScreen extends StatelessWidget {
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 21.5,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF1A1B23),
+                                color: context.themed(
+                                  const Color(0xFF1A1B23),
+                                  AppDarkColors.textPrimary,
+                                ),
                                 height: 28 / 20,
                               ),
                             ),
@@ -349,7 +299,10 @@ class ParentAchievementsScreen extends StatelessWidget {
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w400,
-                                color: const Color(0xFF434655),
+                                color: context.themed(
+                                  const Color(0xFF434655),
+                                  AppDarkColors.textSecondary,
+                                ),
                                 height: 20 / 14,
                               ),
                             ),
@@ -413,7 +366,10 @@ class ParentAchievementsScreen extends StatelessWidget {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           letterSpacing: 0.1,
                           height: 20 / 14,
                         ),
@@ -423,7 +379,10 @@ class ParentAchievementsScreen extends StatelessWidget {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           height: 16 / 12,
                         ),
                       ),
@@ -437,7 +396,10 @@ class ParentAchievementsScreen extends StatelessWidget {
                     height: 12,
                     width: double.infinity,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8E7F3),
+                      color: context.themed(
+                        const Color(0xFFE8E7F3),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Align(
@@ -447,7 +409,10 @@ class ParentAchievementsScreen extends StatelessWidget {
                         child: Container(
                           height: 12,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF0037B1),
+                            color: context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primary,
+                            ),
                             borderRadius: BorderRadius.circular(9999),
                           ),
                         ),
@@ -464,7 +429,7 @@ class ParentAchievementsScreen extends StatelessWidget {
   }
 
   /// Badges 2x2 Grid (Node 101:3)
-  Widget _buildBadgesGrid() {
+  Widget _buildBadgesGrid(BuildContext context) {
     return Column(
       children: [
         // Row 1: Confident Speaker & Consistent Learner
@@ -472,6 +437,7 @@ class ParentAchievementsScreen extends StatelessWidget {
           children: [
             Expanded(
               child: _buildBadgeCard(
+                context,
                 title: 'Confident\nSpeaker',
                 imagePath: _badgeSpeaker,
                 auraColor: const Color(0x3322D3EE), // rgba(34, 211, 238, 0.2)
@@ -481,6 +447,7 @@ class ParentAchievementsScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildBadgeCard(
+                context,
                 title: 'Consistent\nLearner',
                 imagePath: _badgeLearner,
                 auraColor: const Color(0x334F46E5), // rgba(79, 70, 229, 0.2)
@@ -497,6 +464,7 @@ class ParentAchievementsScreen extends StatelessWidget {
           children: [
             Expanded(
               child: _buildBadgeCard(
+                context,
                 title: 'Problem\nSolver',
                 imagePath: _badgeSolver,
                 auraColor: Colors.transparent,
@@ -506,6 +474,7 @@ class ParentAchievementsScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: _buildBadgeCard(
+                context,
                 title: 'Team\nCommunicator',
                 imagePath: _badgeCommunicator,
                 auraColor: const Color(0x33FB7185), // rgba(251, 113, 133, 0.2)
@@ -520,7 +489,8 @@ class ParentAchievementsScreen extends StatelessWidget {
 
   /// Individual Badge Card matching Neumorphic styling in Figma
   /// Solid white, rounded 24px, 8px 8px 16px #E6E5EB and -8px -8px 16px white shadow
-  Widget _buildBadgeCard({
+  Widget _buildBadgeCard(
+    BuildContext context, {
     required String title,
     required String imagePath,
     required Color auraColor,
@@ -530,20 +500,31 @@ class ParentAchievementsScreen extends StatelessWidget {
       height: 173,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 23),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0xFFE6E5EB),
-            blurRadius: 16,
-            offset: Offset(8, 8),
-          ),
-          BoxShadow(
-            color: Colors.white,
-            blurRadius: 16,
-            offset: Offset(-8, -8),
-          ),
-        ],
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
+        boxShadow: context.isDarkMode
+            ? const [
+                BoxShadow(
+                  color: Color(0x1F000000),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ]
+            : const [
+                BoxShadow(
+                  color: Color(0xFFE6E5EB),
+                  blurRadius: 16,
+                  offset: Offset(8, 8),
+                ),
+                BoxShadow(
+                  color: Colors.white,
+                  blurRadius: 16,
+                  offset: Offset(-8, -8),
+                ),
+              ],
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -553,7 +534,17 @@ class ParentAchievementsScreen extends StatelessWidget {
             Positioned(
               right: 0,
               top: 0,
-              child: SvgPicture.asset(_svgLock, width: 12, height: 22.75),
+              child: SvgPicture.asset(
+                _svgLock,
+                width: 12,
+                height: 22.75,
+                colorFilter: context.isDarkMode
+                    ? const ColorFilter.mode(
+                        AppDarkColors.textMuted,
+                        BlendMode.srcIn,
+                      )
+                    : null,
+              ),
             ),
 
           Column(
@@ -608,8 +599,14 @@ class ParentAchievementsScreen extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: FontWeight.w700,
                   color: isLocked
-                      ? const Color(0xFF434655)
-                      : const Color(0xFF1A1B23),
+                      ? context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textMuted,
+                        )
+                      : context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                   letterSpacing: 0.1,
                   height: 17.5 / 14,
                 ),
@@ -623,17 +620,22 @@ class ParentAchievementsScreen extends StatelessWidget {
 
   /// Bottom Navigation Bar (Node 76:1686)
   /// Mobile navbar with rounded top 24px, 4 tabs: Home, My Classes, Assignments, Profile (Active).
-  // ignore: unused_element
   Widget _buildBottomNavBar(BuildContext context) {
     return Container(
       height: 80,
-      decoration: const BoxDecoration(
-        color: Color(0xCCFAF8FF), // rgba(250, 248, 255, 0.8)
-        borderRadius: BorderRadius.only(
+      decoration: BoxDecoration(
+        color: context.themed(
+          const Color(0xCCFAF8FF), // rgba(250, 248, 255, 0.8)
+          AppDarkColors.navBackground,
+        ),
+        border: context.isDarkMode
+            ? const Border(top: BorderSide(color: AppDarkColors.border))
+            : null,
+        borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
         ),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000), // 0px -4px 20px rgba(0, 0, 0, 0.04)
             blurRadius: 20,
@@ -648,6 +650,7 @@ class ParentAchievementsScreen extends StatelessWidget {
           children: [
             // Home Tab (Node 76:1687)
             _buildNavBarItem(
+              context,
               iconSvg: _svgNavHome,
               iconWidth: 16,
               iconHeight: 18,
@@ -658,6 +661,7 @@ class ParentAchievementsScreen extends StatelessWidget {
 
             // My Classes Tab (Node 76:1693)
             _buildNavBarItem(
+              context,
               iconSvg: _svgNavClasses,
               iconWidth: 22,
               iconHeight: 18,
@@ -668,6 +672,7 @@ class ParentAchievementsScreen extends StatelessWidget {
 
             // Assignments Tab (Node 76:1699)
             _buildNavBarItem(
+              context,
               iconSvg: _svgNavAssignments,
               iconWidth: 18,
               iconHeight: 20,
@@ -678,6 +683,7 @@ class ParentAchievementsScreen extends StatelessWidget {
 
             // Profile Tab (Active) (Node 76:1705)
             _buildNavBarItem(
+              context,
               iconSvg: _svgNavProfile,
               iconWidth: 16,
               iconHeight: 16,
@@ -691,7 +697,8 @@ class ParentAchievementsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildNavBarItem({
+  Widget _buildNavBarItem(
+    BuildContext context, {
     required String iconSvg,
     required double iconWidth,
     required double iconHeight,
@@ -699,8 +706,14 @@ class ParentAchievementsScreen extends StatelessWidget {
     required bool isActive,
     required VoidCallback onTap,
   }) {
-    final activeColor = const Color(0xFF0037B1);
-    final inactiveColor = const Color(0xFF434655);
+    final activeColor = context.themed(
+      const Color(0xFF0037B1),
+      AppDarkColors.navActive,
+    );
+    final inactiveColor = context.themed(
+      const Color(0xFF434655),
+      AppDarkColors.navInactive,
+    );
 
     return InkWell(
       onTap: onTap,

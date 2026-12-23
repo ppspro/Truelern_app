@@ -2,25 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/dashboard_entity.dart';
 
-/// 2x2 Bento Grid matching Figma Node 76:3646 (Section - Child Progress Snapshot).
-///
-/// Bento Cards:
-/// 1. Overall Progress / Score (76:3647): Trend icon, percentage, linear progress bar.
-/// 2. Attendance (76:3659): Calendar/Fact-check icon, attendance %, weekly delta tag.
-/// 3. Assignments (76:3671): Homework icon, pending count, 'Pending' label.
-/// 4. Current Topic / Focus (76:3682): Speech bubble icon, active topic headline.
+/// 2x2 Bento Grid displaying real API-backed child progress snapshot metrics.
 class BentoSnapshotGrid extends StatelessWidget {
   const BentoSnapshotGrid({
     super.key,
     required this.dashboard,
-    this.activeTopic = 'Speaking With Confidence',
+    this.activeTopic = 'Curriculum',
   });
 
   final DashboardEntity dashboard;
   final String activeTopic;
+
+  Color _trendColor(BuildContext context, String? trend) {
+    final lower = (trend ?? '').toLowerCase();
+    if (lower.startsWith('+') && !lower.startsWith('+0%')) {
+      return context.themed(const Color(0xFF10B981), AppDarkColors.success);
+    }
+    if (lower.startsWith('-')) {
+      return context.themed(const Color(0xFFDC2626), AppDarkColors.error);
+    }
+    return context.themed(const Color(0xFF64748B), AppDarkColors.textMuted);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,28 +38,51 @@ class BentoSnapshotGrid extends StatelessWidget {
         ? '${dashboard.attendanceRate!.round()}%'
         : '0%';
 
+    final trendLabel =
+        dashboard.attendanceTrendLabel ?? 'No attendance history';
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            // Card 1: Counselor - White bg, border #E2E1ED, 16px radius
+            // Card 1: Counselor
             Expanded(
               child: _BentoCard(
                 key: const Key('bento_counselor_card'),
-                backgroundColor: Colors.white,
-                borderColor: const Color(0xFFE2E1ED),
+                backgroundColor: context.themed(
+                  Colors.white,
+                  AppDarkColors.surface,
+                ),
+                borderColor: context.themed(
+                  const Color(0xFFE2E1ED),
+                  AppDarkColors.border,
+                ),
                 icon: Icons.support_agent_rounded,
-                iconColor: const Color(0xFF434655),
+                iconColor: context.themed(
+                  const Color(0xFF434655),
+                  AppDarkColors.textSecondary,
+                ),
                 label: 'Counselor',
+                labelColor: context.themed(
+                  const Color(0xFF434655),
+                  AppDarkColors.textSecondary,
+                ),
                 value: 'Guidance',
+                valueColor: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
                 onTap: () => context.push(AppRoutePaths.parentCounselor),
                 footer: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.verified_user_outlined,
                       size: 13,
-                      color: Color(0xFF0037B1),
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
                     ),
                     const SizedBox(width: 4),
                     Expanded(
@@ -61,8 +90,11 @@ class BentoSnapshotGrid extends StatelessWidget {
                         'Academic Support',
                         overflow: TextOverflow.ellipsis,
                         style: AppTypography.labelSmall.copyWith(
-                          color: const Color(0xFF6B7280),
-                          fontSize: 10,
+                          color: context.themed(
+                            const Color(0xFF6B7280),
+                            AppDarkColors.textMuted,
+                          ),
+                          fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -73,22 +105,42 @@ class BentoSnapshotGrid extends StatelessWidget {
             ),
             const SizedBox(width: 12),
 
-            // Card 2: Attendance (76:3659) - White bg, border #E2E1ED, 16px radius, +2% this week
+            // Card 2: Attendance, with a server-derived seven-day trend.
             Expanded(
               child: _BentoCard(
                 key: const Key('bento_attendance_card'),
-                backgroundColor: Colors.white,
-                borderColor: const Color(0xFFE2E1ED),
+                backgroundColor: context.themed(
+                  Colors.white,
+                  AppDarkColors.surface,
+                ),
+                borderColor: context.themed(
+                  const Color(0xFFE2E1ED),
+                  AppDarkColors.border,
+                ),
                 icon: Icons.calendar_today_rounded,
-                iconColor: const Color(0xFF434655),
+                iconColor: context.themed(
+                  const Color(0xFF434655),
+                  AppDarkColors.textSecondary,
+                ),
                 label: 'Attendance',
+                labelColor: context.themed(
+                  const Color(0xFF434655),
+                  AppDarkColors.textSecondary,
+                ),
                 value: attendancePercentage,
+                valueColor: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
+                onTap: () => context.push(AppRoutePaths.learningProgress),
                 footer: Text(
-                  '+2% this week',
+                  trendLabel,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.labelSmall.copyWith(
-                    color: const Color(0xFF10B981),
-                    fontWeight: FontWeight.w400,
-                    fontSize: 17,
+                    color: _trendColor(context, trendLabel),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
                   ),
                 ),
               ),
@@ -98,41 +150,69 @@ class BentoSnapshotGrid extends StatelessWidget {
         const SizedBox(height: 12),
         Row(
           children: [
-            // Card 3: Assignments (76:3671) - Lavender tint rgba(138,76,252,0.1), border rgba(138,76,252,0.2)
+            // Card 3: Assignments
             Expanded(
               child: _BentoCard(
                 key: const Key('bento_assignments_card'),
-                backgroundColor: const Color(0x1A8A4CFC),
+                backgroundColor: context.themed(
+                  const Color(0x1A8A4CFC),
+                  const Color(0x248A4CFC),
+                ),
                 borderColor: const Color(0x338A4CFC),
                 icon: Icons.assignment_outlined,
-                iconColor: const Color(0xFF8A4CFC),
+                iconColor: context.themed(
+                  const Color(0xFF8A4CFC),
+                  const Color(0xFFA78BFA),
+                ),
                 label: 'Assignments',
-                labelColor: const Color(0xFF8A4CFC),
+                labelColor: context.themed(
+                  const Color(0xFF8A4CFC),
+                  const Color(0xFFA78BFA),
+                ),
                 value: assignmentsPending,
-                valueColor: const Color(0xFF8A4CFC),
+                valueColor: context.themed(
+                  const Color(0xFF8A4CFC),
+                  const Color(0xFFC4B5FD),
+                ),
+                onTap: () => context.go(AppRoutePaths.parentAssignments),
                 footer: Text(
                   'Pending',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: AppTypography.labelSmall.copyWith(
-                    color: const Color(0xFF434655),
-                    fontWeight: FontWeight.w400,
-                    fontSize: 17,
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 12,
                   ),
                 ),
               ),
             ),
             const SizedBox(width: 12),
 
-            // Card 4: Current Topic (76:3682) - Cyan tint rgba(34,211,238,0.1), border rgba(34,211,238,0.2)
+            // Card 4: Current Topic
             Expanded(
               child: _BentoCard(
                 key: const Key('bento_topic_card'),
-                backgroundColor: const Color(0x1A22D3EE),
+                backgroundColor: context.themed(
+                  const Color(0x1A22D3EE),
+                  const Color(0x2022D3EE),
+                ),
                 borderColor: const Color(0x3322D3EE),
                 icon: Icons.lightbulb_outline_rounded,
-                iconColor: const Color(0xFF22D3EE),
+                iconColor: const Color(0xFF0891B2),
                 label: 'Current Topic',
-                labelColor: const Color(0xFF22D3EE),
+                labelColor: context.themed(
+                  const Color(0xFF0891B2),
+                  const Color(0xFF22D3EE),
+                ),
                 value: activeTopic,
+                valueColor: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
                 isTopicText: true,
                 footer: const SizedBox.shrink(),
                 onTap: () =>
@@ -176,70 +256,68 @@ class _BentoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: Container(
-        height: 118,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: borderColor, width: 1),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x0D000000), // rgba(0,0,0,0.05)
-              blurRadius: 2,
-              offset: Offset(0, 1),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 16, color: iconColor),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: labelColor ?? const Color(0xFF434655),
-                      fontWeight: FontWeight.w600,
-                      fontSize: 17,
+    return Material(
+      color: backgroundColor,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Container(
+          height: 118,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: borderColor, width: 1),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  Icon(icon, size: 15, color: iconColor),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: AppTypography.labelSmall.copyWith(
+                        color: labelColor ?? const Color(0xFF434655),
+                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-              ],
-            ),
-            if (isTopicText)
-              Text(
-                value,
-                style: AppTypography.titleSmall.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
-                  color: valueColor ?? const Color(0xFF1A1B23),
-                  height: 1.2,
-                ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              )
-            else
-              Text(
-                value,
-                style: AppTypography.displayMedium.copyWith(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w700,
-                  color: valueColor ?? const Color(0xFF1A1B23),
-                  height: 1.0,
-                ),
+                ],
               ),
-            footer,
-          ],
+              if (isTopicText)
+                Text(
+                  value,
+                  style: AppTypography.titleSmall.copyWith(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: valueColor ?? const Color(0xFF1A1B23),
+                    height: 1.2,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                )
+              else
+                Text(
+                  value,
+                  style: AppTypography.displayMedium.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w700,
+                    color: valueColor ?? const Color(0xFF1A1B23),
+                    height: 1.05,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              footer,
+            ],
+          ),
         ),
       ),
     );

@@ -17,4 +17,9 @@ abstract final class StorageKeys {
 
   /// Key for the assessment proxy token returned by parent launch endpoint.
   static const String assessmentProxyToken = 'truelern_assessment_proxy_token';
+
+  /// Key for persisted dark mode preference ('true' / 'false').
+  static const String darkMode = 'truelern_dark_mode';
+
+  static const String biometricEnabled = 'truelern_biometric_enabled';
 }

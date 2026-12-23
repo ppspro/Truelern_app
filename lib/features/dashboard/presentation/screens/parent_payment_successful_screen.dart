@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Arguments passed to [ParentPaymentSuccessfulScreen].
 class PaymentSuccessfulArgs {
@@ -50,24 +51,36 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      key: const Key('parent_payment_successful_screen'),
-      backgroundColor: const Color(0xFFFAF8FF),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        context.go(AppRoutePaths.parentInvoices);
+      },
+      child: Scaffold(
+        key: const Key('parent_payment_successful_screen'),
+      backgroundColor: context.themed(
+        const Color(0xFFFAF8FF),
+        AppDarkColors.background,
+      ),
       body: Stack(
         children: [
           // Base Linear Gradient Overlay (Node 104:295)
           Positioned.fill(
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment(-0.37, -0.93),
-                  end: Alignment(0.37, 0.93),
-                  colors: [
-                    Color(0x99F3E8FF), // rgb(243, 232, 255) @ 60%
-                    Color(0x99E0F2FE), // rgb(224, 242, 254) @ 60%
-                    Color(0x99FFFFFF), // rgb(255, 255, 255) @ 60%
-                  ],
-                  stops: [0.0, 0.5, 1.0],
+                  begin: const Alignment(-0.37, -0.93),
+                  end: const Alignment(0.37, 0.93),
+                  colors: context.themedColors(
+                    const [
+                      Color(0x99F3E8FF), // rgb(243, 232, 255) @ 60%
+                      Color(0x99E0F2FE), // rgb(224, 242, 254) @ 60%
+                      Color(0x99FFFFFF), // rgb(255, 255, 255) @ 60%
+                    ],
+                    AppDarkColors.canvasGradient,
+                  ),
+                  stops: const [0.0, 0.5, 1.0],
                 ),
               ),
             ),
@@ -82,9 +95,12 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
               child: Container(
                 width: 256,
                 height: 256,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0x66DCE1FF), // 40% opacity
+                  color: context.themed(
+                    const Color(0x66DCE1FF), // 40% opacity
+                    AppDarkColors.primary.withValues(alpha: 0.16),
+                  ),
                 ),
               ),
             ),
@@ -99,9 +115,12 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
               child: Container(
                 width: 256,
                 height: 256,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0x4DFFDBCF), // 30% opacity
+                  color: context.themed(
+                    const Color(0x4DFFDBCF), // 30% opacity
+                    AppDarkColors.primaryForeground.withValues(alpha: 0.10),
+                  ),
                 ),
               ),
             ),
@@ -124,6 +143,7 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
           ),
         ],
       ),
+      ),
     );
   }
 
@@ -142,8 +162,11 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000), // rgba(0, 0, 0, 0.04)
@@ -182,7 +205,10 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
                 fontSize: 25.5,
                 fontWeight: FontWeight.w600,
                 height: 32 / 24,
-                color: const Color(0xFF1A1B23),
+                color: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -201,7 +227,10 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
                 fontSize: 16,
                 fontWeight: FontWeight.w400,
                 height: 24 / 16,
-                color: const Color(0xFF434655),
+                color: context.themed(
+                  const Color(0xFF434655),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
           ),
@@ -215,28 +244,43 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: context.themed(
+                  const Color(0xFFF8FAFC),
+                  AppDarkColors.surfaceSecondary,
+                ),
                 borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(
+                  color: context.themed(
+                    const Color(0xFFE2E8F0),
+                    AppDarkColors.border,
+                  ),
+                ),
               ),
               child: Column(
                 children: [
-                  _buildReceiptRow('Program:', courseName),
+                  _buildReceiptRow(context, 'Program:', courseName),
                   const SizedBox(height: 6),
-                  _buildReceiptRow('Student:', studentName),
+                  _buildReceiptRow(context, 'Student:', studentName),
                   const SizedBox(height: 6),
-                  _buildReceiptRow('Date:', formattedDate),
+                  _buildReceiptRow(context, 'Date:', formattedDate),
                   if (txnRef != null && txnRef.isNotEmpty) ...[
                     const SizedBox(height: 6),
-                    _buildReceiptRow('Reference:', txnRef),
+                    _buildReceiptRow(context, 'Reference:', txnRef),
                   ],
                   const SizedBox(height: 6),
                   _buildReceiptRow(
+                    context,
                     'Status:',
                     isAwaiting ? 'Awaiting Verification' : 'Verified & Active',
                     highlightColor: isAwaiting
-                        ? const Color(0xFFB45309)
-                        : const Color(0xFF15803D),
+                        ? context.themed(
+                            const Color(0xFFB45309),
+                            AppDarkColors.warning,
+                          )
+                        : context.themed(
+                            const Color(0xFF15803D),
+                            AppDarkColors.success,
+                          ),
                   ),
                 ],
               ),
@@ -261,7 +305,10 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E4ED8),
+                      color: context.themed(
+                        const Color(0xFF1E4ED8),
+                        AppDarkColors.primary,
+                      ),
                       borderRadius: BorderRadius.circular(8),
                       boxShadow: const [
                         BoxShadow(
@@ -302,7 +349,10 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
                       color: Colors.transparent,
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: const Color(0xFFC4C5D7),
+                        color: context.themed(
+                          const Color(0xFFC4C5D7),
+                          AppDarkColors.borderMedium,
+                        ),
                         width: 2,
                       ),
                     ),
@@ -313,7 +363,10 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
                           height: 20 / 14,
-                          color: const Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           letterSpacing: 0.1,
                         ),
                       ),
@@ -331,6 +384,7 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
   }
 
   Widget _buildReceiptRow(
+    BuildContext context,
     String label,
     String value, {
     Color? highlightColor,
@@ -343,7 +397,10 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
           style: GoogleFonts.hankenGrotesk(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF64748B),
+            color: context.themed(
+              const Color(0xFF64748B),
+              AppDarkColors.textMuted,
+            ),
           ),
         ),
         const SizedBox(width: 8),
@@ -355,7 +412,12 @@ class ParentPaymentSuccessfulScreen extends StatelessWidget {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: highlightColor ?? const Color(0xFF1E293B),
+              color:
+                  highlightColor ??
+                  context.themed(
+                    const Color(0xFF1E293B),
+                    AppDarkColors.textPrimary,
+                  ),
             ),
           ),
         ),

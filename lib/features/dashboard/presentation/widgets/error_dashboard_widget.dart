@@ -29,27 +29,29 @@ class ErrorDashboardWidget extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: AppColors.errorBg,
+                color: context.themed(AppColors.errorBg, AppDarkColors.errorBg),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.wifi_off_rounded,
                 size: 36,
-                color: AppColors.error,
+                color: context.themed(AppColors.error, AppDarkColors.error),
               ),
             ),
             const SizedBox(height: 20),
             Text(
               'Unable to Load Dashboard',
               style: AppTypography.titleMedium.copyWith(
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               message,
-              style: AppTypography.bodyMedium,
+              style: AppTypography.bodyMedium.copyWith(
+                color: context.appColors.textSecondary,
+              ),
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,

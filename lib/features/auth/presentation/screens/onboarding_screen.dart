@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
@@ -6,6 +7,9 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../widgets/grow_every_day_illustration.dart';
+import '../widgets/onboarding_clay_stage.dart';
 
 /// Data model representing each exact Figma Onboarding frame:
 /// 1. Node 71:150 — "Onboarding: Learn with Fun" (390 x 902)
@@ -74,28 +78,46 @@ class OnboardingScreen extends StatefulWidget {
   State<OnboardingScreen> createState() => _OnboardingScreenState();
 }
 
-class _OnboardingScreenState extends State<OnboardingScreen> {
+class _OnboardingScreenState extends State<OnboardingScreen>
+    with SingleTickerProviderStateMixin {
   final PageController _pageController = PageController();
+  late final AnimationController _launchController;
   int _currentIndex = 0;
+  bool _isLaunching = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _launchController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+  }
 
   @override
   void dispose() {
+    _launchController.dispose();
     _pageController.dispose();
     super.dispose();
   }
 
   void _onSkip() {
+    if (_isLaunching) return;
     context.go(AppRoutePaths.login);
   }
 
-  void _onNext() {
+  Future<void> _onNext() async {
+    if (_isLaunching) return;
     if (_currentIndex < _kOnboardingSteps.length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 350),
         curve: Curves.easeInOut,
       );
     } else {
-      context.go(AppRoutePaths.login);
+      _isLaunching = true;
+      await _launchController.forward(from: 0.0);
+      if (!mounted) return;
+      context.go(AppRoutePaths.login, extra: 'onboarding_fade');
     }
   }
 
@@ -112,7 +134,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF7F9FB),
+        backgroundColor: context.themed(
+          const Color(0xFFF7F9FB),
+          AppDarkColors.background,
+        ),
         body: Stack(
           children: [
             // Background ambient glows for Screen 2 (Grow Every Day - Figma Nodes 71:193 & 71:194)
@@ -167,6 +192,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           'assets/images/onboarding_logo.png',
                           width: 142.0,
                           height: 48.0,
+                          color: context.isDarkMode
+                              ? AppDarkColors.textPrimary
+                              : null,
                           fit: BoxFit.contain,
                         ),
 
@@ -181,10 +209,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             ),
                             child: Text(
                               'Skip',
-                              style: GoogleFonts.beVietnamPro(
+                              style: GoogleFonts.hankenGrotesk(
                                 fontSize: 15.0,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF434655),
+                                color: context.themed(
+                                  const Color(0xFF434655),
+                                  AppDarkColors.textSecondary,
+                                ),
                                 letterSpacing: 0.28,
                               ),
                             ),
@@ -240,8 +271,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final screenWidth = constraints.maxWidth;
-        // Illustration sizing proportional to device width (Figma 390 -> ~340-360px)
-        final illustrationSize = (screenWidth * 0.85).clamp(260.0, 360.0);
+        // Phone sizing stays identical to Figma 390 -> ~331-360px;
+        // tablet/iPad viewports (>= 600px) scale proportionally within bounds.
+        final illustrationSize = screenWidth >= 600
+            ? math
+                  .min(screenWidth * 0.56, constraints.maxHeight * 0.55)
+                  .clamp(360.0, 520.0)
+            : (screenWidth * 0.85).clamp(260.0, 360.0);
 
         return SingleChildScrollView(
           physics: const ClampingScrollPhysics(),
@@ -324,47 +360,66 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
 
                       // Illustration Image (Nodes 71:162, 71:180, 71:223)
-                      Image.asset(
-                        step.illustrationPath,
-                        width: illustrationSize,
-                        height: illustrationSize,
-                        fit: BoxFit.contain,
-                      ),
+                      if (step.stepIndex == 0)
+                        LearnWithFunIllustration(
+                          size: illustrationSize,
+                          pageController: _pageController,
+                          pageIndex: step.stepIndex,
+                        )
+                      else if (step.stepIndex == 1)
+                        GrowEveryDayIllustration(
+                          size: illustrationSize,
+                          pageController: _pageController,
+                          pageIndex: step.stepIndex,
+                        )
+                      else
+                        LearningWithoutLimitsIllustration(
+                          size: illustrationSize,
+                          pageController: _pageController,
+                          pageIndex: step.stepIndex,
+                          launchAnimation: _launchController,
+                        ),
                     ],
                   ),
                 ),
 
                 const SizedBox(height: 20.0),
 
-                // Title (Be Vietnam Pro 26px Bold, #0F172A)
+                // Title (Hanken Grotesk 28px Bold, #0F172A)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
                     step.title,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.beVietnamPro(
+                    style: GoogleFonts.hankenGrotesk(
                       fontSize: 28.0,
                       fontWeight: FontWeight.w700,
                       height: 34.0 / 26.0,
                       letterSpacing: step.titleTracking,
-                      color: const Color(0xFF0F172A),
+                      color: context.themed(
+                        const Color(0xFF0F172A),
+                        AppDarkColors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
 
                 const SizedBox(height: 14.0),
 
-                // Description (Be Vietnam Pro Regular, #434655)
+                // Description (Hanken Grotesk Regular, #434655)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 24.0),
                   child: Text(
                     step.description,
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.beVietnamPro(
+                    style: GoogleFonts.hankenGrotesk(
                       fontSize: step.subtitleFontSize,
                       fontWeight: FontWeight.w400,
                       height: step.subtitleLineHeight,
-                      color: const Color(0xFF434655),
+                      color: context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textSecondary,
+                      ),
                     ),
                   ),
                 ),
@@ -377,6 +432,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildProgressDots() {
+    final inactiveDot = context.themed(
+      const Color(0xFFE0E3E5),
+      AppDarkColors.borderMedium,
+    );
+    final inactiveDot2 = context.themed(
+      const Color(0xFFE6E8EA),
+      AppDarkColors.borderMedium,
+    );
+    final activeDot = context.themed(
+      const Color(0xFF0037B1),
+      AppDarkColors.primary,
+    );
+
     // Screen 3 (Page Index 2): Indicator 3 active (Figma Node 71:226: 10px circles, gap 12px, dot 3 active pill 32x10)
     if (_currentIndex == 2) {
       return Row(
@@ -385,8 +453,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             width: 10.0,
             height: 10.0,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE6E8EA),
+            decoration: BoxDecoration(
+              color: inactiveDot2,
               shape: BoxShape.circle,
             ),
           ),
@@ -394,8 +462,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             width: 10.0,
             height: 10.0,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE6E8EA),
+            decoration: BoxDecoration(
+              color: inactiveDot2,
               shape: BoxShape.circle,
             ),
           ),
@@ -404,7 +472,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 32.0,
             height: 10.0,
             decoration: BoxDecoration(
-              color: const Color(0xFF0037B1),
+              color: activeDot,
               borderRadius: BorderRadius.circular(9999.0),
               boxShadow: const [
                 BoxShadow(
@@ -428,7 +496,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 32.0,
             height: 8.0,
             decoration: BoxDecoration(
-              color: const Color(0xFF0037B1),
+              color: activeDot,
               borderRadius: BorderRadius.circular(9999.0),
             ),
           ),
@@ -436,8 +504,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             width: 8.0,
             height: 8.0,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE0E3E5),
+            decoration: BoxDecoration(
+              color: inactiveDot,
               shape: BoxShape.circle,
             ),
           ),
@@ -445,8 +513,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             width: 8.0,
             height: 8.0,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE0E3E5),
+            decoration: BoxDecoration(
+              color: inactiveDot,
               shape: BoxShape.circle,
             ),
           ),
@@ -461,8 +529,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Container(
           width: 8.0,
           height: 8.0,
-          decoration: const BoxDecoration(
-            color: Color(0xFFE0E3E5),
+          decoration: BoxDecoration(
+            color: inactiveDot,
             shape: BoxShape.circle,
           ),
         ),
@@ -471,7 +539,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           width: 32.0,
           height: 8.0,
           decoration: BoxDecoration(
-            color: const Color(0xFF0037B1),
+            color: activeDot,
             borderRadius: BorderRadius.circular(9999.0),
           ),
         ),
@@ -479,8 +547,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         Container(
           width: 8.0,
           height: 8.0,
-          decoration: const BoxDecoration(
-            color: Color(0xFFE0E3E5),
+          decoration: BoxDecoration(
+            color: inactiveDot,
             shape: BoxShape.circle,
           ),
         ),
@@ -530,7 +598,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               children: [
                 Text(
                   isLast ? 'Get Started' : 'Next',
-                  style: GoogleFonts.beVietnamPro(
+                  style: GoogleFonts.hankenGrotesk(
                     color: Colors.white,
                     fontSize: 15.0,
                     fontWeight: FontWeight.w600,

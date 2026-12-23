@@ -147,17 +147,34 @@ class _ParentAssessmentsScreenState
       });
     }
 
-    return Scaffold(
-      key: _scaffoldKey,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+          _scaffoldKey.currentState?.closeDrawer();
+          return;
+        }
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(AppRoutePaths.parentDashboard);
+        }
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
       drawer: const ParentHamburgerDrawer(activeItem: 'Assessments'),
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment(-0.7, -0.7),
-            end: Alignment(0.7, 0.7),
-            colors: AppColors.canvasGradient,
-            stops: [0.0, 0.5, 1.0],
+            begin: const Alignment(-0.7, -0.7),
+            end: const Alignment(0.7, 0.7),
+            colors: context.themedColors(
+              AppColors.canvasGradient,
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -247,90 +264,71 @@ class _ParentAssessmentsScreenState
           ),
         ),
       ),
+      ),
     );
   }
 
   Widget _buildTopAppBar(BuildContext context) {
-    return Padding(
+    return Container(
+      height: 59,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Navigation Back / Drawer Button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
+          // Left: Back button or Drawer toggle
+          if (Navigator.canPop(context))
+            IconButton(
               key: const Key('assessments_nav_button'),
-              borderRadius: BorderRadius.circular(9999),
-              onTap: () {
-                if (Navigator.canPop(context)) {
-                  Navigator.pop(context);
-                } else {
-                  _scaffoldKey.currentState?.openDrawer();
-                }
-              },
-              child: Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x0A000000),
-                      blurRadius: 4,
-                      offset: Offset(0, 2),
-                    ),
-                  ],
+              icon: Icon(
+                Icons.arrow_back_ios_new,
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
                 ),
-                child: Icon(
-                  Navigator.canPop(context)
-                      ? Icons.arrow_back_rounded
-                      : Icons.menu_rounded,
-                  color: AppColors.textPrimary,
-                  size: 20,
-                ),
+                size: 20,
               ),
+              onPressed: () => Navigator.pop(context),
+              tooltip: 'Back',
+            )
+          else
+            IconButton(
+              key: const Key('assessments_nav_button'),
+              icon: Icon(
+                Icons.menu_rounded,
+                color: context.appColors.textPrimary,
+                size: 24,
+              ),
+              onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+              tooltip: 'Menu',
             ),
-          ),
-          const SizedBox(width: 14),
 
           // Title
-          Expanded(
-            child: Text(
-              'Assessments',
-              style: GoogleFonts.hankenGrotesk(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
-                letterSpacing: -0.3,
+          Text(
+            'Assessments',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
               ),
             ),
           ),
 
-          // Drawer icon on right if can pop
-          if (Navigator.canPop(context))
-            Material(
-              color: Colors.transparent,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(9999),
-                onTap: () => _scaffoldKey.currentState?.openDrawer(),
-                child: Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: const Icon(
-                    Icons.menu_rounded,
-                    color: AppColors.textPrimary,
-                    size: 20,
-                  ),
-                ),
+          // Right: Notification Bell (matched to Dashboard / Certificates)
+          IconButton(
+            key: const Key('assessments_notifications_button'),
+            icon: Icon(
+              Icons.notifications_none_rounded,
+              color: context.themed(
+                const Color(0xFF1E4ED8),
+                AppDarkColors.primaryForeground,
               ),
+              size: 24,
             ),
+            onPressed: () => context.push(AppRoutePaths.notifications),
+            tooltip: 'Notifications',
+          ),
         ],
       ),
     );
@@ -344,10 +342,20 @@ class _ParentAssessmentsScreenState
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: isError ? const Color(0xFFFEF2F2) : const Color(0xFFECFDF5),
+        color: isError
+            ? context.themed(const Color(0xFFFEF2F2), AppDarkColors.errorBg)
+            : context.themed(const Color(0xFFECFDF5), AppDarkColors.successBg),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isError ? const Color(0xFFFCA5A5) : const Color(0xFFA7F3D0),
+          color: isError
+              ? context.themed(
+                  const Color(0xFFFCA5A5),
+                  AppDarkColors.error.withValues(alpha: 0.4),
+                )
+              : context.themed(
+                  const Color(0xFFA7F3D0),
+                  AppDarkColors.success.withValues(alpha: 0.4),
+                ),
         ),
       ),
       child: Row(
@@ -355,7 +363,12 @@ class _ParentAssessmentsScreenState
           Icon(
             isError ? Icons.error_outline_rounded : Icons.check_circle_rounded,
             size: 20,
-            color: isError ? const Color(0xFFDC2626) : const Color(0xFF059669),
+            color: isError
+                ? context.themed(const Color(0xFFDC2626), AppDarkColors.error)
+                : context.themed(
+                    const Color(0xFF059669),
+                    AppDarkColors.success,
+                  ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -365,8 +378,14 @@ class _ParentAssessmentsScreenState
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: isError
-                    ? const Color(0xFF991B1B)
-                    : const Color(0xFF065F46),
+                    ? context.themed(
+                        const Color(0xFF991B1B),
+                        AppDarkColors.error,
+                      )
+                    : context.themed(
+                        const Color(0xFF065F46),
+                        AppDarkColors.success,
+                      ),
               ),
             ),
           ),
@@ -374,7 +393,12 @@ class _ParentAssessmentsScreenState
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
             icon: const Icon(Icons.close_rounded, size: 18),
-            color: isError ? const Color(0xFF991B1B) : const Color(0xFF065F46),
+            color: isError
+                ? context.themed(const Color(0xFF991B1B), AppDarkColors.error)
+                : context.themed(
+                    const Color(0xFF065F46),
+                    AppDarkColors.success,
+                  ),
             onPressed: () => ref
                 .read(assessmentsControllerProvider.notifier)
                 .clearLaunchFeedback(),
@@ -410,7 +434,10 @@ class _ParentAssessmentsScreenState
             title: 'Pending Assessments',
             count: pendingAssessments.length,
             icon: Icons.access_time_rounded,
-            iconColor: const Color(0xFF4F46E5),
+            iconColor: context.themed(
+              const Color(0xFF4F46E5),
+              AppDarkColors.primaryForeground,
+            ),
           ),
           ...pendingAssessments.map(
             (assessment) => AssessmentCard(
@@ -428,7 +455,10 @@ class _ParentAssessmentsScreenState
             title: 'Evaluated Results',
             count: evaluatedAssessments.length,
             icon: Icons.military_tech_rounded,
-            iconColor: const Color(0xFF059669),
+            iconColor: context.themed(
+              const Color(0xFF059669),
+              AppDarkColors.success,
+            ),
           ),
           ...evaluatedAssessments.map(
             (assessment) => AssessmentCard(
@@ -447,16 +477,22 @@ class _ParentAssessmentsScreenState
             child: Row(
               children: [
                 if (evaluatedAssessments.isNotEmpty)
-                  const Icon(
+                  Icon(
                     Icons.military_tech_rounded,
                     size: 18,
-                    color: Color(0xFF059669),
+                    color: context.themed(
+                      const Color(0xFF059669),
+                      AppDarkColors.success,
+                    ),
                   )
                 else
-                  const Icon(
+                  Icon(
                     Icons.assignment_outlined,
                     size: 18,
-                    color: Color(0xFF0037B1),
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                   ),
                 const SizedBox(width: 6),
                 Text(
@@ -466,7 +502,7 @@ class _ParentAssessmentsScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary,
+                    color: context.appColors.textSecondary,
                   ),
                 ),
               ],
@@ -504,7 +540,7 @@ class _ParentAssessmentsScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.appColors.textPrimary,
             ),
           ),
         ],
@@ -576,12 +612,22 @@ class _ParentAssessmentsScreenState
           margin: const EdgeInsets.only(bottom: 16),
           height: 180,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.7),
+            color: context.themed(
+              Colors.white.withValues(alpha: 0.7),
+              AppDarkColors.surface,
+            ),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFEDEDF9)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFEDEDF9),
+                AppDarkColors.border,
+              ),
+            ),
           ),
-          child: const Center(
-            child: CircularProgressIndicator(color: AppColors.primary),
+          child: Center(
+            child: CircularProgressIndicator(
+              color: context.appColors.brandForeground,
+            ),
           ),
         ),
       ),
@@ -599,12 +645,18 @@ class _ParentAssessmentsScreenState
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: const Color(0xFFFEE2E2),
+                color: context.themed(
+                  const Color(0xFFFEE2E2),
+                  AppDarkColors.errorBg,
+                ),
                 borderRadius: BorderRadius.circular(32),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline_rounded,
-                color: Color(0xFFDC2626),
+                color: context.themed(
+                  const Color(0xFFDC2626),
+                  AppDarkColors.error,
+                ),
                 size: 32,
               ),
             ),
@@ -614,7 +666,7 @@ class _ParentAssessmentsScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -623,14 +675,17 @@ class _ParentAssessmentsScreenState
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
               ),
             ),
             const SizedBox(height: 24),
             ElevatedButton.icon(
               key: const Key('assessments_retry_button'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.themed(
+                  AppColors.primary,
+                  AppDarkColors.primary,
+                ),
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
@@ -669,13 +724,24 @@ class _ParentAssessmentsScreenState
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFEFF6FF),
+                color: context.themed(
+                  const Color(0xFFEFF6FF),
+                  AppDarkColors.infoBg,
+                ),
                 borderRadius: BorderRadius.circular(40),
-                border: Border.all(color: const Color(0xFFDBEAFE)),
+                border: Border.all(
+                  color: context.themed(
+                    const Color(0xFFDBEAFE),
+                    AppDarkColors.primary.withValues(alpha: 0.3),
+                  ),
+                ),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.quiz_outlined,
-                color: Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
                 size: 38,
               ),
             ),
@@ -685,7 +751,7 @@ class _ParentAssessmentsScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -694,7 +760,7 @@ class _ParentAssessmentsScreenState
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
                 height: 1.45,
               ),
             ),

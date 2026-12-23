@@ -52,6 +52,7 @@ class DashboardEntity {
     this.featuredClass,
     this.enrolledBatches = const [],
     this.overallProgress,
+    this.attendanceTrendLabel,
   });
 
   /// Name of the student (for student-mode greeting). Null for generic parent view.
@@ -81,6 +82,10 @@ class DashboardEntity {
   /// Overall completion percentage (0.0–100.0). Null if not available.
   final double? overallProgress;
 
+  /// Derived from attendance records in the current and preceding seven-day
+  /// windows. It is null only when the API provides no attendance history.
+  final String? attendanceTrendLabel;
+
   /// Returns true if the entity has at least one non-null metric.
   bool get hasData =>
       attendanceRate != null ||
@@ -102,6 +107,7 @@ class DashboardEntity {
     bool clearFeaturedClass = false,
     List<EnrolledBatchEntity>? enrolledBatches,
     double? overallProgress,
+    String? attendanceTrendLabel,
   }) {
     return DashboardEntity(
       studentName: studentName ?? this.studentName,
@@ -116,6 +122,7 @@ class DashboardEntity {
           : (featuredClass ?? this.featuredClass),
       enrolledBatches: enrolledBatches ?? this.enrolledBatches,
       overallProgress: overallProgress ?? this.overallProgress,
+      attendanceTrendLabel: attendanceTrendLabel ?? this.attendanceTrendLabel,
     );
   }
 }

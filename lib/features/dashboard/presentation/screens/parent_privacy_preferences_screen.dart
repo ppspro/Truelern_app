@@ -84,14 +84,20 @@ class _ParentPrivacyPreferencesScreenState
 
     return Scaffold(
       key: const Key('parent_privacy_preferences_screen'),
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: context.themed(
+        const Color(0xFFFAF8FF),
+        AppDarkColors.background,
+      ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
-            stops: [0.0, 0.45, 1.0],
+            colors: context.themedColors(
+              const [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.45, 1.0],
           ),
         ),
         child: SafeArea(
@@ -109,8 +115,13 @@ class _ParentPrivacyPreferencesScreenState
   Widget _buildBody(ParentPreferencesState state) {
     if (state is ParentPreferencesLoading ||
         state is ParentPreferencesInitial) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      return Center(
+        child: CircularProgressIndicator(
+          color: context.themed(
+            AppColors.primary,
+            AppDarkColors.primaryForeground,
+          ),
+        ),
       );
     }
 
@@ -121,10 +132,10 @@ class _ParentPrivacyPreferencesScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
                 size: 48,
-                color: AppColors.error,
+                color: context.themed(AppColors.error, AppDarkColors.error),
               ),
               const SizedBox(height: 16),
               Text(
@@ -132,7 +143,10 @@ class _ParentPrivacyPreferencesScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF0F172A),
+                  color: context.themed(
+                    const Color(0xFF0F172A),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -141,7 +155,10 @@ class _ParentPrivacyPreferencesScreenState
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -154,7 +171,10 @@ class _ParentPrivacyPreferencesScreenState
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Try Again'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.themed(
+                    AppColors.primary,
+                    AppDarkColors.primary,
+                  ),
                   foregroundColor: Colors.white,
                 ),
               ),
@@ -186,7 +206,10 @@ class _ParentPrivacyPreferencesScreenState
                   Text(
                     'Manage how your data is used and who can see your information.',
                     style: AppTypography.bodyMedium.copyWith(
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textSecondary,
+                      ),
                       fontSize: 14,
                     ),
                   ),
@@ -297,17 +320,25 @@ class _ParentPrivacyPreferencesScreenState
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFEFF6FF),
+        color: context.themed(const Color(0xFFEFF6FF), AppDarkColors.infoBg),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFBFDBFE)),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFBFDBFE),
+            AppDarkColors.primary.withValues(alpha: 0.4),
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.privacy_tip_outlined,
             size: 20,
-            color: Color(0xFF1D4ED8),
+            color: context.themed(
+              const Color(0xFF1D4ED8),
+              AppDarkColors.primaryForeground,
+            ),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -316,7 +347,10 @@ class _ParentPrivacyPreferencesScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 12.5,
                 height: 1.4,
-                color: const Color(0xFF1E3A8A),
+                color: context.themed(
+                  const Color(0xFF1E3A8A),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
           ),
@@ -328,14 +362,24 @@ class _ParentPrivacyPreferencesScreenState
   Widget _buildSectionHeader({required IconData icon, required String title}) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF1E4ED8)),
+        Icon(
+          icon,
+          size: 18,
+          color: context.themed(
+            const Color(0xFF1E4ED8),
+            AppDarkColors.primaryForeground,
+          ),
+        ),
         const SizedBox(width: 8),
         Text(
           title,
           style: GoogleFonts.hankenGrotesk(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: context.themed(
+              const Color(0xFF0F172A),
+              AppDarkColors.textPrimary,
+            ),
           ),
         ),
       ],
@@ -345,9 +389,11 @@ class _ParentPrivacyPreferencesScreenState
   Widget _buildGroupCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x06000000),
@@ -382,7 +428,10 @@ class _ParentPrivacyPreferencesScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0F172A),
+                        color: context.themed(
+                          const Color(0xFF0F172A),
+                          AppDarkColors.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -390,7 +439,10 @@ class _ParentPrivacyPreferencesScreenState
                       subtitle,
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 12,
-                        color: const Color(0xFF64748B),
+                        color: context.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.textSecondary,
+                        ),
                         height: 1.35,
                       ),
                     ),
@@ -401,17 +453,25 @@ class _ParentPrivacyPreferencesScreenState
               Switch.adaptive(
                 value: value,
                 onChanged: onChanged,
-                activeThumbColor: AppColors.primary,
-                activeTrackColor: AppColors.primary.withValues(alpha: 0.3),
+                activeThumbColor: context.themed(
+                  AppColors.primary,
+                  AppDarkColors.primaryForeground,
+                ),
+                activeTrackColor: context
+                    .themed(AppColors.primary, AppDarkColors.primary)
+                    .withValues(alpha: context.isDarkMode ? 0.55 : 0.3),
               ),
             ],
           ),
         ),
         if (showDivider)
-          const Divider(
+          Divider(
             height: 1,
             thickness: 1,
-            color: Color(0xFFF1F5F9),
+            color: context.themed(
+              const Color(0xFFF1F5F9),
+              AppDarkColors.border,
+            ),
             indent: 16,
             endIndent: 16,
           ),

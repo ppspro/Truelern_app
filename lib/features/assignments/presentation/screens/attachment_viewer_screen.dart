@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
@@ -10,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/assignment_attachment_entity.dart';
 
 /// Screen for viewing teacher-provided attachments and resources.
@@ -56,7 +58,6 @@ class AttachmentViewerScreen extends ConsumerStatefulWidget {
   }
 
   /// Authoritatively resolves raw attachment paths or URLs against the configured backend base URL.
-  @visibleForTesting
   static String? resolveAttachmentUrl(String fileUrl, String baseApiUrl) {
     final trimmed = fileUrl.trim();
     if (trimmed.isEmpty) return null;
@@ -254,6 +255,17 @@ class _AttachmentViewerScreenState
         throw Exception('Downloaded attachment is empty.');
       }
 
+      if (_viewType == AttachmentViewType.pdf) {
+        final isPdf = bytes.length >= 4 &&
+            bytes[0] == 0x25 &&
+            bytes[1] == 0x50 &&
+            bytes[2] == 0x44 &&
+            bytes[3] == 0x46;
+        if (!isPdf) {
+          throw Exception('The server did not return a valid PDF file for this attachment.');
+        }
+      }
+
       await targetFile.writeAsBytes(bytes);
 
       if (!mounted) return;
@@ -269,8 +281,22 @@ class _AttachmentViewerScreenState
       if (!mounted) return;
       String message = 'Unable to download attachment.';
       final statusCode = dioErr.response?.statusCode;
+      String? backendMessage;
+      final errData = dioErr.response?.data;
+      if (errData is List<int> && errData.isNotEmpty) {
+        try {
+          final decoded = jsonDecode(utf8.decode(errData, allowMalformed: true));
+          if (decoded is Map && decoded['message'] != null) {
+            backendMessage = decoded['message'].toString();
+          }
+        } catch (_) {}
+      } else if (errData is Map && errData['message'] != null) {
+        backendMessage = errData['message'].toString();
+      }
 
-      if (statusCode == 404) {
+      if (backendMessage?.trim().isNotEmpty == true) {
+        message = backendMessage!;
+      } else if (statusCode == 404) {
         message =
             'Attachment not found on server (HTTP 404).\n'
             'The file may have been moved or removed by the teacher.';
@@ -387,15 +413,23 @@ class _AttachmentViewerScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: context.themed(
+        const Color(0xFFF8FAFC),
+        AppDarkColors.background,
+      ),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: 59,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
-            color: Color(0xFF1E293B),
+            color: context.themed(
+              const Color(0xFF1E293B),
+              AppDarkColors.textPrimary,
+            ),
             size: 20,
           ),
           onPressed: () => Navigator.of(context).pop(),
@@ -410,7 +444,10 @@ class _AttachmentViewerScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1E293B),
+                color: context.themed(
+                  const Color(0xFF1E293B),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             if (widget.attachment.displayFileSize.isNotEmpty)
@@ -419,7 +456,10 @@ class _AttachmentViewerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 12,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
               ),
           ],
@@ -429,9 +469,12 @@ class _AttachmentViewerScreenState
             IconButton(
               key: const Key('attachment_download_button'),
               tooltip: 'Save to device',
-              icon: const Icon(
+              icon: Icon(
                 Icons.download_rounded,
-                color: Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
                 size: 22,
               ),
               onPressed: _downloadToDeviceStorage,
@@ -439,9 +482,12 @@ class _AttachmentViewerScreenState
             IconButton(
               key: const Key('attachment_open_external_button'),
               tooltip: 'Open in external app',
-              icon: const Icon(
+              icon: Icon(
                 Icons.open_in_new_rounded,
-                color: Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
                 size: 22,
               ),
               onPressed: () => _openWithExternalApp(_cachedFile!.path),
@@ -468,12 +514,17 @@ class _AttachmentViewerScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 44,
                 height: 44,
                 child: CircularProgressIndicator(
                   strokeWidth: 3.5,
-                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0037B1)),
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -482,7 +533,10 @@ class _AttachmentViewerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1E293B),
+                  color: context.themed(
+                    const Color(0xFF1E293B),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -494,7 +548,10 @@ class _AttachmentViewerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -507,13 +564,20 @@ class _AttachmentViewerScreenState
       return Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(28),
-          child: Container(
-            width: double.infinity,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Container(
+              width: double.infinity,
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.themed(Colors.white, AppDarkColors.surface),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+              ),
               boxShadow: const [
                 BoxShadow(
                   color: Color.fromRGBO(0, 0, 0, 0.04),
@@ -528,13 +592,24 @@ class _AttachmentViewerScreenState
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
+                    color: context.themed(
+                      const Color(0xFFFEF2F2),
+                      AppDarkColors.errorBg,
+                    ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFFCA5A5)),
+                    border: Border.all(
+                      color: context.themed(
+                        const Color(0xFFFCA5A5),
+                        AppDarkColors.error.withValues(alpha: 0.4),
+                      ),
+                    ),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.error_outline_rounded,
-                    color: Color(0xFFDC2626),
+                    color: context.themed(
+                      const Color(0xFFDC2626),
+                      AppDarkColors.error,
+                    ),
                     size: 36,
                   ),
                 ),
@@ -544,7 +619,10 @@ class _AttachmentViewerScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1E293B),
+                    color: context.themed(
+                      const Color(0xFF1E293B),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -554,7 +632,10 @@ class _AttachmentViewerScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 14,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
                     height: 1.5,
                   ),
                 ),
@@ -566,7 +647,12 @@ class _AttachmentViewerScreenState
                         onPressed: () => Navigator.of(context).pop(),
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          side: const BorderSide(color: Color(0xFFCBD5E1)),
+                          side: BorderSide(
+                            color: context.themed(
+                              const Color(0xFFCBD5E1),
+                              AppDarkColors.borderMedium,
+                            ),
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -576,7 +662,10 @@ class _AttachmentViewerScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF475569),
+                            color: context.themed(
+                              const Color(0xFF475569),
+                              AppDarkColors.textPrimary,
+                            ),
                           ),
                         ),
                       ),
@@ -587,7 +676,10 @@ class _AttachmentViewerScreenState
                         onPressed: _loadAttachment,
                         style: ElevatedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(vertical: 12),
-                          backgroundColor: const Color(0xFF0037B1),
+                          backgroundColor: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primary,
+                          ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -606,6 +698,7 @@ class _AttachmentViewerScreenState
                 ),
               ],
             ),
+          ),
           ),
         ),
       );
@@ -669,7 +762,7 @@ class _AttachmentViewerScreenState
 
   Widget _buildPdfPageIndicator() {
     return Container(
-      color: Colors.white,
+      color: context.themed(Colors.white, AppDarkColors.surface),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       child: SafeArea(
         top: false,
@@ -681,13 +774,23 @@ class _AttachmentViewerScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF334155),
+                color: context.themed(
+                  const Color(0xFF334155),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.arrow_upward_rounded, size: 20),
+                  icon: Icon(
+                    Icons.arrow_upward_rounded,
+                    size: 20,
+                    color: context.themed(
+                      const Color(0xFF334155),
+                      AppDarkColors.textPrimary,
+                    ),
+                  ),
                   onPressed: _currentPage > 0
                       ? () {
                           _pdfViewController?.setPage(_currentPage - 1);
@@ -695,7 +798,14 @@ class _AttachmentViewerScreenState
                       : null,
                 ),
                 IconButton(
-                  icon: const Icon(Icons.arrow_downward_rounded, size: 20),
+                  icon: Icon(
+                    Icons.arrow_downward_rounded,
+                    size: 20,
+                    color: context.themed(
+                      const Color(0xFF334155),
+                      AppDarkColors.textPrimary,
+                    ),
+                  ),
                   onPressed: _currentPage < _totalPages - 1
                       ? () {
                           _pdfViewController?.setPage(_currentPage + 1);
@@ -725,7 +835,7 @@ class _AttachmentViewerScreenState
             errorBuilder: (context, error, stackTrace) {
               return Text(
                 'Failed to load image preview: $error',
-                style: const TextStyle(color: Colors.white),
+                style: GoogleFonts.hankenGrotesk(color: Colors.white),
               );
             },
           ),
@@ -740,13 +850,20 @@ class _AttachmentViewerScreenState
     return Center(
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(28),
-        child: Container(
-          width: double.infinity,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 480),
+          child: Container(
+            width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFE2E8F0),
+                AppDarkColors.border,
+              ),
+            ),
             boxShadow: const [
               BoxShadow(
                 color: Color.fromRGBO(0, 0, 0, 0.04),
@@ -762,13 +879,25 @@ class _AttachmentViewerScreenState
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: isWord
-                      ? const Color(0xFFEFF6FF)
-                      : const Color(0xFFF1F5F9),
+                      ? context.themed(
+                          const Color(0xFFEFF6FF),
+                          AppDarkColors.infoBg,
+                        )
+                      : context.themed(
+                          const Color(0xFFF1F5F9),
+                          AppDarkColors.surfaceSecondary,
+                        ),
                   shape: BoxShape.circle,
                   border: Border.all(
                     color: isWord
-                        ? const Color(0xFF93C5FD)
-                        : const Color(0xFFCBD5E1),
+                        ? context.themed(
+                            const Color(0xFF93C5FD),
+                            AppDarkColors.primary.withValues(alpha: 0.4),
+                          )
+                        : context.themed(
+                            const Color(0xFFCBD5E1),
+                            AppDarkColors.border,
+                          ),
                   ),
                 ),
                 child: Icon(
@@ -776,8 +905,14 @@ class _AttachmentViewerScreenState
                       ? Icons.article_rounded
                       : Icons.insert_drive_file_rounded,
                   color: isWord
-                      ? const Color(0xFF2563EB)
-                      : const Color(0xFF475569),
+                      ? context.themed(
+                          const Color(0xFF2563EB),
+                          AppDarkColors.primaryForeground,
+                        )
+                      : context.themed(
+                          const Color(0xFF475569),
+                          AppDarkColors.textSecondary,
+                        ),
                   size: 40,
                 ),
               ),
@@ -788,7 +923,10 @@ class _AttachmentViewerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1E293B),
+                  color: context.themed(
+                    const Color(0xFF1E293B),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -799,7 +937,10 @@ class _AttachmentViewerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -811,7 +952,10 @@ class _AttachmentViewerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                   height: 1.5,
                 ),
               ),
@@ -823,7 +967,10 @@ class _AttachmentViewerScreenState
                     horizontal: 24,
                     vertical: 14,
                   ),
-                  backgroundColor: const Color(0xFF0037B1),
+                  backgroundColor: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primary,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -844,6 +991,7 @@ class _AttachmentViewerScreenState
               ),
             ],
           ),
+        ),
         ),
       ),
     );

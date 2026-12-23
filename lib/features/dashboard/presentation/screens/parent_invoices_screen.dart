@@ -4,8 +4,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../finance/domain/entities/invoice_entity.dart';
 import '../../../finance/presentation/controllers/finance_controller.dart';
 import '../controllers/children_controller.dart';
@@ -39,7 +40,6 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
   static const _svgMic = 'assets/icons/inv_mic.svg';
   static const _svgPaidCheck = 'assets/icons/inv_paid_check.svg';
   static const _svgArrowBlue = 'assets/icons/inv_arrow_blue.svg';
-  static const _svgBackArrow = 'assets/icons/inv_back_arrow.svg';
 
   int _selectedFilterIndex = 0; // 0: All Children
   bool _isNavigating = false;
@@ -104,16 +104,19 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF3E8FF), // rgb(243, 232, 255)
-              Color(0xFFE0F2FE), // rgb(224, 242, 254)
-              Color(0xFFFFFFFF), // rgb(255, 255, 255)
-            ],
-            stops: [0.0, 0.5, 1.0],
+            colors: context.themedColors(
+              const [
+                Color(0xFFF3E8FF), // rgb(243, 232, 255)
+                Color(0xFFE0F2FE), // rgb(224, 242, 254)
+                Color(0xFFFFFFFF), // rgb(255, 255, 255)
+              ],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -174,21 +177,12 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
     );
   }
 
-  /// Top App Bar matching Figma Node 104:191 & 104:192
+  /// Top App Bar matching transparent Home Screen AppBar geometry
   Widget _buildTopHeader(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xCCFFFFFF), // rgba(255, 255, 255, 0.8)
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0D000000), // rgba(0, 0, 0, 0.05)
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           // Back button (Node 104:193)
@@ -204,7 +198,14 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
             },
             child: Container(
               padding: const EdgeInsets.all(8),
-              child: SvgPicture.asset(_svgBackArrow, width: 16, height: 16),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 20,
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
+              ),
             ),
           ),
 
@@ -217,7 +218,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,
                   height: 32 / 24,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -251,10 +255,16 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xE6FFFFFF), // rgba(255, 255, 255, 0.9)
+        color: context.themed(
+          const Color(0xE6FFFFFF), // rgba(255, 255, 255, 0.9)
+          AppDarkColors.surfaceGlass,
+        ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: const Color(0x80FFFFFF), // rgba(255, 255, 255, 0.5)
+          color: context.themed(
+            const Color(0x80FFFFFF), // rgba(255, 255, 255, 0.5)
+            AppDarkColors.surfaceGlassBorder,
+          ),
           width: 1,
         ),
         boxShadow: const [
@@ -280,8 +290,12 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      const Color(0xFFB7C4FF).withValues(alpha: 0.8),
-                      const Color(0xFFB7C4FF).withValues(alpha: 0.0),
+                      context
+                          .themed(const Color(0xFFB7C4FF), AppDarkColors.primary)
+                          .withValues(alpha: context.isDarkMode ? 0.25 : 0.8),
+                      context
+                          .themed(const Color(0xFFB7C4FF), AppDarkColors.primary)
+                          .withValues(alpha: 0.0),
                     ],
                   ),
                 ),
@@ -302,7 +316,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.6,
                       height: 16 / 12,
-                      color: const Color(0xFF747686),
+                      color: context.themed(
+                        const Color(0xFF747686),
+                        AppDarkColors.textMuted,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -316,8 +333,14 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                       letterSpacing: -0.96,
                       height: 56 / 48,
                       color: hasDue
-                          ? const Color(0xFF0037B1)
-                          : const Color(0xFF15803D),
+                          ? context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primaryForeground,
+                            )
+                          : context.themed(
+                              const Color(0xFF15803D),
+                              AppDarkColors.success,
+                            ),
                     ),
                   ),
 
@@ -328,10 +351,16 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.all(17),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3F2FE),
+                      color: context.themed(
+                        const Color(0xFFF3F2FE),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: const Color(0xFFE2E1ED),
+                        color: context.themed(
+                          const Color(0xFFE2E1ED),
+                          AppDarkColors.border,
+                        ),
                         width: 1,
                       ),
                     ),
@@ -346,6 +375,12 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                               width: 10.5,
                               height: 11.67,
                               fit: BoxFit.contain,
+                              colorFilter: context.isDarkMode
+                                  ? const ColorFilter.mode(
+                                      AppDarkColors.textSecondary,
+                                      BlendMode.srcIn,
+                                    )
+                                  : null,
                             ),
                             const SizedBox(width: 8),
                             Text(
@@ -355,7 +390,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                                 fontWeight: FontWeight.w500,
                                 letterSpacing: 0.3,
                                 height: 16 / 12,
-                                color: const Color(0xFF434655),
+                                color: context.themed(
+                                  const Color(0xFF434655),
+                                  AppDarkColors.textSecondary,
+                                ),
                               ),
                             ),
                           ],
@@ -374,7 +412,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                                     fontSize: 18,
                                     fontWeight: FontWeight.w600,
                                     height: 28 / 20,
-                                    color: const Color(0xFF1A1B23),
+                                    color: context.themed(
+                                      const Color(0xFF1A1B23),
+                                      AppDarkColors.textPrimary,
+                                    ),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -386,7 +427,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                                   fontSize: 16,
                                   fontWeight: FontWeight.w600,
                                   height: 24 / 16,
-                                  color: const Color(0xFF747686),
+                                  color: context.themed(
+                                    const Color(0xFF747686),
+                                    AppDarkColors.textMuted,
+                                  ),
                                 ),
                               ),
                             ],
@@ -397,7 +441,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF15803D),
+                              color: context.themed(
+                                const Color(0xFF15803D),
+                                AppDarkColors.success,
+                              ),
                             ),
                           ),
                         ],
@@ -457,12 +504,24 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? const Color(0xFF0037B1)
-                      : const Color(0xFFFAF8FF),
+                      ? context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primary,
+                        )
+                      : context.themed(
+                          const Color(0xFFFAF8FF),
+                          AppDarkColors.surface,
+                        ),
                   borderRadius: BorderRadius.circular(9999),
                   border: isSelected
                       ? null
-                      : Border.all(color: const Color(0xFFC4C5D7), width: 1),
+                      : Border.all(
+                          color: context.themed(
+                            const Color(0xFFC4C5D7),
+                            AppDarkColors.border,
+                          ),
+                          width: 1,
+                        ),
                   boxShadow: isSelected
                       ? const [
                           BoxShadow(
@@ -485,7 +544,12 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                     fontWeight: FontWeight.w500,
                     letterSpacing: 0.1,
                     height: 20 / 14,
-                    color: isSelected ? Colors.white : const Color(0xFF434655),
+                    color: isSelected
+                        ? Colors.white
+                        : context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                   ),
                 ),
               ),
@@ -512,15 +576,23 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
       return Container(
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFFCA5A5)),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFFCA5A5),
+              AppDarkColors.error.withValues(alpha: 0.4),
+            ),
+          ),
         ),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
-              color: Color(0xFFDC2626),
+              color: context.themed(
+                const Color(0xFFDC2626),
+                AppDarkColors.error,
+              ),
               size: 36,
             ),
             const SizedBox(height: 12),
@@ -529,7 +601,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14,
-                color: const Color(0xFF1F2937),
+                color: context.themed(
+                  const Color(0xFF1F2937),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -538,7 +613,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                 ref.read(financeControllerProvider.notifier).loadFinance();
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0037B1),
+                backgroundColor: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primary,
+                ),
                 foregroundColor: Colors.white,
               ),
               child: const Text('Retry'),
@@ -556,16 +634,27 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 20),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.8),
+            color: context.themed(
+              Colors.white.withValues(alpha: 0.8),
+              AppDarkColors.surface.withValues(alpha: 0.9),
+            ),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFE2E8F0),
+                AppDarkColors.border,
+              ),
+            ),
           ),
           child: Column(
             children: [
-              const Icon(
+              Icon(
                 Icons.receipt_long_outlined,
                 size: 48,
-                color: Color(0xFF94A3B8),
+                color: context.themed(
+                  const Color(0xFF94A3B8),
+                  AppDarkColors.textMuted,
+                ),
               ),
               const SizedBox(height: 12),
               Text(
@@ -573,7 +662,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF334155),
+                  color: context.themed(
+                    const Color(0xFF334155),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -582,7 +674,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -622,9 +717,18 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(24, 21, 21, 21),
       decoration: BoxDecoration(
-        color: const Color(0xE6FFFFFF), // rgba(255, 255, 255, 0.9)
+        color: context.themed(
+          const Color(0xE6FFFFFF), // rgba(255, 255, 255, 0.9)
+          AppDarkColors.surfaceGlass,
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0x80FFFFFF), width: 1),
+        border: Border.all(
+          color: context.themed(
+            const Color(0x80FFFFFF),
+            AppDarkColors.surfaceGlassBorder,
+          ),
+          width: 1,
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000), // rgba(0, 0, 0, 0.04)
@@ -646,8 +750,14 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                 height: 48,
                 decoration: BoxDecoration(
                   color: isPaid
-                      ? const Color(0x1A22D3EE) // rgba(34, 211, 238, 0.1)
-                      : const Color(0x1AFB7185), // rgba(251, 113, 133, 0.1)
+                      ? context.themed(
+                          const Color(0x1A22D3EE), // rgba(34, 211, 238, 0.1)
+                          const Color(0x2622D3EE),
+                        )
+                      : context.themed(
+                          const Color(0x1AFB7185), // rgba(251, 113, 133, 0.1)
+                          const Color(0x26FB7185),
+                        ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
@@ -675,7 +785,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                               fontSize: 17,
                               fontWeight: FontWeight.w600,
                               height: 24 / 16,
-                              color: const Color(0xFF1A1B23),
+                              color: context.themed(
+                                const Color(0xFF1A1B23),
+                                AppDarkColors.textPrimary,
+                              ),
                             ),
                           ),
                         ),
@@ -689,8 +802,14 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                           ),
                           decoration: BoxDecoration(
                             color: isPaid
-                                ? const Color(0x3310B981)
-                                : const Color(0xFFFFDAD6),
+                                ? context.themed(
+                                    const Color(0x3310B981),
+                                    AppDarkColors.successBg,
+                                  )
+                                : context.themed(
+                                    const Color(0xFFFFDAD6),
+                                    AppDarkColors.errorBg,
+                                  ),
                             borderRadius: BorderRadius.circular(4),
                           ),
                           child: Text(
@@ -701,8 +820,14 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                               letterSpacing: 0.25,
                               height: 15 / 10,
                               color: isPaid
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFF93000A),
+                                  ? context.themed(
+                                      const Color(0xFF10B981),
+                                      AppDarkColors.success,
+                                    )
+                                  : context.themed(
+                                      const Color(0xFF93000A),
+                                      AppDarkColors.error,
+                                    ),
                             ),
                           ),
                         ),
@@ -717,7 +842,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                         fontSize: 15,
                         fontWeight: FontWeight.normal,
                         height: 20 / 14,
-                        color: const Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -733,7 +861,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                   fontSize: 21.5,
                   fontWeight: FontWeight.w600,
                   height: 28 / 20,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ],
@@ -746,7 +877,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
             width: double.infinity,
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF3F2FE),
+              color: context.themed(
+                const Color(0xFFF3F2FE),
+                AppDarkColors.surfaceSecondary,
+              ),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Column(
@@ -759,7 +893,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
                     height: 16 / 12,
-                    color: const Color(0xFF747686),
+                    color: context.themed(
+                      const Color(0xFF747686),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -783,8 +920,14 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                         fontWeight: FontWeight.w500,
                         height: 16 / 12,
                         color: isPaid
-                            ? const Color(0xFF15803D)
-                            : const Color(0xFFBA1A1A),
+                            ? context.themed(
+                                const Color(0xFF15803D),
+                                AppDarkColors.success,
+                              )
+                            : context.themed(
+                                const Color(0xFFBA1A1A),
+                                AppDarkColors.error,
+                              ),
                       ),
                     ),
                   ],
@@ -801,10 +944,21 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                     width: double.infinity,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
-                      color: isPaid ? Colors.transparent : const Color(0xFF0037B1),
+                      color: isPaid
+                          ? Colors.transparent
+                          : context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primary,
+                            ),
                       borderRadius: BorderRadius.circular(8),
                       border: isPaid
-                          ? Border.all(color: const Color(0xFFC4C5D7), width: 1)
+                          ? Border.all(
+                              color: context.themed(
+                                const Color(0xFFC4C5D7),
+                                AppDarkColors.borderMedium,
+                              ),
+                              width: 1,
+                            )
                           : null,
                     ),
                     child: Row(
@@ -818,7 +972,10 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                             letterSpacing: 0.1,
                             height: 20 / 14,
                             color: isPaid
-                                ? const Color(0xFF0037B1)
+                                ? context.themed(
+                                    const Color(0xFF0037B1),
+                                    AppDarkColors.primaryForeground,
+                                  )
                                 : Colors.white,
                           ),
                         ),
@@ -828,6 +985,12 @@ class _ParentInvoicesScreenState extends ConsumerState<ParentInvoicesScreen>
                           width: 9.33,
                           height: 9.33,
                           fit: BoxFit.contain,
+                          colorFilter: isPaid && context.isDarkMode
+                              ? const ColorFilter.mode(
+                                  AppDarkColors.primaryForeground,
+                                  BlendMode.srcIn,
+                                )
+                              : null,
                         ),
                       ],
                     ),

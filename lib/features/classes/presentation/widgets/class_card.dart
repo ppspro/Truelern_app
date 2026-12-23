@@ -30,9 +30,9 @@ class ClassCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border, width: 1),
+        border: Border.all(color: context.appColors.border, width: 1),
         boxShadow: [
           BoxShadow(
             color: AppColors.textPrimary.withValues(alpha: 0.04),
@@ -62,20 +62,22 @@ class ClassCard extends StatelessWidget {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.08),
+                          color: context.appColors.brandForeground.withValues(
+                            alpha: 0.12,
+                          ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           session.subject!,
                           style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.primary,
+                            color: context.appColors.brandForeground,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                       )
                     else
                       const SizedBox.shrink(),
-                    _buildStatusPill(status),
+                    _buildStatusPill(context, status),
                   ],
                 ),
                 const SizedBox(height: 12),
@@ -85,7 +87,7 @@ class ClassCard extends StatelessWidget {
                   session.title.isNotEmpty ? session.title : 'Live Session',
                   style: AppTypography.titleMedium.copyWith(
                     fontSize: 17,
-                    color: AppColors.textPrimary,
+                    color: context.appColors.textPrimary,
                   ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -93,24 +95,24 @@ class ClassCard extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 // Divider line
-                const Divider(height: 1, color: AppColors.border),
+                Divider(height: 1, color: context.appColors.border),
                 const SizedBox(height: 12),
 
                 // Bottom row: Time / Schedule + Teacher
                 Row(
                   children: [
                     // Time icon + text
-                    const Icon(
+                    Icon(
                       Icons.schedule_rounded,
                       size: 16,
-                      color: AppColors.textSecondary,
+                      color: context.appColors.textSecondary,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
                         timeRange,
                         style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.appColors.textSecondary,
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 1,
@@ -127,9 +129,8 @@ class ClassCard extends StatelessWidget {
                         children: [
                           CircleAvatar(
                             radius: 12,
-                            backgroundColor: AppColors.primary.withValues(
-                              alpha: 0.12,
-                            ),
+                            backgroundColor: context.appColors.brandForeground
+                                .withValues(alpha: 0.14),
                             backgroundImage: session.teacherAvatar != null
                                 ? NetworkImage(session.teacherAvatar!)
                                 : null,
@@ -137,7 +138,7 @@ class ClassCard extends StatelessWidget {
                                 ? Text(
                                     session.teacherName![0].toUpperCase(),
                                     style: AppTypography.labelSmall.copyWith(
-                                      color: AppColors.primary,
+                                      color: context.appColors.brandForeground,
                                       fontWeight: FontWeight.bold,
                                       fontSize: 11,
                                     ),
@@ -150,7 +151,7 @@ class ClassCard extends StatelessWidget {
                             child: Text(
                               session.teacherName!,
                               style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textPrimary,
+                                color: context.appColors.textPrimary,
                                 fontWeight: FontWeight.w500,
                               ),
                               maxLines: 1,
@@ -170,37 +171,40 @@ class ClassCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusPill(String status) {
+  Widget _buildStatusPill(BuildContext context, String status) {
     Color bg;
     Color fg;
     Widget? leadingIcon;
 
     switch (status) {
       case 'LIVE':
-        bg = AppColors.successBg;
-        fg = AppColors.success;
+        bg = context.themed(AppColors.successBg, AppDarkColors.successBg);
+        fg = context.themed(AppColors.success, AppDarkColors.success);
         leadingIcon = Container(
           width: 6,
           height: 6,
           margin: const EdgeInsets.only(right: 6),
-          decoration: const BoxDecoration(
-            color: AppColors.success,
+          decoration: BoxDecoration(
+            color: fg,
             shape: BoxShape.circle,
           ),
         );
         break;
       case 'COMPLETED':
-        bg = AppColors.surfaceSecondary;
-        fg = AppColors.textSecondary;
+        bg = context.appColors.surfaceSecondary;
+        fg = context.appColors.textSecondary;
         break;
       case 'CANCELLED':
-        bg = AppColors.errorBg;
-        fg = AppColors.error;
+        bg = context.themed(AppColors.errorBg, AppDarkColors.errorBg);
+        fg = context.themed(AppColors.error, AppDarkColors.error);
         break;
       case 'UPCOMING':
       default:
-        bg = const Color(0xFFEFF6FF);
-        fg = const Color(0xFF1E60D4);
+        bg = context.themed(const Color(0xFFEFF6FF), AppDarkColors.infoBg);
+        fg = context.themed(
+          const Color(0xFF1E60D4),
+          AppDarkColors.primaryForeground,
+        );
         break;
     }
 

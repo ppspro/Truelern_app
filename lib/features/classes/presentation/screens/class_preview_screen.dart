@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../dashboard/presentation/controllers/children_controller.dart';
 import '../../../dashboard/presentation/controllers/children_state.dart';
@@ -291,16 +292,19 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
     return Scaffold(
       key: const Key('class_preview_screen'),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF3E8FF), // 0%
-              Color(0xFFE0F2FE), // 50%
-              Color(0xFFFFFFFF), // 100%
-            ],
-            stops: [0.0, 0.5, 1.0],
+            colors: context.themedColors(
+              const [
+                Color(0xFFF3E8FF), // 0%
+                Color(0xFFE0F2FE), // 50%
+                Color(0xFFFFFFFF), // 100%
+              ],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -321,30 +325,30 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 600),
                       child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Section 1: Hero Class Info Card (Node 76:3185)
-                      _buildHeroClassCard(
-                        title: title,
-                        category: category,
-                        teacher: teacher,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Section 1: Hero Class Info Card (Node 76:3185)
+                          _buildHeroClassCard(
+                            title: title,
+                            category: category,
+                            teacher: teacher,
+                          ),
+                          const SizedBox(height: 24),
+
+                          // Section 2: Camera Preview Area (Node 76:3198) - Real Device Stream
+                          _buildCameraPreviewSection(studentName: studentName),
+                          const SizedBox(height: 24),
+
+                          // Section 3: Device Check (Node 76:3214) - Real Data-Driven Status
+                          _buildDeviceCheckSection(),
+                          const SizedBox(height: 24),
+
+                          // Section 4: Action Buttons (Node 76:3254)
+                          _buildActionButtons(context, resolvedSession),
+                          const SizedBox(height: 24),
+                        ],
                       ),
-                      const SizedBox(height: 24),
-
-                      // Section 2: Camera Preview Area (Node 76:3198) - Real Device Stream
-                      _buildCameraPreviewSection(studentName: studentName),
-                      const SizedBox(height: 24),
-
-                      // Section 3: Device Check (Node 76:3214) - Real Data-Driven Status
-                      _buildDeviceCheckSection(),
-                      const SizedBox(height: 24),
-
-                      // Section 4: Action Buttons (Node 76:3254)
-                      _buildActionButtons(context, resolvedSession),
-                      const SizedBox(height: 24),
-                      ],
                     ),
-                  ),
                   ),
                 ),
               ),
@@ -357,43 +361,31 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
 
   Widget _buildTopAppBar(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           // Circular Back Button (Node 76:3179)
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 4,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: IconButton(
-              key: const Key('class_preview_back_button'),
-              padding: EdgeInsets.zero,
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                color: Color(0xFF191C1E),
-                size: 20,
+          IconButton(
+            key: const Key('class_preview_back_button'),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
               ),
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  try {
-                    context.go('/parent/classes/${widget.classId}');
-                  } catch (_) {}
-                }
-              },
-              tooltip: 'Back',
+              size: 20,
             ),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                try {
+                  context.go('/parent/classes/${widget.classId}');
+                } catch (_) {}
+              }
+            },
+            tooltip: 'Back',
           ),
           Expanded(
             child: Center(
@@ -404,7 +396,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                   style: AppTypography.displayLarge.copyWith(
                     fontSize: 25.5,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF191C1E),
+                    color: context.themed(
+                      const Color(0xFF191C1E),
+                      AppDarkColors.textPrimary,
+                    ),
                     letterSpacing: -0.5,
                   ),
                 ),
@@ -423,9 +418,17 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
+        color: context.themed(
+          Colors.white.withValues(alpha: 0.95),
+          AppDarkColors.surface,
+        ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: context.themed(
+            Colors.white.withValues(alpha: 0.5),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -482,7 +485,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                 child: Text(
                   category,
                   style: AppTypography.labelMedium.copyWith(
-                    color: const Color(0xFF0891B2),
+                    color: context.themed(
+                      const Color(0xFF0891B2),
+                      const Color(0xFF22D3EE),
+                    ),
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   ),
@@ -496,7 +502,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                 style: AppTypography.displayLarge.copyWith(
                   fontSize: 28,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                   height: 1.25,
                 ),
                 textAlign: TextAlign.center,
@@ -507,16 +516,22 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.person_outline_rounded,
                     size: 16,
-                    color: Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                   const SizedBox(width: 4),
                   Text(
                     'Teacher: $teacher',
                     style: AppTypography.bodyMedium.copyWith(
-                      color: const Color(0xFF434655),
+                      color: context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textSecondary,
+                      ),
                       fontSize: 15,
                     ),
                   ),
@@ -540,7 +555,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
             style: AppTypography.bodyLarge.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -559,7 +577,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                   color: const Color(0xFF2E3039),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.8),
+                    color: context.themed(
+                      Colors.white.withValues(alpha: 0.8),
+                      AppDarkColors.border,
+                    ),
                     width: 4,
                   ),
                   boxShadow: [
@@ -715,11 +736,11 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
       return Container(
         key: const Key('camera_checking_view'),
         color: const Color(0xFF1E2026),
-        child: const Center(
+        child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 32,
                 height: 32,
                 child: CircularProgressIndicator(
@@ -727,10 +748,13 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                   strokeWidth: 2.5,
                 ),
               ),
-              SizedBox(height: 12),
+              const SizedBox(height: 12),
               Text(
                 'Checking camera & microphone...',
-                style: TextStyle(color: Colors.white70, fontSize: 13),
+                style: AppTypography.bodySmall.copyWith(
+                  color: Colors.white70,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -754,9 +778,9 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                 color: Color(0xFFF87171),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Camera Permission Required',
-                style: TextStyle(
+                style: AppTypography.titleSmall.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
@@ -769,7 +793,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                     ? 'Camera access is disabled in Android Settings. Please enable Camera permissions to preview your video.'
                     : 'Camera permission is required to preview your video before joining.',
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
+                style: AppTypography.bodySmall.copyWith(
+                  color: Colors.white70,
+                  fontSize: 12,
+                ),
               ),
               const SizedBox(height: 12),
               ElevatedButton(
@@ -788,7 +815,7 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                 ),
                 child: Text(
                   isPermDenied ? 'Open Settings' : 'Grant Permission',
-                  style: const TextStyle(
+                  style: AppTypography.buttonText.copyWith(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -838,9 +865,9 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                 color: Color(0xFFF87171),
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Camera Unavailable',
-                style: TextStyle(
+                style: AppTypography.titleSmall.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -889,9 +916,17 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.95),
+        color: context.themed(
+          Colors.white.withValues(alpha: 0.95),
+          AppDarkColors.surface,
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: context.themed(
+            Colors.white.withValues(alpha: 0.5),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -909,7 +944,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
             style: AppTypography.bodyLarge.copyWith(
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 14),
@@ -975,20 +1013,32 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surfaceSecondary),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E1ED)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E1ED), AppDarkColors.border),
+        ),
       ),
       child: Row(
         children: [
           Container(
             width: 32,
             height: 32,
-            decoration: const BoxDecoration(
-              color: Color(0xFFE8E7F3),
+            decoration: BoxDecoration(
+              color: context.themed(
+                const Color(0xFFE8E7F3),
+                AppDarkColors.primaryTonal,
+              ),
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 16, color: const Color(0xFF0037B1)),
+            child: Icon(
+              icon,
+              size: 16,
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -998,7 +1048,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                 Text(
                   title,
                   style: AppTypography.bodyMedium.copyWith(
-                    color: const Color(0xFF1A1B23),
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                     fontWeight: FontWeight.w600,
                     fontSize: 15,
                   ),
@@ -1006,7 +1059,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                 Text(
                   subtitle,
                   style: AppTypography.bodySmall.copyWith(
-                    color: const Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textMuted,
+                    ),
                     fontSize: 13,
                   ),
                 ),
@@ -1018,7 +1074,7 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
             children: [
               Text(
                 statusText,
-                style: TextStyle(
+                style: AppTypography.labelSmall.copyWith(
                   color: statusColor,
                   fontWeight: FontWeight.w600,
                   fontSize: 12,
@@ -1052,9 +1108,18 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
           child: ElevatedButton(
             key: const Key('preview_join_live_class_button'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0037B1),
-              disabledBackgroundColor: const Color(0xFFE2E8F0),
-              disabledForegroundColor: const Color(0xFF94A3B8),
+              backgroundColor: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primary,
+              ),
+              disabledBackgroundColor: context.themed(
+                const Color(0xFFE2E8F0),
+                AppDarkColors.surfaceSecondary,
+              ),
+              disabledForegroundColor: context.themed(
+                const Color(0xFF94A3B8),
+                AppDarkColors.textDisabled,
+              ),
               elevation: canEnter ? 4 : 0,
               shadowColor: canEnter
                   ? const Color(0xFF0037B1).withValues(alpha: 0.3)
@@ -1083,7 +1148,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                         style: AppTypography.labelMedium.copyWith(
                           color: canEnter
                               ? Colors.white
-                              : const Color(0xFF94A3B8),
+                              : context.themed(
+                                  const Color(0xFF94A3B8),
+                                  AppDarkColors.textDisabled,
+                                ),
                           fontWeight: FontWeight.w700,
                           fontSize: 15,
                           letterSpacing: 0.5,
@@ -1094,7 +1162,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                         Icons.arrow_forward_rounded,
                         color: canEnter
                             ? Colors.white
-                            : const Color(0xFF94A3B8),
+                            : context.themed(
+                                const Color(0xFF94A3B8),
+                                AppDarkColors.textDisabled,
+                              ),
                         size: 16,
                       ),
                     ],
@@ -1110,18 +1181,30 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: context.themed(
+                const Color(0xFFF8FAFC),
+                AppDarkColors.surfaceSecondary,
+              ),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+                width: 1,
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.lock_clock_outlined,
                   size: 16,
-                  color: Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -1129,7 +1212,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
                     'You can join 15 minutes before the class starts',
                     textAlign: TextAlign.center,
                     style: AppTypography.bodySmall.copyWith(
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textMuted,
+                      ),
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -1148,7 +1234,13 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
           child: OutlinedButton(
             key: const Key('preview_test_audio_button'),
             style: OutlinedButton.styleFrom(
-              side: const BorderSide(color: Color(0xFFDCE1FF), width: 2),
+              side: BorderSide(
+                color: context.themed(
+                  const Color(0xFFDCE1FF),
+                  AppDarkColors.borderMedium,
+                ),
+                width: 2,
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1165,7 +1257,10 @@ class _ClassPreviewScreenState extends ConsumerState<ClassPreviewScreen>
             child: Text(
               'Test Audio',
               style: AppTypography.labelMedium.copyWith(
-                color: const Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
                 fontWeight: FontWeight.w600,
                 fontSize: 15,
               ),

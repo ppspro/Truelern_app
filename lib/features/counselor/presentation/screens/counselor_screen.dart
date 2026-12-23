@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -134,17 +132,34 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
       }
     });
 
-    return Scaffold(
-      key: _scaffoldKey,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+          _scaffoldKey.currentState?.closeDrawer();
+          return;
+        }
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(AppRoutePaths.parentDashboard);
+        }
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
       drawer: const ParentHamburgerDrawer(),
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment(-0.7, -0.7),
-            end: Alignment(0.7, 0.7),
-            colors: AppColors.canvasGradient,
-            stops: [0.0, 0.5, 1.0],
+            begin: const Alignment(-0.7, -0.7),
+            end: const Alignment(0.7, 0.7),
+            colors: context.themedColors(
+              AppColors.canvasGradient,
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -212,6 +227,7 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -224,32 +240,22 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
       canPop = false;
     }
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-        child: Container(
-          height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: const BoxDecoration(
-            color: Color(0xCCFAF8FF),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x0D000000),
-                blurRadius: 2,
-                offset: Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Row(
+    return Container(
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Left: Back button or Drawer toggle
               canPop
                   ? IconButton(
                       key: const Key('counselor_back_button'),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.arrow_back_ios_new_rounded,
-                        color: Color(0xFF191C1E),
+                        color: context.themed(
+                          const Color(0xFF191C1E),
+                          AppDarkColors.textPrimary,
+                        ),
                         size: 20,
                       ),
                       onPressed: () => context.pop(),
@@ -257,9 +263,12 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     )
                   : IconButton(
                       key: const Key('counselor_drawer_button'),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.menu_rounded,
-                        color: Color(0xFF191C1E),
+                        color: context.themed(
+                          const Color(0xFF191C1E),
+                          AppDarkColors.textPrimary,
+                        ),
                         size: 24,
                       ),
                       onPressed: () => _scaffoldKey.currentState?.openDrawer(),
@@ -272,7 +281,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 20,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
 
@@ -280,9 +292,12 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
               canPop
                   ? IconButton(
                       key: const Key('counselor_drawer_menu_button'),
-                      icon: const Icon(
+                      icon: Icon(
                         Icons.menu_rounded,
-                        color: Color(0xFF191C1E),
+                        color: context.themed(
+                          const Color(0xFF191C1E),
+                          AppDarkColors.textPrimary,
+                        ),
                         size: 22,
                       ),
                       onPressed: () => _scaffoldKey.currentState?.openDrawer(),
@@ -291,9 +306,7 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   : const SizedBox(width: 48),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 
   Widget _buildIntroHeader(ChildEntity? activeChild) {
@@ -306,7 +319,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
           style: GoogleFonts.hankenGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1A1B23),
+            color: context.themed(
+              const Color(0xFF1A1B23),
+              AppDarkColors.textPrimary,
+            ),
           ),
         ),
         const SizedBox(height: 4),
@@ -315,7 +331,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
           style: GoogleFonts.hankenGrotesk(
             fontSize: 13,
             fontWeight: FontWeight.w400,
-            color: const Color(0xFF64748B),
+            color: context.themed(
+              const Color(0xFF64748B),
+              AppDarkColors.textMuted,
+            ),
             height: 1.4,
           ),
         ),
@@ -403,9 +422,11 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
     return Container(
       key: Key('counselor_card_${counselor.id}'),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -441,10 +462,16 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEFF6FF),
+                        color: context.themed(
+                          const Color(0xFFEFF6FF),
+                          AppDarkColors.infoBg,
+                        ),
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: const Color(0xFFDBEAFE),
+                          color: context.themed(
+                            const Color(0xFFDBEAFE),
+                            AppDarkColors.primary.withValues(alpha: 0.4),
+                          ),
                           width: 1.5,
                         ),
                       ),
@@ -455,16 +482,22 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                               child: Image.network(
                                 counselor.avatar!,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => const Icon(
+                                errorBuilder: (_, _, _) => Icon(
                                   Icons.person_rounded,
-                                  color: Color(0xFF0037B1),
+                                  color: context.themed(
+                                    const Color(0xFF0037B1),
+                                    AppDarkColors.primaryForeground,
+                                  ),
                                   size: 30,
                                 ),
                               ),
                             )
-                          : const Icon(
+                          : Icon(
                               Icons.support_agent_rounded,
-                              color: Color(0xFF0037B1),
+                              color: context.themed(
+                                const Color(0xFF0037B1),
+                                AppDarkColors.primaryForeground,
+                              ),
                               size: 32,
                             ),
                     ),
@@ -483,7 +516,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                                   style: GoogleFonts.hankenGrotesk(
                                     fontSize: 18,
                                     fontWeight: FontWeight.w700,
-                                    color: const Color(0xFF0F172A),
+                                    color: context.themed(
+                                      const Color(0xFF0F172A),
+                                      AppDarkColors.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -501,7 +537,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF64748B),
+                              color: context.themed(
+                                const Color(0xFF64748B),
+                                AppDarkColors.textMuted,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -513,10 +552,16 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: context.themed(
+                                const Color(0xFFEFF6FF),
+                                AppDarkColors.infoBg,
+                              ),
                               borderRadius: BorderRadius.circular(9999),
                               border: Border.all(
-                                color: const Color(0xFFBFDBFE),
+                                color: context.themed(
+                                  const Color(0xFFBFDBFE),
+                                  AppDarkColors.primary.withValues(alpha: 0.4),
+                                ),
                                 width: 0.8,
                               ),
                             ),
@@ -525,7 +570,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF0037B1),
+                                color: context.themed(
+                                  const Color(0xFF0037B1),
+                                  AppDarkColors.primaryForeground,
+                                ),
                               ),
                             ),
                           ),
@@ -542,16 +590,27 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: context.themed(
+                        const Color(0xFFF8FAFC),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                     ),
                     child: Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.psychology_outlined,
                           size: 16,
-                          color: Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -560,7 +619,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF334155),
+                              color: context.themed(
+                                const Color(0xFF334155),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
                         ),
@@ -577,15 +639,26 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: context.themed(
+                        const Color(0xFFF8FAFC),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                     ),
                     child: Text(
                       counselor.bio!.trim(),
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 12.5,
-                        color: const Color(0xFF475569),
+                        color: context.themed(
+                          const Color(0xFF475569),
+                          AppDarkColors.textSecondary,
+                        ),
                         height: 1.45,
                       ),
                     ),
@@ -595,17 +668,26 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 // Contact info if available from API
                 if (counselor.hasContactInfo) ...[
                   const SizedBox(height: 16),
-                  const Divider(color: Color(0xFFF1F5F9), height: 1),
+                  Divider(
+                    color: context.themed(
+                      const Color(0xFFF1F5F9),
+                      AppDarkColors.border,
+                    ),
+                    height: 1,
+                  ),
                   const SizedBox(height: 12),
                   if (counselor.email != null)
                     Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.email_outlined,
                             size: 16,
-                            color: Color(0xFF64748B),
+                            color: context.themed(
+                              const Color(0xFF64748B),
+                              AppDarkColors.textMuted,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -613,7 +695,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                               counselor.email!,
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 13,
-                                color: const Color(0xFF334155),
+                                color: context.themed(
+                                  const Color(0xFF334155),
+                                  AppDarkColors.textSecondary,
+                                ),
                               ),
                             ),
                           ),
@@ -625,10 +710,13 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.phone_outlined,
                             size: 16,
-                            color: Color(0xFF64748B),
+                            color: context.themed(
+                              const Color(0xFF64748B),
+                              AppDarkColors.textMuted,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -636,7 +724,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                               counselor.phone!,
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 13,
-                                color: const Color(0xFF334155),
+                                color: context.themed(
+                                  const Color(0xFF334155),
+                                  AppDarkColors.textSecondary,
+                                ),
                               ),
                             ),
                           ),
@@ -660,9 +751,15 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                       activeChild,
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF0037B1),
-                      side: const BorderSide(
-                        color: Color(0xFFBFDBFE),
+                      foregroundColor: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
+                      side: BorderSide(
+                        color: context.themed(
+                          const Color(0xFFBFDBFE),
+                          AppDarkColors.primary.withValues(alpha: 0.5),
+                        ),
                         width: 1.2,
                       ),
                       shape: RoundedRectangleBorder(
@@ -703,7 +800,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1E293B),
+                  color: context.themed(
+                    const Color(0xFF1E293B),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -714,10 +814,16 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: context.themed(
+                    const Color(0xFFEFF6FF),
+                    AppDarkColors.infoBg,
+                  ),
                   borderRadius: BorderRadius.circular(9999),
                   border: Border.all(
-                    color: const Color(0xFFBFDBFE),
+                    color: context.themed(
+                      const Color(0xFFBFDBFE),
+                      AppDarkColors.primary.withValues(alpha: 0.4),
+                    ),
                     width: 0.8,
                   ),
                 ),
@@ -726,7 +832,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF0037B1),
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                   ),
                 ),
               ),
@@ -739,15 +848,23 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.themed(Colors.white, AppDarkColors.surface),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.person_search_rounded,
-                  color: Color(0xFF94A3B8),
+                  color: context.themed(
+                    const Color(0xFF94A3B8),
+                    AppDarkColors.textMuted,
+                  ),
                   size: 24,
                 ),
                 const SizedBox(width: 12),
@@ -756,7 +873,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     'No other counselors are currently listed for booking.',
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 13,
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textMuted,
+                      ),
                     ),
                   ),
                 ),
@@ -787,9 +907,11 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
     return Container(
       key: Key('available_counselor_card_${counselor.id}'),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -811,9 +933,17 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   width: 50,
                   height: 50,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: context.themed(
+                      const Color(0xFFF1F5F9),
+                      AppDarkColors.surfaceSecondary,
+                    ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(
+                      color: context.themed(
+                        const Color(0xFFE2E8F0),
+                        AppDarkColors.border,
+                      ),
+                    ),
                   ),
                   child:
                       counselor.avatar != null && counselor.avatar!.isNotEmpty
@@ -821,9 +951,12 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                               child: Image.network(
                                 counselor.avatar!,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, _, _) => const Icon(
+                                errorBuilder: (_, _, _) => Icon(
                                   Icons.person_rounded,
-                                  color: Color(0xFF475569),
+                                  color: context.themed(
+                                    const Color(0xFF475569),
+                                    AppDarkColors.textSecondary,
+                                  ),
                                   size: 28,
                                 ),
                               ),
@@ -838,7 +971,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 20,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF0037B1),
+                                  color: context.themed(
+                                    const Color(0xFF0037B1),
+                                    AppDarkColors.primaryForeground,
+                                  ),
                                 ),
                               ),
                             ),
@@ -855,7 +991,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0F172A),
+                          color: context.themed(
+                            const Color(0xFF0F172A),
+                            AppDarkColors.textPrimary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -864,7 +1003,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF64748B),
+                          color: context.themed(
+                            const Color(0xFF64748B),
+                            AppDarkColors.textMuted,
+                          ),
                         ),
                       ),
                     ],
@@ -884,16 +1026,27 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: context.themed(
+                    const Color(0xFFF8FAFC),
+                    AppDarkColors.surfaceSecondary,
+                  ),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: context.themed(
+                      const Color(0xFFE2E8F0),
+                      AppDarkColors.border,
+                    ),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.psychology_outlined,
                       size: 14,
-                      color: Color(0xFF0037B1),
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -902,7 +1055,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF334155),
+                          color: context.themed(
+                            const Color(0xFF334155),
+                            AppDarkColors.textSecondary,
+                          ),
                         ),
                       ),
                     ),
@@ -918,7 +1074,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 counselor.bio!.trim(),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 12.5,
-                  color: const Color(0xFF475569),
+                  color: context.themed(
+                    const Color(0xFF475569),
+                    AppDarkColors.textSecondary,
+                  ),
                   height: 1.45,
                 ),
               ),
@@ -940,7 +1099,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 icon: const Icon(Icons.calendar_month_rounded, size: 18),
                 label: const Text('Request Session'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0037B1),
+                  backgroundColor: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primary,
+                  ),
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -979,14 +1141,20 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1E293B),
+                color: context.themed(
+                  const Color(0xFF1E293B),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             if (requests.isNotEmpty)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: context.themed(
+                    const Color(0xFFF1F5F9),
+                    AppDarkColors.surfaceSecondary,
+                  ),
                   borderRadius: BorderRadius.circular(9999),
                 ),
                 child: Text(
@@ -994,7 +1162,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF475569),
+                    color: context.themed(
+                      const Color(0xFF475569),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -1007,16 +1178,24 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.themed(Colors.white, AppDarkColors.surface),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+              ),
             ),
             child: Column(
               children: [
-                const Icon(
+                Icon(
                   Icons.event_note_outlined,
                   size: 32,
-                  color: Color(0xFF94A3B8),
+                  color: context.themed(
+                    const Color(0xFF94A3B8),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -1024,7 +1203,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF334155),
+                    color: context.themed(
+                      const Color(0xFF334155),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -1033,7 +1215,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   textAlign: TextAlign.center,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 12,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -1074,24 +1259,60 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
     final IconData statusIcon;
 
     if (isAccepted) {
-      statusBg = const Color(0xFFECFDF5);
-      statusFg = const Color(0xFF065F46);
-      statusBorder = const Color(0xFFA7F3D0);
+      statusBg = context.themed(
+        const Color(0xFFECFDF5),
+        AppDarkColors.successBg,
+      );
+      statusFg = context.themed(
+        const Color(0xFF065F46),
+        AppDarkColors.success,
+      );
+      statusBorder = context.themed(
+        const Color(0xFFA7F3D0),
+        AppDarkColors.success.withValues(alpha: 0.4),
+      );
       statusIcon = Icons.check_circle_rounded;
     } else if (isPending) {
-      statusBg = const Color(0xFFFFFBEB);
-      statusFg = const Color(0xFF92400E);
-      statusBorder = const Color(0xFFFDE68A);
+      statusBg = context.themed(
+        const Color(0xFFFFFBEB),
+        AppDarkColors.warningBg,
+      );
+      statusFg = context.themed(
+        const Color(0xFF92400E),
+        AppDarkColors.warning,
+      );
+      statusBorder = context.themed(
+        const Color(0xFFFDE68A),
+        AppDarkColors.warning.withValues(alpha: 0.4),
+      );
       statusIcon = Icons.hourglass_top_rounded;
     } else if (isRejected) {
-      statusBg = const Color(0xFFFEF2F2);
-      statusFg = const Color(0xFF991B1B);
-      statusBorder = const Color(0xFFFECACA);
+      statusBg = context.themed(
+        const Color(0xFFFEF2F2),
+        AppDarkColors.errorBg,
+      );
+      statusFg = context.themed(
+        const Color(0xFF991B1B),
+        AppDarkColors.error,
+      );
+      statusBorder = context.themed(
+        const Color(0xFFFECACA),
+        AppDarkColors.error.withValues(alpha: 0.4),
+      );
       statusIcon = Icons.cancel_rounded;
     } else {
-      statusBg = const Color(0xFFF1F5F9);
-      statusFg = const Color(0xFF475569);
-      statusBorder = const Color(0xFFCBD5E1);
+      statusBg = context.themed(
+        const Color(0xFFF1F5F9),
+        AppDarkColors.surfaceSecondary,
+      );
+      statusFg = context.themed(
+        const Color(0xFF475569),
+        AppDarkColors.textSecondary,
+      );
+      statusBorder = context.themed(
+        const Color(0xFFCBD5E1),
+        AppDarkColors.border,
+      );
       statusIcon = Icons.info_outline_rounded;
     }
 
@@ -1104,9 +1325,11 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
       key: Key('counseling_request_card_${req.requestId}'),
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x06000000),
@@ -1131,7 +1354,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0F172A),
+                      color: context.themed(
+                        const Color(0xFF0F172A),
+                        AppDarkColors.textPrimary,
+                      ),
                     ),
                   ),
                 ),
@@ -1172,19 +1398,30 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: context.themed(
+                  const Color(0xFFF8FAFC),
+                  AppDarkColors.surfaceSecondary,
+                ),
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(
+                  color: context.themed(
+                    const Color(0xFFE2E8F0),
+                    AppDarkColors.border,
+                  ),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.notes_rounded,
                         size: 14,
-                        color: Color(0xFF0037B1),
+                        color: context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primaryForeground,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -1192,7 +1429,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF64748B),
+                          color: context.themed(
+                            const Color(0xFF64748B),
+                            AppDarkColors.textMuted,
+                          ),
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -1204,7 +1444,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF1E293B),
+                      color: context.themed(
+                        const Color(0xFF1E293B),
+                        AppDarkColors.textPrimary,
+                      ),
                       height: 1.35,
                     ),
                   ),
@@ -1217,10 +1460,13 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             // Metadata: Counselor info + Child associated + Session Date
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.support_agent_rounded,
                   size: 15,
-                  color: Color(0xFF0037B1),
+                  color: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primaryForeground,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Expanded(
@@ -1229,7 +1475,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF334155),
+                      color: context.themed(
+                        const Color(0xFF334155),
+                        AppDarkColors.textSecondary,
+                      ),
                     ),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -1243,10 +1492,13 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 Expanded(
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.face_rounded,
                         size: 15,
-                        color: Color(0xFF64748B),
+                        color: context.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.textMuted,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -1254,7 +1506,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                           'Student: $childName',
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 12,
-                            color: const Color(0xFF64748B),
+                            color: context.themed(
+                              const Color(0xFF64748B),
+                              AppDarkColors.textMuted,
+                            ),
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -1265,10 +1520,13 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 // Session Date
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_rounded,
                       size: 13,
-                      color: Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textMuted,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -1276,7 +1534,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF64748B),
+                        color: context.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.textMuted,
+                        ),
                       ),
                     ),
                   ],
@@ -1301,7 +1562,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0037B1),
+                    backgroundColor: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primary,
+                    ),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     shape: RoundedRectangleBorder(
@@ -1328,15 +1592,21 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFFBEB),
+                  color: context.themed(
+                    const Color(0xFFFFFBEB),
+                    AppDarkColors.warningBg,
+                  ),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.info_outline_rounded,
                       size: 14,
-                      color: Color(0xFFB45309),
+                      color: context.themed(
+                        const Color(0xFFB45309),
+                        AppDarkColors.warning,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -1345,7 +1615,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF92400E),
+                          color: context.themed(
+                            const Color(0xFF92400E),
+                            AppDarkColors.warning,
+                          ),
                         ),
                       ),
                     ),
@@ -1360,15 +1633,21 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
+                  color: context.themed(
+                    const Color(0xFFFEF2F2),
+                    AppDarkColors.errorBg,
+                  ),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.highlight_off_rounded,
                       size: 14,
-                      color: Color(0xFFB91C1C),
+                      color: context.themed(
+                        const Color(0xFFB91C1C),
+                        AppDarkColors.error,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -1377,7 +1656,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 11,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF991B1B),
+                          color: context.themed(
+                            const Color(0xFF991B1B),
+                            AppDarkColors.error,
+                          ),
                         ),
                       ),
                     ),
@@ -1398,9 +1680,11 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x08000000),
@@ -1416,13 +1700,25 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: const Color(0xFFEFF6FF),
+              color: context.themed(
+                const Color(0xFFEFF6FF),
+                AppDarkColors.infoBg,
+              ),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFDBEAFE), width: 2),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFDBEAFE),
+                  AppDarkColors.primary.withValues(alpha: 0.4),
+                ),
+                width: 2,
+              ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.support_agent_outlined,
-              color: Color(0xFF0037B1),
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
               size: 36,
             ),
           ),
@@ -1432,7 +1728,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E293B),
+              color: context.themed(
+                const Color(0xFF1E293B),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -1442,7 +1741,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 13,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF64748B),
+              color: context.themed(
+                const Color(0xFF64748B),
+                AppDarkColors.textMuted,
+              ),
               height: 1.45,
             ),
           ),
@@ -1462,9 +1764,14 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFCA5A5)),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFFCA5A5),
+            AppDarkColors.error.withValues(alpha: 0.4),
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x08000000),
@@ -1475,9 +1782,9 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFDC2626),
+            color: context.themed(const Color(0xFFDC2626), AppDarkColors.error),
             size: 40,
           ),
           const SizedBox(height: 12),
@@ -1486,7 +1793,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E293B),
+              color: context.themed(
+                const Color(0xFF1E293B),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 6),
@@ -1495,7 +1805,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 13,
-              color: const Color(0xFF64748B),
+              color: context.themed(
+                const Color(0xFF64748B),
+                AppDarkColors.textMuted,
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -1504,7 +1817,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text('Try Again'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0037B1),
+              backgroundColor: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primary,
+              ),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               shape: RoundedRectangleBorder(
@@ -1525,15 +1841,24 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
 
   /// Skeleton loader
   Widget _buildLoadingSkeleton() {
+    final shimmerColor = context.themed(
+      const Color(0xFFE2E8F0),
+      AppDarkColors.surfaceSecondary,
+    );
     return Column(
       children: List.generate(1, (index) {
         return Container(
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFF1F5F9)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.border,
+              ),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -1543,8 +1868,8 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                   Container(
                     width: 56,
                     height: 56,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFE2E8F0),
+                    decoration: BoxDecoration(
+                      color: shimmerColor,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -1556,7 +1881,7 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         width: 160,
                         height: 18,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE2E8F0),
+                          color: shimmerColor,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -1565,7 +1890,7 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                         width: 100,
                         height: 14,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE2E8F0),
+                          color: shimmerColor,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -1578,7 +1903,10 @@ class _ParentCounselorScreenState extends ConsumerState<ParentCounselorScreen> {
                 width: double.infinity,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: context.themed(
+                    const Color(0xFFF1F5F9),
+                    AppDarkColors.surfaceSecondary,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
@@ -1792,9 +2120,9 @@ class _RequestSessionBottomSheetState
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.9,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.surface),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1806,7 +2134,10 @@ class _RequestSessionBottomSheetState
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFCBD5E1),
+                color: context.themed(
+                  const Color(0xFFCBD5E1),
+                  AppDarkColors.borderMedium,
+                ),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -1824,19 +2155,31 @@ class _RequestSessionBottomSheetState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
+                    color: context.themed(
+                      const Color(0xFF0F172A),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, size: 20),
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                   onPressed: () => Navigator.of(context).pop(),
                   tooltip: 'Close',
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Divider(
+            height: 1,
+            color: context.themed(
+              const Color(0xFFF1F5F9),
+              AppDarkColors.border,
+            ),
+          ),
 
           // Form body
           Flexible(
@@ -1854,17 +2197,28 @@ class _RequestSessionBottomSheetState
                   Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: context.themed(
+                        const Color(0xFFF8FAFC),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                     ),
                     child: Row(
                       children: [
                         Container(
                           width: 44,
                           height: 44,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFEFF6FF),
+                          decoration: BoxDecoration(
+                            color: context.themed(
+                              const Color(0xFFEFF6FF),
+                              AppDarkColors.infoBg,
+                            ),
                             shape: BoxShape.circle,
                           ),
                           child: Center(
@@ -1877,7 +2231,10 @@ class _RequestSessionBottomSheetState
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0037B1),
+                                color: context.themed(
+                                  const Color(0xFF0037B1),
+                                  AppDarkColors.primaryForeground,
+                                ),
                               ),
                             ),
                           ),
@@ -1892,14 +2249,20 @@ class _RequestSessionBottomSheetState
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF0F172A),
+                                  color: context.themed(
+                                    const Color(0xFF0F172A),
+                                    AppDarkColors.textPrimary,
+                                  ),
                                 ),
                               ),
                               Text(
                                 widget.counselor.displayDesignation,
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 12,
-                                  color: const Color(0xFF64748B),
+                                  color: context.themed(
+                                    const Color(0xFF64748B),
+                                    AppDarkColors.textMuted,
+                                  ),
                                 ),
                               ),
                             ],
@@ -1916,7 +2279,10 @@ class _RequestSessionBottomSheetState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF334155),
+                      color: context.themed(
+                        const Color(0xFF334155),
+                        AppDarkColors.textSecondary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -1924,6 +2290,17 @@ class _RequestSessionBottomSheetState
                     key: const Key('request_session_child_dropdown'),
                     initialValue: _selectedChildId,
                     isExpanded: true,
+                    dropdownColor: context.themed(
+                      Colors.white,
+                      AppDarkColors.surfaceElevated,
+                    ),
+                    style: GoogleFonts.hankenGrotesk(
+                      fontSize: 14,
+                      color: context.themed(
+                        const Color(0xFF0F172A),
+                        AppDarkColors.textPrimary,
+                      ),
+                    ),
                     decoration: InputDecoration(
                       contentPadding: const EdgeInsets.symmetric(
                         horizontal: 14,
@@ -1931,21 +2308,37 @@ class _RequestSessionBottomSheetState
                       ),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                        borderSide: BorderSide(
+                          color: context.themed(
+                            const Color(0xFFCBD5E1),
+                            AppDarkColors.borderMedium,
+                          ),
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                        borderSide: BorderSide(
+                          color: context.themed(
+                            const Color(0xFFCBD5E1),
+                            AppDarkColors.borderMedium,
+                          ),
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: Color(0xFF0037B1),
+                        borderSide: BorderSide(
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           width: 1.5,
                         ),
                       ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: context.themed(
+                        Colors.white,
+                        AppDarkColors.surfaceSecondary,
+                      ),
                     ),
                     hint: const Text('Select child'),
                     items: widget.children.map((child) {
@@ -1956,7 +2349,13 @@ class _RequestSessionBottomSheetState
                           name.isNotEmpty
                               ? name
                               : 'Student (${child.studentId})',
-                          style: GoogleFonts.hankenGrotesk(fontSize: 14),
+                          style: GoogleFonts.hankenGrotesk(
+                            fontSize: 14,
+                            color: context.themed(
+                              const Color(0xFF0F172A),
+                              AppDarkColors.textPrimary,
+                            ),
+                          ),
                         ),
                       );
                     }).toList(),
@@ -1982,7 +2381,10 @@ class _RequestSessionBottomSheetState
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF334155),
+                                color: context.themed(
+                                  const Color(0xFF334155),
+                                  AppDarkColors.textSecondary,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -1996,20 +2398,32 @@ class _RequestSessionBottomSheetState
                                   vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: context.themed(
+                                    Colors.white,
+                                    AppDarkColors.surfaceSecondary,
+                                  ),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                     color: _proposedStart != null
-                                        ? const Color(0xFF0037B1)
-                                        : const Color(0xFFCBD5E1),
+                                        ? context.themed(
+                                            const Color(0xFF0037B1),
+                                            AppDarkColors.primaryForeground,
+                                          )
+                                        : context.themed(
+                                            const Color(0xFFCBD5E1),
+                                            AppDarkColors.borderMedium,
+                                          ),
                                   ),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.calendar_today_rounded,
                                       size: 16,
-                                      color: Color(0xFF0037B1),
+                                      color: context.themed(
+                                        const Color(0xFF0037B1),
+                                        AppDarkColors.primaryForeground,
+                                      ),
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
@@ -2023,8 +2437,14 @@ class _RequestSessionBottomSheetState
                                               ? FontWeight.w600
                                               : FontWeight.w400,
                                           color: _proposedStart != null
-                                              ? const Color(0xFF0F172A)
-                                              : const Color(0xFF94A3B8),
+                                              ? context.themed(
+                                                  const Color(0xFF0F172A),
+                                                  AppDarkColors.textPrimary,
+                                                )
+                                              : context.themed(
+                                                  const Color(0xFF94A3B8),
+                                                  AppDarkColors.textMuted,
+                                                ),
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -2049,7 +2469,10 @@ class _RequestSessionBottomSheetState
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF334155),
+                                color: context.themed(
+                                  const Color(0xFF334155),
+                                  AppDarkColors.textSecondary,
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -2063,20 +2486,32 @@ class _RequestSessionBottomSheetState
                                   vertical: 12,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: context.themed(
+                                    Colors.white,
+                                    AppDarkColors.surfaceSecondary,
+                                  ),
                                   borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                     color: _proposedEnd != null
-                                        ? const Color(0xFF0037B1)
-                                        : const Color(0xFFCBD5E1),
+                                        ? context.themed(
+                                            const Color(0xFF0037B1),
+                                            AppDarkColors.primaryForeground,
+                                          )
+                                        : context.themed(
+                                            const Color(0xFFCBD5E1),
+                                            AppDarkColors.borderMedium,
+                                          ),
                                   ),
                                 ),
                                 child: Row(
                                   children: [
-                                    const Icon(
+                                    Icon(
                                       Icons.schedule_rounded,
                                       size: 16,
-                                      color: Color(0xFF0037B1),
+                                      color: context.themed(
+                                        const Color(0xFF0037B1),
+                                        AppDarkColors.primaryForeground,
+                                      ),
                                     ),
                                     const SizedBox(width: 8),
                                     Expanded(
@@ -2090,8 +2525,14 @@ class _RequestSessionBottomSheetState
                                               ? FontWeight.w600
                                               : FontWeight.w400,
                                           color: _proposedEnd != null
-                                              ? const Color(0xFF0F172A)
-                                              : const Color(0xFF94A3B8),
+                                              ? context.themed(
+                                                  const Color(0xFF0F172A),
+                                                  AppDarkColors.textPrimary,
+                                                )
+                                              : context.themed(
+                                                  const Color(0xFF94A3B8),
+                                                  AppDarkColors.textMuted,
+                                                ),
                                         ),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
@@ -2114,7 +2555,10 @@ class _RequestSessionBottomSheetState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF334155),
+                      color: context.themed(
+                        const Color(0xFF334155),
+                        AppDarkColors.textSecondary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -2123,32 +2567,57 @@ class _RequestSessionBottomSheetState
                     controller: _reasonController,
                     minLines: 3,
                     maxLines: 5,
-                    style: GoogleFonts.hankenGrotesk(fontSize: 14),
+                    style: GoogleFonts.hankenGrotesk(
+                      fontSize: 14,
+                      color: context.themed(
+                        const Color(0xFF0F172A),
+                        AppDarkColors.textPrimary,
+                      ),
+                    ),
                     decoration: InputDecoration(
                       hintText:
                           'Please describe the topics, challenges, or academic guidance needed...',
                       hintStyle: GoogleFonts.hankenGrotesk(
                         fontSize: 13,
-                        color: const Color(0xFF94A3B8),
+                        color: context.themed(
+                          const Color(0xFF94A3B8),
+                          AppDarkColors.textMuted,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.all(14),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                        borderSide: BorderSide(
+                          color: context.themed(
+                            const Color(0xFFCBD5E1),
+                            AppDarkColors.borderMedium,
+                          ),
+                        ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
+                        borderSide: BorderSide(
+                          color: context.themed(
+                            const Color(0xFFCBD5E1),
+                            AppDarkColors.borderMedium,
+                          ),
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(10),
-                        borderSide: const BorderSide(
-                          color: Color(0xFF0037B1),
+                        borderSide: BorderSide(
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           width: 1.5,
                         ),
                       ),
                       filled: true,
-                      fillColor: Colors.white,
+                      fillColor: context.themed(
+                        Colors.white,
+                        AppDarkColors.surfaceSecondary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -2159,17 +2628,28 @@ class _RequestSessionBottomSheetState
                       key: const Key('request_session_error_banner'),
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
+                        color: context.themed(
+                          const Color(0xFFFEF2F2),
+                          AppDarkColors.errorBg,
+                        ),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: const Color(0xFFFECACA)),
+                        border: Border.all(
+                          color: context.themed(
+                            const Color(0xFFFECACA),
+                            AppDarkColors.error.withValues(alpha: 0.4),
+                          ),
+                        ),
                       ),
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.error_outline_rounded,
                             size: 18,
-                            color: Color(0xFFDC2626),
+                            color: context.themed(
+                              const Color(0xFFDC2626),
+                              AppDarkColors.error,
+                            ),
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -2177,7 +2657,10 @@ class _RequestSessionBottomSheetState
                               _errorMessage!,
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 13,
-                                color: const Color(0xFFDC2626),
+                                color: context.themed(
+                                  const Color(0xFFDC2626),
+                                  AppDarkColors.error,
+                                ),
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -2199,8 +2682,16 @@ class _RequestSessionBottomSheetState
                               ? null
                               : () => Navigator.of(context).pop(),
                           style: OutlinedButton.styleFrom(
-                            foregroundColor: const Color(0xFF475569),
-                            side: const BorderSide(color: Color(0xFFCBD5E1)),
+                            foregroundColor: context.themed(
+                              const Color(0xFF475569),
+                              AppDarkColors.textPrimary,
+                            ),
+                            side: BorderSide(
+                              color: context.themed(
+                                const Color(0xFFCBD5E1),
+                                AppDarkColors.borderMedium,
+                              ),
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(10),
                             ),
@@ -2224,7 +2715,10 @@ class _RequestSessionBottomSheetState
                           key: const Key('request_session_submit_button'),
                           onPressed: _isLoading ? null : _submit,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF0037B1),
+                            backgroundColor: context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primary,
+                            ),
                             foregroundColor: Colors.white,
                             disabledBackgroundColor: const Color(0xFF94A3B8),
                             elevation: 0,
@@ -2367,9 +2861,9 @@ class _CounselorChatBottomSheetState
     return Container(
       constraints: BoxConstraints(maxHeight: maxSheetHeight),
       margin: EdgeInsets.only(bottom: bottomInset),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.surface),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2381,7 +2875,10 @@ class _CounselorChatBottomSheetState
               width: 40,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFCBD5E1),
+                color: context.themed(
+                  const Color(0xFFCBD5E1),
+                  AppDarkColors.borderMedium,
+                ),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -2398,9 +2895,17 @@ class _CounselorChatBottomSheetState
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFEFF6FF),
+                    color: context.themed(
+                      const Color(0xFFEFF6FF),
+                      AppDarkColors.infoBg,
+                    ),
                     shape: BoxShape.circle,
-                    border: Border.all(color: const Color(0xFFDBEAFE)),
+                    border: Border.all(
+                      color: context.themed(
+                        const Color(0xFFDBEAFE),
+                        AppDarkColors.primary.withValues(alpha: 0.4),
+                      ),
+                    ),
                   ),
                   child: widget.counselor.avatar != null &&
                           widget.counselor.avatar!.isNotEmpty
@@ -2408,16 +2913,22 @@ class _CounselorChatBottomSheetState
                           child: Image.network(
                             widget.counselor.avatar!,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => const Icon(
+                            errorBuilder: (_, _, _) => Icon(
                               Icons.support_agent_rounded,
-                              color: Color(0xFF0037B1),
+                              color: context.themed(
+                                const Color(0xFF0037B1),
+                                AppDarkColors.primaryForeground,
+                              ),
                               size: 24,
                             ),
                           ),
                         )
-                      : const Icon(
+                      : Icon(
                           Icons.support_agent_rounded,
-                          color: Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           size: 24,
                         ),
                 ),
@@ -2436,7 +2947,10 @@ class _CounselorChatBottomSheetState
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
+                                color: context.themed(
+                                  const Color(0xFF0F172A),
+                                  AppDarkColors.textPrimary,
+                                ),
                               ),
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -2453,7 +2967,10 @@ class _CounselorChatBottomSheetState
                         '${widget.counselor.displayDesignation} • ${widget.childName}',
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 12,
-                          color: const Color(0xFF64748B),
+                          color: context.themed(
+                            const Color(0xFF64748B),
+                            AppDarkColors.textMuted,
+                          ),
                         ),
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -2464,10 +2981,13 @@ class _CounselorChatBottomSheetState
                 // Open Full Inbox Button
                 IconButton(
                   key: const Key('counselor_chat_full_inbox_button'),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.open_in_new_rounded,
                     size: 20,
-                    color: Color(0xFF0037B1),
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                   ),
                   tooltip: 'Open Full Inbox',
                   onPressed: () {
@@ -2479,9 +2999,12 @@ class _CounselorChatBottomSheetState
                 // Close Button
                 IconButton(
                   key: const Key('counselor_chat_close_button'),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
-                    color: Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                   tooltip: 'Close',
@@ -2496,16 +3019,27 @@ class _CounselorChatBottomSheetState
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: context.themed(
+                const Color(0xFFF8FAFC),
+                AppDarkColors.surfaceSecondary,
+              ),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.chat_bubble_outline_rounded,
                   size: 14,
-                  color: Color(0xFF0037B1),
+                  color: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primaryForeground,
+                  ),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -2514,7 +3048,10 @@ class _CounselorChatBottomSheetState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF334155),
+                      color: context.themed(
+                        const Color(0xFF334155),
+                        AppDarkColors.textSecondary,
+                      ),
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -2527,7 +3064,10 @@ class _CounselorChatBottomSheetState
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
+                    color: context.themed(
+                      const Color(0xFFECFDF5),
+                      AppDarkColors.successBg,
+                    ),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
@@ -2535,7 +3075,10 @@ class _CounselorChatBottomSheetState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 9,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF065F46),
+                      color: context.themed(
+                        const Color(0xFF065F46),
+                        AppDarkColors.success,
+                      ),
                     ),
                   ),
                 ),
@@ -2543,12 +3086,24 @@ class _CounselorChatBottomSheetState
             ),
           ),
 
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          Divider(
+            height: 1,
+            color: context.themed(
+              const Color(0xFFE2E8F0),
+              AppDarkColors.border,
+            ),
+          ),
 
           // 4. Message History View
           Expanded(child: _buildMessagesContent(messagesState)),
 
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          Divider(
+            height: 1,
+            color: context.themed(
+              const Color(0xFFE2E8F0),
+              AppDarkColors.border,
+            ),
+          ),
 
           // 5. Message Input Composer
           Padding(
@@ -2560,9 +3115,17 @@ class _CounselorChatBottomSheetState
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF1F5F9),
+                        color: context.themed(
+                          const Color(0xFFF1F5F9),
+                          AppDarkColors.surfaceSecondary,
+                        ),
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(
+                          color: context.themed(
+                            const Color(0xFFE2E8F0),
+                            AppDarkColors.border,
+                          ),
+                        ),
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: TextField(
@@ -2570,13 +3133,19 @@ class _CounselorChatBottomSheetState
                         controller: _textController,
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 14,
-                          color: const Color(0xFF0F172A),
+                          color: context.themed(
+                            const Color(0xFF0F172A),
+                            AppDarkColors.textPrimary,
+                          ),
                         ),
                         decoration: InputDecoration(
                           hintText: 'Message ${widget.counselor.name}...',
                           hintStyle: GoogleFonts.hankenGrotesk(
                             fontSize: 13,
-                            color: const Color(0xFF94A3B8),
+                            color: context.themed(
+                              const Color(0xFF94A3B8),
+                              AppDarkColors.textMuted,
+                            ),
                           ),
                           border: InputBorder.none,
                           isDense: true,
@@ -2592,8 +3161,11 @@ class _CounselorChatBottomSheetState
                   Container(
                     width: 40,
                     height: 40,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF0037B1),
+                    decoration: BoxDecoration(
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primary,
+                      ),
                       shape: BoxShape.circle,
                     ),
                     child: _isSendingLocal
@@ -2631,9 +3203,14 @@ class _CounselorChatBottomSheetState
 
   Widget _buildMessagesContent(MessagesState state) {
     if (state is MessagesLoading || state is MessagesInitial) {
-      return const Center(
+      return Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0037B1)),
+          valueColor: AlwaysStoppedAnimation<Color>(
+            context.themed(
+              const Color(0xFF0037B1),
+              AppDarkColors.primaryForeground,
+            ),
+          ),
         ),
       );
     }
@@ -2645,10 +3222,13 @@ class _CounselorChatBottomSheetState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
                 size: 36,
-                color: Color(0xFFDC2626),
+                color: context.themed(
+                  const Color(0xFFDC2626),
+                  AppDarkColors.error,
+                ),
               ),
               const SizedBox(height: 8),
               Text(
@@ -2656,7 +3236,10 @@ class _CounselorChatBottomSheetState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1E293B),
+                  color: context.themed(
+                    const Color(0xFF1E293B),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -2664,7 +3247,10 @@ class _CounselorChatBottomSheetState
                 icon: const Icon(Icons.refresh_rounded, size: 16),
                 label: const Text('Retry'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0037B1),
+                  backgroundColor: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primary,
+                  ),
                   foregroundColor: Colors.white,
                   elevation: 0,
                 ),
@@ -2697,13 +3283,19 @@ class _CounselorChatBottomSheetState
                 Container(
                   width: 56,
                   height: 56,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFEFF6FF),
+                  decoration: BoxDecoration(
+                    color: context.themed(
+                      const Color(0xFFEFF6FF),
+                      AppDarkColors.infoBg,
+                    ),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.forum_outlined,
-                    color: Color(0xFF0037B1),
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                     size: 28,
                   ),
                 ),
@@ -2713,7 +3305,10 @@ class _CounselorChatBottomSheetState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1E293B),
+                    color: context.themed(
+                      const Color(0xFF1E293B),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -2722,7 +3317,10 @@ class _CounselorChatBottomSheetState
                   textAlign: TextAlign.center,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 13,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -2750,8 +3348,14 @@ class _CounselorChatBottomSheetState
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
               decoration: BoxDecoration(
                 color: isParent
-                    ? const Color(0xFF0037B1)
-                    : const Color(0xFFF1F5F9),
+                    ? context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primary,
+                      )
+                    : context.themed(
+                        const Color(0xFFF1F5F9),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(14),
                   topRight: const Radius.circular(14),
@@ -2770,7 +3374,10 @@ class _CounselorChatBottomSheetState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0037B1),
+                        color: context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primaryForeground,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -2779,7 +3386,12 @@ class _CounselorChatBottomSheetState
                     msg.message,
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 13,
-                      color: isParent ? Colors.white : const Color(0xFF0F172A),
+                      color: isParent
+                          ? Colors.white
+                          : context.themed(
+                              const Color(0xFF0F172A),
+                              AppDarkColors.textPrimary,
+                            ),
                       height: 1.35,
                     ),
                   ),
@@ -2790,7 +3402,10 @@ class _CounselorChatBottomSheetState
                       fontSize: 10,
                       color: isParent
                           ? Colors.white.withValues(alpha: 0.7)
-                          : const Color(0xFF94A3B8),
+                          : context.themed(
+                              const Color(0xFF94A3B8),
+                              AppDarkColors.textMuted,
+                            ),
                     ),
                   ),
                 ],

@@ -173,7 +173,7 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       body: Stack(
         children: [
           // Background decorative gradient blob
@@ -206,9 +206,17 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(28.0),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.themed(
+                        Colors.white,
+                        AppDarkColors.surface,
+                      ),
                       borderRadius: BorderRadius.circular(24.0),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                       boxShadow: const [
                         BoxShadow(
                           color: Color.fromRGBO(0, 0, 0, 0.06),
@@ -228,6 +236,9 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                             child: Image.asset(
                               'assets/images/truelern_brand_logo.png',
                               height: 44.0,
+                              color: context.isDarkMode
+                                  ? AppDarkColors.textPrimary
+                                  : null,
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) =>
                                   Text(
@@ -235,7 +246,7 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                                     style: GoogleFonts.hankenGrotesk(
                                       fontSize: 26,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.primary,
+                                      color: context.appColors.brandForeground,
                                     ),
                                   ),
                             ),
@@ -249,7 +260,10 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 22.0,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF191C1E),
+                              color: context.themed(
+                                const Color(0xFF191C1E),
+                                AppDarkColors.textPrimary,
+                              ),
                             ),
                           ),
 
@@ -260,7 +274,10 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 14.0,
                               height: 1.45,
-                              color: const Color(0xFF64748B),
+                              color: context.themed(
+                                const Color(0xFF64748B),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
 
@@ -306,7 +323,10 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 14.0,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF334155),
+                              color: context.themed(
+                                const Color(0xFF334155),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8.0),
@@ -321,9 +341,12 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                                 color: const Color(0xFF94A3B8),
                                 fontSize: 14.0,
                               ),
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.lock_outline_rounded,
-                                color: Color(0xFF64748B),
+                                color: context.themed(
+                                  const Color(0xFF64748B),
+                                  AppDarkColors.textMuted,
+                                ),
                                 size: 20,
                               ),
                               suffixIcon: IconButton(
@@ -331,7 +354,10 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                                   _isPasswordVisible
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
-                                  color: const Color(0xFF64748B),
+                                  color: context.themed(
+                                    const Color(0xFF64748B),
+                                    AppDarkColors.textMuted,
+                                  ),
                                   size: 20,
                                 ),
                                 onPressed: () {
@@ -341,21 +367,30 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                                 },
                               ),
                               filled: true,
-                              fillColor: const Color(0xFFF8FAFC),
+                              fillColor: context.themed(
+                                const Color(0xFFF8FAFC),
+                                AppDarkColors.surfaceSubtle,
+                              ),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16.0,
                                 vertical: 14.0,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCBD5E1),
+                                borderSide: BorderSide(
+                                  color: context.themed(
+                                    const Color(0xFFCBD5E1),
+                                    AppDarkColors.border,
+                                  ),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCBD5E1),
+                                borderSide: BorderSide(
+                                  color: context.themed(
+                                    const Color(0xFFCBD5E1),
+                                    AppDarkColors.border,
+                                  ),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
@@ -376,7 +411,10 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 14.0,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF334155),
+                              color: context.themed(
+                                const Color(0xFF334155),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8.0),
@@ -391,9 +429,12 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                                 color: const Color(0xFF94A3B8),
                                 fontSize: 14.0,
                               ),
-                              prefixIcon: const Icon(
+                              prefixIcon: Icon(
                                 Icons.lock_clock_outlined,
-                                color: Color(0xFF64748B),
+                                color: context.themed(
+                                  const Color(0xFF64748B),
+                                  AppDarkColors.textMuted,
+                                ),
                                 size: 20,
                               ),
                               suffixIcon: IconButton(
@@ -401,7 +442,10 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                                   _isConfirmPasswordVisible
                                       ? Icons.visibility_outlined
                                       : Icons.visibility_off_outlined,
-                                  color: const Color(0xFF64748B),
+                                  color: context.themed(
+                                    const Color(0xFF64748B),
+                                    AppDarkColors.textMuted,
+                                  ),
                                   size: 20,
                                 ),
                                 onPressed: () {
@@ -412,21 +456,30 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
                                 },
                               ),
                               filled: true,
-                              fillColor: const Color(0xFFF8FAFC),
+                              fillColor: context.themed(
+                                const Color(0xFFF8FAFC),
+                                AppDarkColors.surfaceSubtle,
+                              ),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16.0,
                                 vertical: 14.0,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCBD5E1),
+                                borderSide: BorderSide(
+                                  color: context.themed(
+                                    const Color(0xFFCBD5E1),
+                                    AppDarkColors.border,
+                                  ),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCBD5E1),
+                                borderSide: BorderSide(
+                                  color: context.themed(
+                                    const Color(0xFFCBD5E1),
+                                    AppDarkColors.border,
+                                  ),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
@@ -565,8 +618,14 @@ class _PasswordSetupScreenState extends ConsumerState<PasswordSetupScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 13.0,
               color: isSatisfied
-                  ? const Color(0xFF0F766E)
-                  : const Color(0xFF64748B),
+                  ? context.themed(
+                      const Color(0xFF0F766E),
+                      AppDarkColors.success,
+                    )
+                  : context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
               fontWeight: isSatisfied ? FontWeight.w500 : FontWeight.w400,
             ),
           ),

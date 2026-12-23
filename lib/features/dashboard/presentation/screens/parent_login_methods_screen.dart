@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../controllers/login_methods_controller.dart';
 import '../controllers/login_methods_state.dart';
@@ -18,7 +19,7 @@ import '../widgets/parent_hamburger_drawer.dart';
 /// - Gradient background (Lavender -> Sky Blue -> White)
 /// - Method 1: WhatsApp (real parent phone from API) with green accent border & "Verified" badge
 /// - Method 2: Email (real parent email from API) with green accent border & "Verified" badge
-/// - Method 3: PIN (Security PIN) with neutral accent border & "Unavailable" badge (No server PIN API)
+/// - Method 3: Device PIN/password fallback for phones without biometrics
 /// - Method 4: Biometrics (Face ID / Fingerprint) with blue accent border & "Device Only" badge
 /// - Footer Note: Lock icon & "TrueLern uses secure verification. No passwords required."
 class ParentLoginMethodsScreen extends ConsumerStatefulWidget {
@@ -31,7 +32,6 @@ class ParentLoginMethodsScreen extends ConsumerStatefulWidget {
 
 class _ParentLoginMethodsScreenState
     extends ConsumerState<ParentLoginMethodsScreen> {
-  static const _svgBackArrow = 'assets/icons/login_back_arrow.svg';
   static const _svgWhatsApp = 'assets/icons/login_whatsapp.svg';
   static const _svgEmail = 'assets/icons/login_email.svg';
   static const _svgBiometric = 'assets/icons/login_biometric.svg';
@@ -63,16 +63,16 @@ class _ParentLoginMethodsScreenState
         key: const Key('parent_login_methods_screen'),
         drawer: const ParentHamburgerDrawer(),
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
+              colors: context.themedColors(const [
                 Color(0xFFF3E8FF), // rgb(243, 232, 255)
                 Color(0xFFE0F2FE), // rgb(224, 242, 254)
                 Color(0xFFFFFFFF), // rgb(255, 255, 255)
-              ],
-              stops: [0.0, 0.5, 1.0],
+              ], AppDarkColors.canvasGradient),
+              stops: const [0.0, 0.5, 1.0],
             ),
           ),
           child: SafeArea(
@@ -103,10 +103,15 @@ class _ParentLoginMethodsScreenState
                               const SizedBox(height: 24),
 
                               if (state is LoginMethodsLoading) ...[
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 24),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 24,
+                                  ),
                                   child: CircularProgressIndicator(
-                                    color: Color(0xFF1E4ED8),
+                                    color: context.themed(
+                                      const Color(0xFF1E4ED8),
+                                      AppDarkColors.primaryForeground,
+                                    ),
                                   ),
                                 ),
                               ] else if (state is LoginMethodsError) ...[
@@ -127,15 +132,27 @@ class _ParentLoginMethodsScreenState
                                     : (state is LoginMethodsLoading
                                           ? 'Loading...'
                                           : 'Not configured'),
-                                accentColor: const Color(0xFF10B981),
+                                accentColor: context.themed(
+                                  const Color(0xFF10B981),
+                                  AppDarkColors.success,
+                                ),
                                 badgeText:
                                     state is LoginMethodsLoaded &&
                                         state.methods.phone.isNotEmpty
                                     ? 'Verified'
                                     : 'Active',
-                                badgeTextColor: const Color(0xFF10B981),
-                                badgeBgColor: const Color(0x1A10B981),
-                                badgeBorderColor: const Color(0x3310B981),
+                                badgeTextColor: context.themed(
+                                  const Color(0xFF10B981),
+                                  AppDarkColors.success,
+                                ),
+                                badgeBgColor: context.themed(
+                                  const Color(0x1A10B981),
+                                  AppDarkColors.successBg,
+                                ),
+                                badgeBorderColor: context.themed(
+                                  const Color(0x3310B981),
+                                  AppDarkColors.success.withValues(alpha: 0.35),
+                                ),
                               ),
 
                               const SizedBox(height: 12),
@@ -153,15 +170,27 @@ class _ParentLoginMethodsScreenState
                                     : (state is LoginMethodsLoading
                                           ? 'Loading...'
                                           : 'Not configured'),
-                                accentColor: const Color(0xFF10B981),
+                                accentColor: context.themed(
+                                  const Color(0xFF10B981),
+                                  AppDarkColors.success,
+                                ),
                                 badgeText:
                                     state is LoginMethodsLoaded &&
                                         state.methods.email.isNotEmpty
                                     ? 'Verified'
                                     : 'Active',
-                                badgeTextColor: const Color(0xFF10B981),
-                                badgeBgColor: const Color(0x1A10B981),
-                                badgeBorderColor: const Color(0x3310B981),
+                                badgeTextColor: context.themed(
+                                  const Color(0xFF10B981),
+                                  AppDarkColors.success,
+                                ),
+                                badgeBgColor: context.themed(
+                                  const Color(0x1A10B981),
+                                  AppDarkColors.successBg,
+                                ),
+                                badgeBorderColor: context.themed(
+                                  const Color(0x3310B981),
+                                  AppDarkColors.success.withValues(alpha: 0.35),
+                                ),
                               ),
 
                               const SizedBox(height: 12),
@@ -172,12 +201,24 @@ class _ParentLoginMethodsScreenState
                                 iconWidth: 16,
                                 iconHeight: 20,
                                 title: 'PIN',
-                                subtitle: 'Security PIN (No server API)',
-                                accentColor: const Color(0xFF9CA3AF),
-                                badgeText: 'Unavailable',
-                                badgeTextColor: const Color(0xFF6B7280),
-                                badgeBgColor: const Color(0x1A9CA3AF),
-                                badgeBorderColor: const Color(0x339CA3AF),
+                                subtitle: 'Device PIN / password fallback',
+                                accentColor: context.themed(
+                                  const Color(0xFF9CA3AF),
+                                  AppDarkColors.textMuted,
+                                ),
+                                badgeText: 'Device security',
+                                badgeTextColor: context.themed(
+                                  const Color(0xFF6B7280),
+                                  AppDarkColors.textSecondary,
+                                ),
+                                badgeBgColor: context.themed(
+                                  const Color(0x1A9CA3AF),
+                                  AppDarkColors.surfaceSecondary,
+                                ),
+                                badgeBorderColor: context.themed(
+                                  const Color(0x339CA3AF),
+                                  AppDarkColors.border,
+                                ),
                               ),
 
                               const SizedBox(height: 12),
@@ -190,11 +231,23 @@ class _ParentLoginMethodsScreenState
                                 title: 'Biometrics',
                                 subtitle:
                                     'Face ID / Fingerprint (Local Device)',
-                                accentColor: const Color(0xFF3B82F6),
+                                accentColor: context.themed(
+                                  const Color(0xFF3B82F6),
+                                  AppDarkColors.primaryForeground,
+                                ),
                                 badgeText: 'Device Only',
-                                badgeTextColor: const Color(0xFF3B82F6),
-                                badgeBgColor: const Color(0x1A3B82F6),
-                                badgeBorderColor: const Color(0x333B82F6),
+                                badgeTextColor: context.themed(
+                                  const Color(0xFF3B82F6),
+                                  AppDarkColors.primaryForeground,
+                                ),
+                                badgeBgColor: context.themed(
+                                  const Color(0x1A3B82F6),
+                                  AppDarkColors.infoBg,
+                                ),
+                                badgeBorderColor: context.themed(
+                                  const Color(0x333B82F6),
+                                  AppDarkColors.primary.withValues(alpha: 0.35),
+                                ),
                               ),
 
                               const SizedBox(height: 32),
@@ -224,22 +277,36 @@ class _ParentLoginMethodsScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFEF2F2),
+        color: context.themed(const Color(0xFFFEF2F2), AppDarkColors.errorBg),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFCA5A5)),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFFCA5A5),
+            AppDarkColors.error.withValues(alpha: 0.4),
+          ),
+        ),
       ),
       child: Column(
         children: [
           Row(
             children: [
-              const Icon(Icons.error_outline, color: Color(0xFFDC2626)),
+              Icon(
+                Icons.error_outline,
+                color: context.themed(
+                  const Color(0xFFDC2626),
+                  AppDarkColors.error,
+                ),
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   'Failed to load login methods',
                   style: GoogleFonts.hankenGrotesk(
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF991B1B),
+                    color: context.themed(
+                      const Color(0xFF991B1B),
+                      AppDarkColors.error,
+                    ),
                   ),
                 ),
               ),
@@ -250,7 +317,10 @@ class _ParentLoginMethodsScreenState
             error,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 12,
-              color: const Color(0xFFB91C1C),
+              color: context.themed(
+                const Color(0xFFB91C1C),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -259,7 +329,10 @@ class _ParentLoginMethodsScreenState
                 .read(loginMethodsControllerProvider.notifier)
                 .loadLoginMethods(),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: context.themed(
+                const Color(0xFFDC2626),
+                AppDarkColors.error,
+              ),
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             ),
@@ -270,21 +343,11 @@ class _ParentLoginMethodsScreenState
     );
   }
 
-  /// Top header matching Figma Node 104:523
+  /// Top header matching transparent Home Screen AppBar geometry
   Widget _buildTopHeader(BuildContext context) {
     return Container(
-      height: 64,
-      padding: const EdgeInsets.only(left: 16, right: 56, top: 16, bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.5),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      height: 59,
+      padding: const EdgeInsets.only(left: 16, right: 56),
       child: Row(
         children: [
           // Back button (Node 104:525)
@@ -299,13 +362,12 @@ class _ParentLoginMethodsScreenState
             },
             child: Container(
               padding: const EdgeInsets.all(8),
-              child: SvgPicture.asset(
-                _svgBackArrow,
-                width: 16,
-                height: 16,
-                colorFilter: const ColorFilter.mode(
-                  Color(0xFF0037B1),
-                  BlendMode.srcIn,
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 20,
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
                 ),
               ),
             ),
@@ -320,7 +382,10 @@ class _ParentLoginMethodsScreenState
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,
                   height: 32 / 24,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -346,7 +411,7 @@ class _ParentLoginMethodsScreenState
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF8FF),
+        color: context.themed(const Color(0xFFFAF8FF), AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12),
         border: Border(
           left: BorderSide(color: accentColor.withValues(alpha: 0.8), width: 4),
@@ -368,23 +433,37 @@ class _ParentLoginMethodsScreenState
             height: 48,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFFFFFFF), Color(0xFFE6E6E6)],
+                colors: context.themedColors(
+                  const [Color(0xFFFFFFFF), Color(0xFFE6E6E6)],
+                  const [
+                    AppDarkColors.surfaceElevated,
+                    AppDarkColors.surfaceSecondary,
+                  ],
+                ),
               ),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0xFFD9D9D9),
-                  offset: Offset(4, 4),
-                  blurRadius: 10,
-                ),
-                BoxShadow(
-                  color: Colors.white,
-                  offset: Offset(-4, -4),
-                  blurRadius: 10,
-                ),
-              ],
+              boxShadow: context.isDarkMode
+                  ? const [
+                      BoxShadow(
+                        color: Color(0x33000000),
+                        offset: Offset(4, 4),
+                        blurRadius: 10,
+                      ),
+                    ]
+                  : const [
+                      BoxShadow(
+                        color: Color(0xFFD9D9D9),
+                        offset: Offset(4, 4),
+                        blurRadius: 10,
+                      ),
+                      BoxShadow(
+                        color: Colors.white,
+                        offset: Offset(-4, -4),
+                        blurRadius: 10,
+                      ),
+                    ],
             ),
             child: Center(
               child: SvgPicture.asset(
@@ -410,7 +489,10 @@ class _ParentLoginMethodsScreenState
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     height: 24 / 16,
-                    color: const Color(0xFF1A1B23),
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 Text(
@@ -419,7 +501,10 @@ class _ParentLoginMethodsScreenState
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                     height: 20 / 14,
-                    color: const Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -459,8 +544,8 @@ class _ParentLoginMethodsScreenState
           _svgLock,
           width: 12,
           height: 15.75,
-          colorFilter: const ColorFilter.mode(
-            Color(0xFF747686),
+          colorFilter: ColorFilter.mode(
+            context.themed(const Color(0xFF747686), AppDarkColors.textMuted),
             BlendMode.srcIn,
           ),
         ),
@@ -473,7 +558,10 @@ class _ParentLoginMethodsScreenState
               fontSize: 15,
               fontWeight: FontWeight.w400,
               height: 20 / 14,
-              color: const Color(0xFF747686),
+              color: context.themed(
+                const Color(0xFF747686),
+                AppDarkColors.textMuted,
+              ),
             ),
           ),
         ),

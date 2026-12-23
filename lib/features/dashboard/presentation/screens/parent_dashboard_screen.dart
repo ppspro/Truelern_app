@@ -1,21 +1,29 @@
 import 'package:flutter/material.dart';
+
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/storage/secure_storage_service.dart';
+import '../../../../core/services/notification_permission_service.dart';
+import '../../../../core/services/push_notification_service.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../auth/data/repositories/auth_repository_impl.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/controllers/auth_state.dart';
 import '../../domain/entities/dashboard_entity.dart';
 import '../../domain/entities/child_entity.dart';
+import '../widgets/add_child_bottom_sheet.dart';
 import '../widgets/bento_snapshot_grid.dart';
+import '../widgets/child_enrollment_status_card.dart';
 import '../widgets/child_selector_row.dart';
 import '../widgets/dashboard_skeleton.dart';
 import '../widgets/featured_class_card.dart';
 import '../widgets/my_learning_section.dart';
-import '../widgets/parent_hamburger_drawer.dart';
 import '../controllers/children_controller.dart';
 import '../controllers/children_state.dart';
 import '../controllers/dashboard_controller.dart';
@@ -24,6 +32,67 @@ import '../controllers/parent_profile_controller.dart';
 import '../../../classes/domain/entities/class_entity.dart';
 import '../../../classes/presentation/controllers/classes_controller.dart';
 import '../../../classes/presentation/screens/parent_classes_screen.dart';
+import '../../domain/entities/demo_booking_entity.dart';
+
+/// Read-only lookup of a child's pre-enrollment status via
+/// GET /api/parent/status?studentId={id}. Returns null on error so offline
+/// views and isolated widget tests preserve default FeaturedClassCard behavior.
+final parentChildStatusProvider = FutureProvider.autoDispose
+    .family<Map<String, dynamic>?, String>((ref, studentId) async {
+      if (studentId.isEmpty) return null;
+      try {
+        final status = await ref
+            .read(authRepositoryProvider)
+            .getParentStatus(studentId: studentId);
+
+        // The state machine can briefly move to STATE_3 immediately after a
+        // booking is created. The scheduled demo record is authoritative for
+        // whether the child may still join. Never show "Demo completed" while
+        // the confirmed session is in the future or currently in progress.
+        Map<String, dynamic>? demo;
+        try {
+          demo = await ref
+              .read(authRepositoryProvider)
+              .getParentDemo(studentId: studentId);
+        } catch (_) {
+          // The status endpoint remains usable if this optional reconciliation
+          // probe is unavailable for an account or during a brief outage.
+          return status;
+        }
+        if (demo != null) {
+          final rawDemo = demo['demo'] is Map<String, dynamic>
+              ? demo['demo'] as Map<String, dynamic>
+              : demo['demoSession'] is Map<String, dynamic>
+              ? demo['demoSession'] as Map<String, dynamic>
+              : demo;
+          final hasSchedule =
+              rawDemo['scheduledStart'] != null ||
+              rawDemo['startDateTime'] != null ||
+              rawDemo['scheduledTime'] != null;
+          if (hasSchedule) {
+            final booking = DemoBookingEntity.fromJson(rawDemo);
+            final bookingStatus = booking.status.trim().toLowerCase();
+            final isCancelled =
+                bookingStatus == 'cancelled' || bookingStatus == 'canceled';
+            final isCompleted = bookingStatus == 'completed';
+            if (!isCancelled && !isCompleted && !booking.isExpired()) {
+              final normalized = <String, dynamic>{...?status};
+              normalized['state'] = 'STATE_2';
+              normalized['action'] = 'join_demo';
+              normalized['demoStatus'] = 'scheduled';
+              normalized['scheduledStart'] = booking.startDateTime
+                  .toIso8601String();
+              normalized['scheduledEnd'] = booking.eligibility.effectiveEndTime
+                  .toIso8601String();
+              return normalized;
+            }
+          }
+        }
+        return status;
+      } catch (_) {
+        return null;
+      }
+    });
 
 /// Student Dashboard Screen (Parent Experience).
 ///
@@ -42,11 +111,14 @@ class ParentDashboardScreen extends ConsumerStatefulWidget {
 
 class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
   bool _isRefreshing = false;
+  final Map<String, Map<String, dynamic>> _childStatusCache = {};
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Permission/token registration must never delay dashboard data loading.
+      unawaited(_initializeNotificationsInBackground());
       final authState = ref.read(authControllerProvider);
       String? role = authState is Authenticated ? authState.user?.role : null;
       if (role == null) {
@@ -64,6 +136,14 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
         ref.read(parentProfileControllerProvider.notifier).loadProfile();
       }
     });
+  }
+
+  Future<void> _initializeNotificationsInBackground() async {
+    await NotificationPermissionService.requestForDevice();
+    if (!mounted) return;
+    await PushNotificationService.initializeAndRegister(
+      ref.read(apiClientProvider),
+    );
   }
 
   Future<void> _onRefresh() async {
@@ -101,6 +181,8 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
             ? childrenState.activeChildId
             : null;
         if (activeId != null) {
+          _childStatusCache.remove(activeId);
+          ref.invalidate(parentChildStatusProvider(activeId));
           await ref
               .read(dashboardControllerProvider.notifier)
               .loadDashboard(childStudentId: activeId, isRefresh: true);
@@ -268,16 +350,40 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
         ? 'Hi, $greetingName! Let\'s go on today\'s adventure!'
         : 'Welcome! Let\'s go on today\'s adventure!';
 
+    final shouldCheckChildStatus =
+        !isStudent &&
+        !isDashboardLoading &&
+        activeChild != null &&
+        upcomingClass == null;
+    final statusAsync = shouldCheckChildStatus
+        ? ref.watch(parentChildStatusProvider(activeChild.studentId))
+        : null;
+    final resolvedStatusMap = statusAsync?.asData?.value;
+    if (resolvedStatusMap != null && activeChild != null) {
+      _childStatusCache[activeChild.studentId] = resolvedStatusMap;
+    }
+    final childStatusMap = activeChild != null
+        ? (resolvedStatusMap ?? _childStatusCache[activeChild.studentId])
+        : null;
+    final isStatusLoading =
+        shouldCheckChildStatus &&
+        childStatusMap == null &&
+        (statusAsync?.isLoading ?? false) &&
+        dashboard.enrolledBatches.isEmpty;
+
     return Scaffold(
       key: const Key('parent_dashboard_screen'),
-      drawer: const ParentHamburgerDrawer(),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
-            stops: [0.0, 0.5, 1.0],
+            colors: context.themedColors(const [
+              Color(0xFFF3E8FF),
+              Color(0xFFE0F2FE),
+              Color(0xFFFFFFFF),
+            ], AppDarkColors.canvasGradient),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -290,10 +396,11 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
               if (!isStudent)
                 if (isChildrenLoading)
                   const ChildSelectorSkeleton()
-                else if (displayChildren.isNotEmpty)
+                else
                   ChildSelectorRow(
                     children: displayChildren,
                     activeChildId: activeChild?.studentId,
+                    onAddChild: () => showAddChildModal(context),
                     onSelectChild: (childId) async {
                       ref
                           .read(childrenControllerProvider.notifier)
@@ -305,6 +412,11 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                             .read(authRepositoryProvider)
                             .getParentStatus(studentId: childId);
                         if (!context.mounted) return;
+                        if (statusMap != null) {
+                          setState(() {
+                            _childStatusCache[childId] = statusMap;
+                          });
+                        }
                         final stateCode = statusMap?['state']
                             ?.toString()
                             .toUpperCase();
@@ -313,15 +425,31 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                             .toLowerCase();
 
                         if (stateCode == 'STATE_4' || action == 'payment') {
-                          context.push(AppRoutePaths.parentInvoices);
+                          await _pushAndRefresh(
+                            context,
+                            AppRoutePaths.parentInvoices,
+                            childId,
+                          );
                         } else if (stateCode == 'STATE_3') {
-                          context.go(AppRoutePaths.demoWaitingForAdmin);
+                          await _pushAndRefresh(
+                            context,
+                            AppRoutePaths.demoWaitingForAdmin,
+                            childId,
+                          );
                         } else if (stateCode == 'STATE_2' ||
                             action == 'schedule_demo' ||
                             action == 'join_demo') {
-                          context.go(AppRoutePaths.demoBookingDashboard);
+                          await _pushAndRefresh(
+                            context,
+                            AppRoutePaths.demoBookingDashboard,
+                            childId,
+                          );
                         } else if (stateCode == 'STATE_1') {
-                          context.go(AppRoutePaths.onboardingInterests);
+                          await _pushAndRefresh(
+                            context,
+                            AppRoutePaths.onboardingInterests,
+                            childId,
+                          );
                         }
                       } catch (_) {}
                     },
@@ -340,15 +468,26 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEE2E2),
+                    color: context.themed(
+                      const Color(0xFFFEE2E2),
+                      AppDarkColors.errorBg,
+                    ),
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFF87171)),
+                    border: Border.all(
+                      color: context.themed(
+                        const Color(0xFFF87171),
+                        AppDarkColors.error,
+                      ),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.info_outline,
-                        color: Color(0xFFB91C1C),
+                        color: context.themed(
+                          const Color(0xFFB91C1C),
+                          AppDarkColors.error,
+                        ),
                         size: 18,
                       ),
                       const SizedBox(width: 8),
@@ -358,7 +497,10 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                               ? childrenState.message
                               : (dashboardState as DashboardError).message,
                           style: AppTypography.bodySmall.copyWith(
-                            color: const Color(0xFFB91C1C),
+                            color: context.themed(
+                              const Color(0xFFB91C1C),
+                              AppDarkColors.error,
+                            ),
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -366,9 +508,15 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                       ),
                       TextButton(
                         onPressed: _onRefresh,
-                        child: const Text(
+                        child: Text(
                           'Retry',
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          style: AppTypography.labelLarge.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primaryForeground,
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -379,7 +527,11 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
               Expanded(
                 child: RefreshIndicator(
                   onRefresh: _onRefresh,
-                  color: const Color(0xFF1E4ED8),
+                  color: context.themed(
+                    const Color(0xFF1E4ED8),
+                    AppDarkColors.primaryForeground,
+                  ),
+                  backgroundColor: context.appColors.surface,
                   child: isDashboardLoading
                       ? const ParentDashboardSkeleton()
                       : SingleChildScrollView(
@@ -393,59 +545,49 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                             child: ConstrainedBox(
                               constraints: const BoxConstraints(maxWidth: 768),
                               child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // Greeting — Figma Node 76:3511
-                              Text(
-                                greetingText,
-                                style: AppTypography.displayLarge.copyWith(
-                                  fontSize: 30,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF1A1B23),
-                                  letterSpacing: -0.5,
-                                  height: 1.28,
-                                ),
-                              ),
-                              const SizedBox(height: 24),
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  // Greeting — Figma Node 76:3511
+                                  Text(
+                                    greetingText,
+                                    style: AppTypography.displayLarge.copyWith(
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.themed(
+                                        const Color(0xFF1A1B23),
+                                        AppDarkColors.textPrimary,
+                                      ),
+                                      letterSpacing: -0.5,
+                                      height: 1.28,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 24),
 
-                              // Featured Class Card — Figma Node 76:3513
-                              FeaturedClassCard(
-                                upcomingClass: upcomingClass,
-                                onViewClass: () {
-                                  if (activeChild?.studentId != null) {
-                                    ref
-                                        .read(
-                                          classesControllerProvider.notifier,
-                                        )
-                                        .loadClasses(
-                                          childStudentId:
-                                              activeChild!.studentId,
-                                        );
-                                  }
-                                  try {
-                                    context.go('/parent/classes');
-                                  } catch (_) {
-                                    // Fallback for tests outside GoRouter
-                                  }
-                                },
-                              ),
-                              const SizedBox(height: 24),
+                                  // Featured Class Card or Unenrolled Child Status Card
+                                  _buildPrimaryDashboardCard(
+                                    context,
+                                    activeChild: activeChild,
+                                    upcomingClass: upcomingClass,
+                                    childStatusMap: childStatusMap,
+                                    isStatusLoading: isStatusLoading,
+                                  ),
+                                  const SizedBox(height: 24),
 
-                              // My Learning Section — Figma Node 76:3530
-                              MyLearningSection(
-                                enrolledBatches: dashboard.enrolledBatches,
-                              ),
-                              const SizedBox(height: 24),
+                                  // My Learning Section — Figma Node 76:3530
+                                  MyLearningSection(
+                                    enrolledBatches: dashboard.enrolledBatches,
+                                  ),
+                                  const SizedBox(height: 24),
 
-                              // Bento Snapshot Grid — Figma Node 76:3646
-                              BentoSnapshotGrid(
-                                dashboard: dashboard,
-                                activeTopic: activeTopic,
+                                  // Bento Snapshot Grid — Figma Node 76:3646
+                                  BentoSnapshotGrid(
+                                    dashboard: dashboard,
+                                    activeTopic: activeTopic,
+                                  ),
+                                  const SizedBox(height: 32),
+                                ],
                               ),
-                              const SizedBox(height: 32),
-                              ],
                             ),
-                          ),
                           ),
                         ),
                 ),
@@ -454,6 +596,123 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _pushAndRefresh(
+    BuildContext context,
+    String route,
+    String childId,
+  ) async {
+    try {
+      await context.push(route);
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
+    ref.invalidate(parentChildStatusProvider(childId));
+    ref
+        .read(dashboardControllerProvider.notifier)
+        .loadDashboard(childStudentId: childId, isRefresh: true);
+  }
+
+  Widget _buildPrimaryDashboardCard(
+    BuildContext context, {
+    required ChildEntity? activeChild,
+    required ClassEntity? upcomingClass,
+    required Map<String, dynamic>? childStatusMap,
+    required bool isStatusLoading,
+  }) {
+    if (isStatusLoading) {
+      return Container(
+        width: double.infinity,
+        height: 168,
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: context.themed(Colors.white, AppDarkColors.surface),
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x0A000000),
+              blurRadius: 10,
+              offset: Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: context.themed(
+                const Color(0xFF1E4ED8),
+                AppDarkColors.primaryForeground,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    if (childStatusMap != null &&
+        upcomingClass == null &&
+        activeChild != null) {
+      final stateCode = childStatusMap['state']?.toString().toUpperCase();
+      final action = childStatusMap['action']?.toString().toLowerCase();
+
+      if (stateCode == 'STATE_3') {
+        return ChildEnrollmentStatusCard(
+          stage: ChildPreEnrollmentStage.waitingForAdmin,
+          childFirstName: activeChild.firstName,
+          onActionTap: () => _pushAndRefresh(
+            context,
+            AppRoutePaths.demoWaitingForAdmin,
+            activeChild.studentId,
+          ),
+        );
+      }
+      if (stateCode == 'STATE_4' || action == 'payment') {
+        return ChildEnrollmentStatusCard(
+          stage: ChildPreEnrollmentStage.paymentPending,
+          childFirstName: activeChild.firstName,
+          onActionTap: () => _pushAndRefresh(
+            context,
+            AppRoutePaths.parentInvoices,
+            activeChild.studentId,
+          ),
+        );
+      }
+      if (stateCode == 'STATE_1' ||
+          stateCode == 'STATE_2' ||
+          action == 'schedule_demo' ||
+          action == 'join_demo') {
+        final targetRoute = stateCode == 'STATE_1'
+            ? AppRoutePaths.onboardingInterests
+            : AppRoutePaths.demoBookingDashboard;
+        return ChildEnrollmentStatusCard(
+          stage: ChildPreEnrollmentStage.demoPending,
+          childFirstName: activeChild.firstName,
+          onActionTap: () =>
+              _pushAndRefresh(context, targetRoute, activeChild.studentId),
+        );
+      }
+    }
+
+    return FeaturedClassCard(
+      upcomingClass: upcomingClass,
+      onViewClass: () {
+        if (activeChild?.studentId != null) {
+          ref
+              .read(classesControllerProvider.notifier)
+              .loadClasses(childStudentId: activeChild!.studentId);
+        }
+        try {
+          context.go('/parent/classes');
+        } catch (_) {
+          // Fallback for tests outside GoRouter
+        }
+      },
     );
   }
 
@@ -467,44 +726,40 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
           // Hamburger Menu — Node 76:3502
           IconButton(
             key: const Key('dashboard_menu_button'),
-            icon: const Icon(
+            icon: Icon(
               Icons.menu_rounded,
-              color: Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
               size: 24,
             ),
             onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
             tooltip: 'Menu',
           ),
 
-          // Brand wordmark keeps the dashboard header visually consistent
-          // with the drawer and the rest of the TrueLern experience.
-          Expanded(
-            child: Center(
-              child: Image.asset(
-                'assets/images/truelern_logo_header.png',
-                width: 132,
-                height: 36,
-                fit: BoxFit.contain,
-                semanticLabel: 'TrueLern',
-                errorBuilder: (context, error, stackTrace) => Text(
-                  'TrueLern',
-                  style: AppTypography.displayLarge.copyWith(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1B23),
-                    letterSpacing: -0.5,
-                  ),
-                ),
-              ),
+          // TrueLern Wordmark Title (optically centered against adjacent icons)
+          Transform.translate(
+            offset: const Offset(0, -3),
+            child: Image.asset(
+              'assets/images/truelern_typography.png',
+              key: const Key('dashboard_brand_wordmark'),
+              height: 26,
+              color: context.isDarkMode ? AppDarkColors.textPrimary : null,
+              fit: BoxFit.contain,
+              semanticLabel: 'TrueLern',
             ),
           ),
 
           // Notification Bell — Node 76:3507
           IconButton(
             key: const Key('dashboard_bell_button'),
-            icon: const Icon(
+            icon: Icon(
               Icons.notifications_none_rounded,
-              color: Color(0xFF1E4ED8),
+              color: context.themed(
+                const Color(0xFF1E4ED8),
+                AppDarkColors.primaryForeground,
+              ),
               size: 24,
             ),
             onPressed: () => context.push(AppRoutePaths.notifications),

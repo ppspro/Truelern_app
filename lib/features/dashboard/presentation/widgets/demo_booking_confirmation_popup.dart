@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/demo_booking_entity.dart';
 import 'demo_booking_confirmed_popup.dart';
 
@@ -88,7 +89,7 @@ class _DemoBookingConfirmationPopupState
           child: Container(
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.themed(Colors.white, AppDarkColors.surface),
               borderRadius: BorderRadius.circular(12.0),
               boxShadow: const [
                 BoxShadow(
@@ -150,7 +151,10 @@ class _DemoBookingConfirmationPopupState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 25.5,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF191C1E),
+                            color: context.themed(
+                              const Color(0xFF191C1E),
+                              AppDarkColors.textPrimary,
+                            ),
                             height: 32 / 24,
                           ),
                           textAlign: TextAlign.center,
@@ -164,7 +168,10 @@ class _DemoBookingConfirmationPopupState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 15.0,
                             fontWeight: FontWeight.w400,
-                            color: const Color(0xFF475569),
+                            color: context.themed(
+                              const Color(0xFF475569),
+                              AppDarkColors.textSecondary,
+                            ),
                             height: 20 / 14,
                           ),
                           textAlign: TextAlign.center,
@@ -177,16 +184,23 @@ class _DemoBookingConfirmationPopupState
                           width: double.infinity,
                           padding: const EdgeInsets.all(17.0),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF2F4F7),
+                            color: context.themed(
+                              const Color(0xFFF2F4F7),
+                              AppDarkColors.surfaceSecondary,
+                            ),
                             borderRadius: BorderRadius.circular(8.0),
                             border: Border.all(
-                              color: const Color.fromRGBO(196, 197, 215, 0.3),
+                              color: context.themed(
+                                const Color.fromRGBO(196, 197, 215, 0.3),
+                                AppDarkColors.border,
+                              ),
                             ),
                           ),
                           child: Column(
                             children: [
                               // Row 1: Selected Demo
                               _buildDetailRow(
+                                context,
                                 label: 'SELECTED DEMO',
                                 value: widget.selectedDemo,
                               ),
@@ -195,6 +209,7 @@ class _DemoBookingConfirmationPopupState
 
                               // Row 2: Date & Time
                               _buildDetailRow(
+                                context,
                                 label: 'DATE & TIME',
                                 value: widget.dateTime,
                               ),
@@ -203,6 +218,7 @@ class _DemoBookingConfirmationPopupState
 
                               // Row 3: Teacher
                               _buildDetailRow(
+                                context,
                                 label: 'TEACHER',
                                 value: widget.teacher,
                               ),
@@ -217,14 +233,20 @@ class _DemoBookingConfirmationPopupState
                           width: double.infinity,
                           padding: const EdgeInsets.all(13.0),
                           decoration: BoxDecoration(
-                            color: const Color(
-                              0x0D0037B1,
-                            ), // rgba(0, 55, 177, 0.05)
+                            color: context.themed(
+                              const Color(
+                                0x0D0037B1,
+                              ), // rgba(0, 55, 177, 0.05)
+                              AppDarkColors.infoBg,
+                            ),
                             borderRadius: BorderRadius.circular(8.0),
                             border: Border.all(
-                              color: const Color(
-                                0x1A0037B1,
-                              ), // rgba(0, 55, 177, 0.1)
+                              color: context.themed(
+                                const Color(
+                                  0x1A0037B1,
+                                ), // rgba(0, 55, 177, 0.1)
+                                AppDarkColors.border,
+                              ),
                             ),
                           ),
                           child: Row(
@@ -234,6 +256,12 @@ class _DemoBookingConfirmationPopupState
                                 'assets/icons/demo_popup_info.svg',
                                 width: 15.0,
                                 height: 17.0,
+                                colorFilter: context.isDarkMode
+                                    ? const ColorFilter.mode(
+                                        AppDarkColors.primaryForeground,
+                                        BlendMode.srcIn,
+                                      )
+                                    : null,
                               ),
                               const SizedBox(width: 12.0),
                               Expanded(
@@ -243,7 +271,10 @@ class _DemoBookingConfirmationPopupState
                                     fontSize: 13.0,
                                     fontWeight: FontWeight.w500,
                                     letterSpacing: 0.5,
-                                    color: const Color(0xFF434655),
+                                    color: context.themed(
+                                      const Color(0xFF434655),
+                                      AppDarkColors.textSecondary,
+                                    ),
                                     height: 16 / 12,
                                   ),
                                 ),
@@ -383,7 +414,10 @@ class _DemoBookingConfirmationPopupState
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
                             letterSpacing: 1.1,
-                            color: const Color(0xFF475569),
+                            color: context.themed(
+                              const Color(0xFF475569),
+                              AppDarkColors.textMuted,
+                            ),
                             height: 16 / 11,
                           ),
                           textAlign: TextAlign.center,
@@ -407,6 +441,12 @@ class _DemoBookingConfirmationPopupState
                         'assets/icons/demo_popup_close.svg',
                         width: 14.0,
                         height: 14.0,
+                        colorFilter: context.isDarkMode
+                            ? const ColorFilter.mode(
+                                AppDarkColors.textSecondary,
+                                BlendMode.srcIn,
+                              )
+                            : null,
                       ),
                     ),
                   ),
@@ -419,7 +459,11 @@ class _DemoBookingConfirmationPopupState
     );
   }
 
-  Widget _buildDetailRow({required String label, required String value}) {
+  Widget _buildDetailRow(
+    BuildContext context, {
+    required String label,
+    required String value,
+  }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -430,7 +474,10 @@ class _DemoBookingConfirmationPopupState
             fontSize: 11.5,
             fontWeight: FontWeight.w500,
             letterSpacing: 0.5,
-            color: const Color(0xFF475569),
+            color: context.themed(
+              const Color(0xFF475569),
+              AppDarkColors.textMuted,
+            ),
             height: 16 / 11,
           ),
         ),
@@ -442,7 +489,10 @@ class _DemoBookingConfirmationPopupState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15.0,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF191C1E),
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
+              ),
               height: 20 / 14,
             ),
           ),

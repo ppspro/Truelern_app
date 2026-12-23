@@ -116,12 +116,14 @@ class DashboardRepositoryImpl
       _fetchLiveClassesSafe(classesRepo, childStudentId),
       _fetchProgressSafe(childStudentId),
       _fetchProgramProgressSafe(childStudentId),
+      _fetchAttendanceTrendSafe(childStudentId),
     ]);
 
     final dashboardResponse = results[0] as Response<Map<String, dynamic>>?;
     final liveClasses = results[1] as List<ClassEntity>?;
     final progress = results[2] as double?;
     final programResult = results[3] as _ProgramProgressResult?;
+    final attendanceTrend = results[4] as _AttendanceTrendResult?;
 
     final body = dashboardResponse?.data;
     if (body == null) return const DashboardEntity();
@@ -164,12 +166,85 @@ class DashboardRepositoryImpl
       }
     }
 
-    return baseDto.toEntity(
+    final entity = baseDto.toEntity(
       overrideFeaturedClass: authoritativeTodayClass,
       useOverride: true,
       progressPercentage: programResult?.progress ?? progress,
       batchProgressMap: batchProgressMap.isNotEmpty ? batchProgressMap : null,
+      attendanceTrendLabel: attendanceTrend?.label,
     );
+    // The child attendance endpoint is authoritative for the dashboard card.
+    return entity.copyWith(
+      attendanceRate: attendanceTrend?.overallRate ?? entity.attendanceRate,
+    );
+  }
+
+  Future<_AttendanceTrendResult?> _fetchAttendanceTrendSafe(
+    String childStudentId,
+  ) async {
+    try {
+      final response = await apiClient.get<Map<String, dynamic>>(
+        '/parent/children/$childStudentId/attendance',
+      );
+      final body = response.data;
+      final data = body?['data'];
+      if (data is! Map<String, dynamic>) return null;
+      final summary = data['summary'];
+      final records = data['records'];
+      if (records is! List) return null;
+
+      final now = DateTime.now();
+      final currentStart = now.subtract(const Duration(days: 7));
+      final previousStart = now.subtract(const Duration(days: 14));
+      final current = <Map<String, dynamic>>[];
+      final previous = <Map<String, dynamic>>[];
+      for (final item in records) {
+        if (item is! Map<String, dynamic>) continue;
+        final date = DateTime.tryParse(item['date']?.toString() ?? '')?.toLocal();
+        if (date == null) continue;
+        if (!date.isBefore(currentStart) && !date.isAfter(now)) {
+          current.add(item);
+        } else if (!date.isBefore(previousStart) && date.isBefore(currentStart)) {
+          previous.add(item);
+        }
+      }
+
+      String? label;
+      if (current.isEmpty) {
+        label = 'Not attempted this week';
+      } else if (previous.isEmpty) {
+        label = 'Attempted this week';
+      } else {
+        final delta = _attendanceRate(current) - _attendanceRate(previous);
+        final rounded = delta.round();
+        label = '${rounded >= 0 ? '+' : ''}$rounded% this week';
+      }
+
+      final summaryMap = summary is Map<String, dynamic> ? summary : null;
+      final rawOverall = summaryMap?['attendancePercentage'];
+      final overall = rawOverall is num
+          ? rawOverall.toDouble()
+          : double.tryParse(rawOverall?.toString() ?? '');
+      return _AttendanceTrendResult(label: label, overallRate: overall);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  double _attendanceRate(List<Map<String, dynamic>> records) {
+    if (records.isEmpty) return 0;
+    var attended = 0;
+    for (final record in records) {
+      final status = record['status']?.toString().toLowerCase();
+      if (status == 'present' ||
+          status == 'late' ||
+          status == 'half-day' ||
+          status == 'partial' ||
+          status == 'excused') {
+        attended++;
+      }
+    }
+    return attended * 100 / records.length;
   }
 
   Future<_ProgramProgressResult?> _fetchProgramProgressSafe(
@@ -339,4 +414,11 @@ class _ProgramProgressResult {
   final String? batchName;
   final String? courseName;
   final double? progress;
+}
+
+class _AttendanceTrendResult {
+  const _AttendanceTrendResult({this.label, this.overallRate});
+
+  final String? label;
+  final double? overallRate;
 }

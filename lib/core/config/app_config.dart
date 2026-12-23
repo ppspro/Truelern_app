@@ -44,5 +44,13 @@ class AppConfig {
 
 /// Global provider exposing the active [AppConfig].
 final appConfigProvider = Provider<AppConfig>((ref) {
-  return AppConfig.production;
+  const override = String.fromEnvironment('API_BASE_URL');
+  if (override.trim().isEmpty) return AppConfig.production;
+  return AppConfig(
+    environment: AppEnvironment.production,
+    apiBaseUrl: override.trim().replaceAll(RegExp(r'/$'), ''),
+    connectTimeout: AppConfig.production.connectTimeout,
+    receiveTimeout: AppConfig.production.receiveTimeout,
+    sendTimeout: AppConfig.production.sendTimeout,
+  );
 });

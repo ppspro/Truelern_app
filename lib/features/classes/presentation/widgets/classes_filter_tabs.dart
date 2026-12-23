@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
 /// Horizontal filter tabs matching Figma Node `76:1880`.
@@ -53,12 +54,20 @@ class ClassesFilterTabs extends StatelessWidget {
                   vertical: 9,
                 ),
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF0037B1) : Colors.white,
+                  color: isSelected
+                      ? context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primary,
+                        )
+                      : context.themed(Colors.white, AppDarkColors.surface),
                   borderRadius: BorderRadius.circular(9999),
                   border: isSelected
                       ? null
                       : Border.all(
-                          color: const Color(0xFFC4C5D7).withValues(alpha: 0.5),
+                          color: context.themed(
+                            const Color(0xFFC4C5D7).withValues(alpha: 0.5),
+                            AppDarkColors.border,
+                          ),
                           width: 1,
                         ),
                   boxShadow: [
@@ -75,7 +84,10 @@ class ClassesFilterTabs extends StatelessWidget {
                     style: AppTypography.labelMedium.copyWith(
                       color: isSelected
                           ? Colors.white
-                          : const Color(0xFF0F172A),
+                          : context.themed(
+                              const Color(0xFF0F172A),
+                              AppDarkColors.textPrimary,
+                            ),
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.5,

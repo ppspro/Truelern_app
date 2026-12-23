@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../classes/presentation/widgets/classes_student_selector.dart';
 import '../../../progress/domain/entities/progress_entity.dart';
@@ -16,7 +16,6 @@ import '../../../progress/presentation/controllers/progress_state.dart';
 import '../controllers/children_controller.dart';
 import '../controllers/children_state.dart';
 import '../widgets/parent_hamburger_drawer.dart';
-import '../widgets/parent_bottom_nav_bar.dart';
 
 /// Parent Learning Progress Screen.
 ///
@@ -97,22 +96,39 @@ class _ParentLearningProgressScreenState
         : null;
     final childName = activeChild?.firstName ?? 'Student';
 
-    return Scaffold(
-      key: _scaffoldKey,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (_scaffoldKey.currentState?.isDrawerOpen ?? false) {
+          _scaffoldKey.currentState?.closeDrawer();
+          return;
+        }
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(AppRoutePaths.parentDashboard);
+        }
+      },
+      child: Scaffold(
+        key: _scaffoldKey,
       drawer: const ParentHamburgerDrawer(),
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       body: Container(
         key: const Key('parent_learning_progress_screen'),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment(-0.7, -0.7),
-            end: Alignment(0.7, 0.7),
-            colors: [
-              Color(0xFFF3E8FF), // rgb(243, 232, 255) 0%
-              Color(0xFFE0F2FE), // rgb(224, 242, 254) 50%
-              Color(0xFFFFFFFF), // rgb(255, 255, 255) 100%
-            ],
-            stops: [0.0, 0.5, 1.0],
+            begin: const Alignment(-0.7, -0.7),
+            end: const Alignment(0.7, 0.7),
+            colors: context.themedColors(
+              const [
+                Color(0xFFF3E8FF), // rgb(243, 232, 255) 0%
+                Color(0xFFE0F2FE), // rgb(224, 242, 254) 50%
+                Color(0xFFFFFFFF), // rgb(255, 255, 255) 100%
+              ],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -169,71 +185,74 @@ class _ParentLearningProgressScreenState
               ),
 
               // ── Single Bottom Navigation Bar ───────────────────────
-              const ParentBottomNavBar(),
+              _buildBottomNavBar(context),
             ],
           ),
         ),
+      ),
       ),
     );
   }
 
   // ── Top App Bar ──────────────────────────────────────────────────────────
   Widget _buildTopAppBar(BuildContext context) {
-    return ClipRRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-        child: Container(
-          height: 64,
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF).withValues(alpha: 0.8),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0D000000),
-                blurRadius: 2,
-                offset: Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Row(
+    bool canPop = false;
+    try {
+      canPop = context.canPop();
+    } catch (_) {
+      canPop = Navigator.of(context).canPop();
+    }
+
+    return Container(
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    key: const Key('progress_back_button'),
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new_rounded,
-                      size: 20,
-                      color: Color(0xFF1A1B23),
+              // Single leading action: Back when poppable, otherwise Drawer menu
+              if (canPop)
+                IconButton(
+                  key: const Key('progress_back_button'),
+                  icon: Icon(
+                    Icons.arrow_back_ios_new_rounded,
+                    size: 20,
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
                     ),
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go(AppRoutePaths.parentDashboard);
-                      }
-                    },
                   ),
-                  InkWell(
-                    key: const Key('learning_progress_drawer_button'),
-                    borderRadius: BorderRadius.circular(9999),
-                    onTap: () => _scaffoldKey.currentState?.openDrawer(),
-                    child: SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: Center(
-                        child: SvgPicture.asset(
-                          _svgDrawer,
-                          width: 18,
-                          height: 12,
-                        ),
+                  onPressed: () {
+                    if (context.canPop()) {
+                      context.pop();
+                    } else {
+                      context.go(AppRoutePaths.parentDashboard);
+                    }
+                  },
+                )
+              else
+                InkWell(
+                  key: const Key('learning_progress_drawer_button'),
+                  borderRadius: BorderRadius.circular(9999),
+                  onTap: () => _scaffoldKey.currentState?.openDrawer(),
+                  child: SizedBox(
+                    width: 40,
+                    height: 40,
+                    child: Center(
+                      child: SvgPicture.asset(
+                        _svgDrawer,
+                        width: 18,
+                        height: 12,
+                        colorFilter: context.isDarkMode
+                            ? const ColorFilter.mode(
+                                AppDarkColors.textPrimary,
+                                BlendMode.srcIn,
+                              )
+                            : null,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
 
               // TrueLern Logo
               Image.asset(
@@ -241,6 +260,7 @@ class _ParentLearningProgressScreenState
                 width: 132,
                 height: 45.26,
                 fit: BoxFit.contain,
+                color: context.isDarkMode ? AppDarkColors.textPrimary : null,
               ),
 
               // Bell Notification Button
@@ -252,15 +272,23 @@ class _ParentLearningProgressScreenState
                   width: 40,
                   height: 40,
                   child: Center(
-                    child: SvgPicture.asset(_svgBell, width: 16, height: 20),
+                    child: SvgPicture.asset(
+                      _svgBell,
+                      width: 16,
+                      height: 20,
+                      colorFilter: context.isDarkMode
+                          ? const ColorFilter.mode(
+                              AppDarkColors.textPrimary,
+                              BlendMode.srcIn,
+                            )
+                          : null,
+                    ),
                   ),
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 
   // ── Body Switcher (Loading, Error, Empty, Loaded) ─────────────────────────
@@ -314,7 +342,10 @@ class _ParentLearningProgressScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 16,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -348,7 +379,10 @@ class _ParentLearningProgressScreenState
           style: GoogleFonts.hankenGrotesk(
             fontSize: 20,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1A1B23),
+            color: context.themed(
+              const Color(0xFF1A1B23),
+              AppDarkColors.textPrimary,
+            ),
             height: 28 / 20,
           ),
         ),
@@ -358,7 +392,7 @@ class _ParentLearningProgressScreenState
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFF22D3EE).withValues(alpha: 0.1),
+            color: const Color(0xFF22D3EE).withValues(alpha: 0.14),
             borderRadius: BorderRadius.circular(9999),
           ),
           child: Text(
@@ -367,7 +401,10 @@ class _ParentLearningProgressScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFF0284C7),
+              color: context.themed(
+                const Color(0xFF0284C7),
+                const Color(0xFF38BDF8),
+              ),
               height: 20 / 14,
             ),
           ),
@@ -384,8 +421,11 @@ class _ParentLearningProgressScreenState
       width: double.infinity,
       padding: const EdgeInsets.only(left: 24, right: 24, top: 36, bottom: 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -404,7 +444,17 @@ class _ParentLearningProgressScreenState
               // Dynamic Circular dial gauge
               CustomPaint(
                 size: const Size(248, 248),
-                painter: _MasteryDialPainter(percentage: overallCompletion),
+                painter: _MasteryDialPainter(
+                  percentage: overallCompletion,
+                  trackColor: context.themed(
+                    const Color(0xFFF1F5F9),
+                    AppDarkColors.surfaceSecondary,
+                  ),
+                  progressColor: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primary,
+                  ),
+                ),
               ),
 
               // Center Text Container
@@ -418,7 +468,10 @@ class _ParentLearningProgressScreenState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 32,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0037B1),
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
                       height: 38 / 32,
                     ),
                   ),
@@ -429,7 +482,10 @@ class _ParentLearningProgressScreenState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF434655),
+                      color: context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textSecondary,
+                      ),
                       height: 18 / 14,
                     ),
                   ),
@@ -510,8 +566,11 @@ class _ParentLearningProgressScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -561,7 +620,10 @@ class _ParentLearningProgressScreenState
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF1A1B23),
+                              color: context.themed(
+                                const Color(0xFF1A1B23),
+                                AppDarkColors.textPrimary,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -572,7 +634,10 @@ class _ParentLearningProgressScreenState
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 13,
                               fontWeight: FontWeight.w400,
-                              color: const Color(0xFF434655),
+                              color: context.themed(
+                                const Color(0xFF434655),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -597,7 +662,10 @@ class _ParentLearningProgressScreenState
             borderRadius: BorderRadius.circular(9999),
             child: LinearProgressIndicator(
               value: progressValue,
-              backgroundColor: const Color(0xFFF1F5F9),
+              backgroundColor: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.surfaceSecondary,
+              ),
               valueColor: AlwaysStoppedAnimation<Color>(accentColor),
               minHeight: 6,
             ),
@@ -619,18 +687,27 @@ class _ParentLearningProgressScreenState
           context.push(AppRoutePaths.progressClasses);
         },
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFE2E1ED), width: 1),
+          side: BorderSide(
+            color: context.themed(
+              const Color(0xFFE2E1ED),
+              AppDarkColors.borderMedium,
+            ),
+            width: 1,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
           ),
-          backgroundColor: Colors.white,
+          backgroundColor: context.themed(Colors.white, AppDarkColors.surface),
         ),
         child: Text(
           'View Classes & Schedule',
           style: GoogleFonts.hankenGrotesk(
             fontSize: 15,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF0037B1),
+            color: context.themed(
+              const Color(0xFF0037B1),
+              AppDarkColors.primaryForeground,
+            ),
           ),
         ),
       ),
@@ -639,6 +716,11 @@ class _ParentLearningProgressScreenState
 
   // ── Skeleton Loading ─────────────────────────────────────────────────────
   Widget _buildSkeleton() {
+    final barShimmer = context.themed(
+      Colors.black.withValues(alpha: 0.06),
+      AppDarkColors.surfaceSecondary,
+    );
+    final cardBg = context.themed(Colors.white, AppDarkColors.surface);
     return Column(
       children: [
         const SizedBox(height: 24),
@@ -646,7 +728,7 @@ class _ParentLearningProgressScreenState
           width: 120,
           height: 24,
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: barShimmer,
             borderRadius: BorderRadius.circular(6),
           ),
         ),
@@ -655,7 +737,7 @@ class _ParentLearningProgressScreenState
           width: 180,
           height: 20,
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: barShimmer,
             borderRadius: BorderRadius.circular(9999),
           ),
         ),
@@ -664,7 +746,7 @@ class _ParentLearningProgressScreenState
           width: double.infinity,
           height: 248,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardBg,
             borderRadius: BorderRadius.circular(16),
             boxShadow: const [
               BoxShadow(
@@ -674,10 +756,13 @@ class _ParentLearningProgressScreenState
               ),
             ],
           ),
-          child: const Center(
+          child: Center(
             child: CircularProgressIndicator(
               strokeWidth: 3,
-              color: Color(0xFF0037B1),
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
             ),
           ),
         ),
@@ -688,7 +773,7 @@ class _ParentLearningProgressScreenState
             height: 72,
             margin: const EdgeInsets.only(bottom: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: cardBg,
               borderRadius: BorderRadius.circular(16),
               boxShadow: const [
                 BoxShadow(
@@ -711,8 +796,11 @@ class _ParentLearningProgressScreenState
       margin: const EdgeInsets.only(top: 48),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(20),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -727,13 +815,19 @@ class _ParentLearningProgressScreenState
           Container(
             width: 56,
             height: 56,
-            decoration: const BoxDecoration(
-              color: Color(0xFFFEE2E2),
+            decoration: BoxDecoration(
+              color: context.themed(
+                const Color(0xFFFEE2E2),
+                AppDarkColors.errorBg,
+              ),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.error_outline_rounded,
-              color: Color(0xFFEF4444),
+              color: context.themed(
+                const Color(0xFFEF4444),
+                AppDarkColors.error,
+              ),
               size: 28,
             ),
           ),
@@ -743,7 +837,10 @@ class _ParentLearningProgressScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -752,7 +849,10 @@ class _ParentLearningProgressScreenState
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
-              color: const Color(0xFF6B7280),
+              color: context.themed(
+                const Color(0xFF6B7280),
+                AppDarkColors.textMuted,
+              ),
             ),
           ),
           const SizedBox(height: 20),
@@ -764,7 +864,10 @@ class _ParentLearningProgressScreenState
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text('Retry'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0037B1),
+              backgroundColor: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primary,
+              ),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -784,8 +887,11 @@ class _ParentLearningProgressScreenState
       margin: const EdgeInsets.only(top: 48),
       padding: const EdgeInsets.all(28),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(20),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -800,13 +906,19 @@ class _ParentLearningProgressScreenState
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
-              color: Color(0xFFEFF6FF),
+            decoration: BoxDecoration(
+              color: context.themed(
+                const Color(0xFFEFF6FF),
+                AppDarkColors.infoBg,
+              ),
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child: Icon(
               Icons.show_chart_rounded,
-              color: Color(0xFF0037B1),
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
               size: 32,
             ),
           ),
@@ -816,7 +928,10 @@ class _ParentLearningProgressScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -825,7 +940,10 @@ class _ParentLearningProgressScreenState
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
-              color: const Color(0xFF6B7280),
+              color: context.themed(
+                const Color(0xFF6B7280),
+                AppDarkColors.textMuted,
+              ),
               height: 1.5,
             ),
           ),
@@ -835,12 +953,27 @@ class _ParentLearningProgressScreenState
   }
 
   // ── Bottom Nav Bar ───────────────────────────────────────────────────────
-  // ignore: unused_element
   Widget _buildBottomNavBar(BuildContext context) {
+    final activeColor = context.themed(
+      const Color(0xFF0037B1),
+      AppDarkColors.navActive,
+    );
+    final inactiveColor = context.themed(
+      const Color(0xFF475569),
+      AppDarkColors.navInactive,
+    );
     return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0x0D000000), width: 1)),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.navBackground),
+        border: Border(
+          top: BorderSide(
+            color: context.themed(
+              const Color(0x0D000000),
+              AppDarkColors.border,
+            ),
+            width: 1,
+          ),
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -856,8 +989,8 @@ class _ParentLearningProgressScreenState
                   iconHeight: 20,
                   label: 'Home',
                   isActive: false,
-                  activeColor: const Color(0xFF0037B1),
-                  inactiveColor: const Color(0xFF475569),
+                  activeColor: activeColor,
+                  inactiveColor: inactiveColor,
                   onTap: () => context.go(AppRoutePaths.parentDashboard),
                 ),
               ),
@@ -868,8 +1001,8 @@ class _ParentLearningProgressScreenState
                   iconHeight: 20,
                   label: 'My Classes',
                   isActive: false,
-                  activeColor: const Color(0xFF0037B1),
-                  inactiveColor: const Color(0xFF475569),
+                  activeColor: activeColor,
+                  inactiveColor: inactiveColor,
                   onTap: () => context.go(AppRoutePaths.parentClasses),
                 ),
               ),
@@ -880,8 +1013,8 @@ class _ParentLearningProgressScreenState
                   iconHeight: 20,
                   label: 'Assignment',
                   isActive: false,
-                  activeColor: const Color(0xFF0037B1),
-                  inactiveColor: const Color(0xFF475569),
+                  activeColor: activeColor,
+                  inactiveColor: inactiveColor,
                   onTap: () => context.go(AppRoutePaths.parentAssignments),
                 ),
               ),
@@ -892,8 +1025,8 @@ class _ParentLearningProgressScreenState
                   iconHeight: 20,
                   label: 'Profile',
                   isActive: false,
-                  activeColor: const Color(0xFF0037B1),
-                  inactiveColor: const Color(0xFF475569),
+                  activeColor: activeColor,
+                  inactiveColor: inactiveColor,
                   onTap: () => context.go(AppRoutePaths.parentProfile),
                 ),
               ),
@@ -954,9 +1087,15 @@ class _ParentLearningProgressScreenState
 /// - Background track: #F1F5F9 ring
 /// - Active progress arc in #0037B1 mapped exactly from backend percentage
 class _MasteryDialPainter extends CustomPainter {
-  const _MasteryDialPainter({required this.percentage});
+  const _MasteryDialPainter({
+    required this.percentage,
+    required this.trackColor,
+    required this.progressColor,
+  });
 
   final double percentage; // 0.0 to 100.0
+  final Color trackColor;
+  final Color progressColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -965,7 +1104,7 @@ class _MasteryDialPainter extends CustomPainter {
 
     // 1. Background full circular ring
     final bgPaint = Paint()
-      ..color = const Color(0xFFF1F5F9)
+      ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 26.1778;
     canvas.drawCircle(center, radius, bgPaint);
@@ -974,7 +1113,7 @@ class _MasteryDialPainter extends CustomPainter {
 
     // 2. Active arc in TrueLern Blue (#0037B1)
     final bluePaint = Paint()
-      ..color = const Color(0xFF0037B1)
+      ..color = progressColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = 19.2889
       ..strokeCap = StrokeCap.round;
@@ -989,5 +1128,7 @@ class _MasteryDialPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _MasteryDialPainter oldDelegate) =>
-      oldDelegate.percentage != percentage;
+      oldDelegate.percentage != percentage ||
+      oldDelegate.trackColor != trackColor ||
+      oldDelegate.progressColor != progressColor;
 }

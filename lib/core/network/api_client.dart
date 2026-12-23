@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,6 +9,10 @@ import '../error/error_handler.dart';
 import '../error/failures.dart';
 import '../storage/secure_storage_service.dart';
 import 'auth_interceptor.dart';
+
+/// Broadcasts unrecoverable HTTP 401 session expirations so the app shell can
+/// clear in-memory state and return the user safely to login.
+final sessionExpiredController = StreamController<void>.broadcast();
 
 /// Centralized networking client for TrueLern.
 ///
@@ -140,7 +146,13 @@ final dioProvider = Provider<Dio>((ref) {
     ),
   );
 
-  dio.interceptors.add(AuthInterceptor(storageService: storage, dio: dio));
+  dio.interceptors.add(
+    AuthInterceptor(
+      storageService: storage,
+      dio: dio,
+      onSessionExpired: () => sessionExpiredController.add(null),
+    ),
+  );
 
   return dio;
 });

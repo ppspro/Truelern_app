@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_names.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/auth_state.dart';
 import '../../../onboarding/presentation/controllers/onboarding_controller.dart';
@@ -94,17 +95,25 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
             width: double.infinity,
             height: double.infinity,
             // Figma exact gradient: linear-gradient(-54.54deg, #FFFFFF 0%, #E0E7FF 33.333%, rgba(30,78,216,0.2) 66.667%, #FFFFFF 100%)
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment(1.0, 0.7122),
-                end: Alignment(-1.0, -0.7122),
-                stops: [0.0, 0.3333, 0.6667, 1.0],
-                colors: [
-                  Color(0xFFFFFFFF),
-                  Color(0xFFE0E7FF),
-                  Color(0x331E4ED8),
-                  Color(0xFFFFFFFF),
-                ],
+                begin: const Alignment(1.0, 0.7122),
+                end: const Alignment(-1.0, -0.7122),
+                stops: const [0.0, 0.3333, 0.6667, 1.0],
+                colors: context.themedColors(
+                  const [
+                    Color(0xFFFFFFFF),
+                    Color(0xFFE0E7FF),
+                    Color(0x331E4ED8),
+                    Color(0xFFFFFFFF),
+                  ],
+                  const [
+                    Color(0xFF0B1120),
+                    Color(0xFF172554),
+                    Color(0xFF1E3A8A),
+                    Color(0xFF090E1A),
+                  ],
+                ),
               ),
             ),
             child: Stack(
@@ -202,6 +211,9 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                     child: Image.asset(
                       'assets/images/splash_truelern_logo.png',
                       width: 312.0 * scale,
+                      color: context.isDarkMode
+                          ? AppDarkColors.textPrimary
+                          : null,
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -222,7 +234,10 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                         letterSpacing: 0.5,
-                        color: const Color(0x660037B1), // rgba(0, 55, 177, 0.4)
+                        color: context.themed(
+                          const Color(0x660037B1), // rgba(0, 55, 177, 0.4)
+                          const Color(0x9993C5FD),
+                        ),
                       ),
                     ),
                   ),

@@ -36,9 +36,9 @@ class MetricCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.appColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.textPrimary.withValues(alpha: 0.04),
@@ -72,8 +72,8 @@ class MetricCard extends StatelessWidget {
                 style: AppTypography.displayMedium.copyWith(
                   fontSize: 28,
                   color: value != null
-                      ? AppColors.textPrimary
-                      : AppColors.textMuted,
+                      ? context.appColors.textPrimary
+                      : context.appColors.textMuted,
                 ),
               ),
               if (value != null && unit != null) ...[
@@ -83,7 +83,7 @@ class MetricCard extends StatelessWidget {
                   child: Text(
                     unit!,
                     style: AppTypography.bodySmall.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.appColors.textSecondary,
                     ),
                   ),
                 ),
@@ -94,7 +94,7 @@ class MetricCard extends StatelessWidget {
           Text(
             label,
             style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
+              color: context.appColors.textSecondary,
             ),
           ),
         ],

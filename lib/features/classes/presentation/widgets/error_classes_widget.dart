@@ -27,28 +27,30 @@ class ErrorClassesWidget extends StatelessWidget {
             Container(
               width: 72,
               height: 72,
-              decoration: const BoxDecoration(
-                color: AppColors.errorBg,
+              decoration: BoxDecoration(
+                color: context.themed(AppColors.errorBg, AppDarkColors.errorBg),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.wifi_off_rounded,
                 size: 36,
-                color: AppColors.error,
+                color: context.themed(AppColors.error, AppDarkColors.error),
               ),
             ),
             const SizedBox(height: 20),
             Text(
               'Unable to Load Schedule',
               style: AppTypography.titleMedium.copyWith(
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             Text(
               message,
-              style: AppTypography.bodyMedium,
+              style: AppTypography.bodyMedium.copyWith(
+                color: context.appColors.textSecondary,
+              ),
               textAlign: TextAlign.center,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,

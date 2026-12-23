@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/class_entity.dart';
 
@@ -34,10 +35,13 @@ class ClassesEventCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFFC4C5D7).withValues(alpha: 0.5),
+          color: context.themed(
+            const Color(0xFFC4C5D7).withValues(alpha: 0.5),
+            AppDarkColors.border,
+          ),
           width: 1,
         ),
         boxShadow: [
@@ -63,7 +67,10 @@ class ClassesEventCard extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF2F4F7),
+                    color: context.themed(
+                      const Color(0xFFF2F4F7),
+                      AppDarkColors.surfaceSecondary,
+                    ),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   clipBehavior: Clip.antiAlias,
@@ -80,7 +87,10 @@ class ClassesEventCard extends StatelessWidget {
                           useThinkingIcon
                               ? Icons.lightbulb_rounded
                               : Icons.mic_rounded,
-                          color: const Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           size: 32,
                         ),
                       ),
@@ -98,7 +108,10 @@ class ClassesEventCard extends StatelessWidget {
                       Text(
                         title,
                         style: AppTypography.bodyMedium.copyWith(
-                          color: const Color(0xFF0F172A),
+                          color: context.themed(
+                            const Color(0xFF0F172A),
+                            AppDarkColors.textPrimary,
+                          ),
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           height: 1.3,
@@ -110,7 +123,10 @@ class ClassesEventCard extends StatelessWidget {
                       Text(
                         timing,
                         style: AppTypography.bodySmall.copyWith(
-                          color: const Color(0xFF475569),
+                          color: context.themed(
+                            const Color(0xFF475569),
+                            AppDarkColors.textSecondary,
+                          ),
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
                         ),
@@ -123,9 +139,12 @@ class ClassesEventCard extends StatelessWidget {
                 const SizedBox(width: 8),
 
                 // Right Chevron Arrow (Node 76:1905 / 76:1915)
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: Color(0xFF94A3B8),
+                  color: context.themed(
+                    const Color(0xFF94A3B8),
+                    AppDarkColors.textMuted,
+                  ),
                   size: 20,
                 ),
               ],

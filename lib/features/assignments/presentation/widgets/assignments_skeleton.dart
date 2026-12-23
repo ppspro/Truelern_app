@@ -88,7 +88,7 @@ class _AssignmentsSkeletonState extends State<AssignmentsSkeleton>
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -192,7 +192,7 @@ class AssignmentShimmerBox extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: AppColors.border,
+          color: context.themed(AppColors.border, AppDarkColors.surfaceSecondary),
           borderRadius: BorderRadius.circular(borderRadius),
         ),
       ),

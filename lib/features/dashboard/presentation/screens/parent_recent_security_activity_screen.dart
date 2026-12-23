@@ -39,14 +39,20 @@ class _ParentRecentSecurityActivityScreenState
 
     return Scaffold(
       key: const Key('parent_recent_security_activity_screen'),
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: context.themed(
+        const Color(0xFFFAF8FF),
+        AppDarkColors.background,
+      ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
-            stops: [0.0, 0.45, 1.0],
+            colors: context.themedColors(
+              const [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.45, 1.0],
           ),
         ),
         child: SafeArea(
@@ -75,7 +81,10 @@ class _ParentRecentSecurityActivityScreenState
                             Text(
                               'View your login history and account security events.',
                               style: AppTypography.bodyMedium.copyWith(
-                                color: const Color(0xFF64748B),
+                                color: context.themed(
+                                  const Color(0xFF64748B),
+                                  AppDarkColors.textSecondary,
+                                ),
                                 fontSize: 14,
                               ),
                             ),
@@ -119,10 +128,21 @@ class _ParentRecentSecurityActivityScreenState
                       .setFilter(filter);
                 }
               },
-              selectedColor: const Color(0xFF1E4ED8),
-              backgroundColor: Colors.white,
+              selectedColor: context.themed(
+                const Color(0xFF1E4ED8),
+                AppDarkColors.primary,
+              ),
+              backgroundColor: context.themed(
+                Colors.white,
+                AppDarkColors.surface,
+              ),
               labelStyle: GoogleFonts.hankenGrotesk(
-                color: isSelected ? Colors.white : const Color(0xFF434655),
+                color: isSelected
+                    ? Colors.white
+                    : context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textSecondary,
+                      ),
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 fontSize: 13,
               ),
@@ -130,8 +150,14 @@ class _ParentRecentSecurityActivityScreenState
                 borderRadius: BorderRadius.circular(20),
                 side: BorderSide(
                   color: isSelected
-                      ? const Color(0xFF1E4ED8)
-                      : const Color(0xFFE2E8F0),
+                      ? context.themed(
+                          const Color(0xFF1E4ED8),
+                          AppDarkColors.primary,
+                        )
+                      : context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
                 ),
               ),
             ),
@@ -143,10 +169,15 @@ class _ParentRecentSecurityActivityScreenState
 
   Widget _buildBody(BuildContext context, SecurityActivityState state) {
     if (state is SecurityActivityLoading || state is SecurityActivityInitial) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
         child: Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+          child: CircularProgressIndicator(
+            color: context.themed(
+              AppColors.primary,
+              AppDarkColors.primaryForeground,
+            ),
+          ),
         ),
       );
     }
@@ -156,15 +187,20 @@ class _ParentRecentSecurityActivityScreenState
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFFCA5A5)),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFFCA5A5),
+              AppDarkColors.error.withValues(alpha: 0.4),
+            ),
+          ),
         ),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
-              color: AppColors.error,
+              color: context.themed(AppColors.error, AppDarkColors.error),
               size: 40,
             ),
             const SizedBox(height: 12),
@@ -173,7 +209,10 @@ class _ParentRecentSecurityActivityScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1A1B23),
+                color: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 6),
@@ -182,7 +221,10 @@ class _ParentRecentSecurityActivityScreenState
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13,
-                color: const Color(0xFF64748B),
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -195,7 +237,10 @@ class _ParentRecentSecurityActivityScreenState
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.themed(
+                  AppColors.primary,
+                  AppDarkColors.primary,
+                ),
                 foregroundColor: Colors.white,
               ),
             ),
@@ -212,16 +257,24 @@ class _ParentRecentSecurityActivityScreenState
           width: double.infinity,
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFE2E8F0),
+                AppDarkColors.border,
+              ),
+            ),
           ),
           child: Column(
             children: [
-              const Icon(
+              Icon(
                 Icons.shield_outlined,
                 size: 48,
-                color: Color(0xFF94A3B8),
+                color: context.themed(
+                  const Color(0xFF94A3B8),
+                  AppDarkColors.textMuted,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -229,7 +282,10 @@ class _ParentRecentSecurityActivityScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -240,7 +296,10 @@ class _ParentRecentSecurityActivityScreenState
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -250,9 +309,14 @@ class _ParentRecentSecurityActivityScreenState
 
       return Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFE2E8F0),
+              AppDarkColors.border,
+            ),
+          ),
           boxShadow: const [
             BoxShadow(
               color: Color(0x06000000),
@@ -265,9 +329,12 @@ class _ParentRecentSecurityActivityScreenState
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: items.length,
-          separatorBuilder: (context, index) => const Divider(
+          separatorBuilder: (context, index) => Divider(
             height: 1,
-            color: Color(0xFFF1F5F9),
+            color: context.themed(
+              const Color(0xFFF1F5F9),
+              AppDarkColors.border,
+            ),
             indent: 64,
             endIndent: 16,
           ),
@@ -307,7 +374,10 @@ class _ParentRecentSecurityActivityScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF0F172A),
+                    color: context.themed(
+                      const Color(0xFF0F172A),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -315,7 +385,10 @@ class _ParentRecentSecurityActivityScreenState
                   activity.displayDescription,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 13,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -327,7 +400,10 @@ class _ParentRecentSecurityActivityScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 12,
               fontWeight: FontWeight.w500,
-              color: const Color(0xFF94A3B8),
+              color: context.themed(
+                const Color(0xFF94A3B8),
+                AppDarkColors.textMuted,
+              ),
             ),
           ),
         ],

@@ -67,14 +67,20 @@ class _ParentPersonalInfoScreenState
 
     return Scaffold(
       key: const Key('parent_personal_info_screen'),
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: context.themed(
+        const Color(0xFFFAF8FF),
+        AppDarkColors.background,
+      ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
-            stops: [0.0, 0.45, 1.0],
+            colors: context.themedColors(
+              const [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.45, 1.0],
           ),
         ),
         child: SafeArea(
@@ -91,8 +97,13 @@ class _ParentPersonalInfoScreenState
 
   Widget _buildBody(ParentProfileState state) {
     if (state is ParentProfileLoading || state is ParentProfileInitial) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      return Center(
+        child: CircularProgressIndicator(
+          color: context.themed(
+            AppColors.primary,
+            AppDarkColors.primaryForeground,
+          ),
+        ),
       );
     }
 
@@ -103,10 +114,10 @@ class _ParentPersonalInfoScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
                 size: 48,
-                color: AppColors.error,
+                color: context.themed(AppColors.error, AppDarkColors.error),
               ),
               const SizedBox(height: 16),
               Text(
@@ -114,7 +125,10 @@ class _ParentPersonalInfoScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF0F172A),
+                  color: context.themed(
+                    const Color(0xFF0F172A),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -123,7 +137,10 @@ class _ParentPersonalInfoScreenState
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -136,7 +153,10 @@ class _ParentPersonalInfoScreenState
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Try Again'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.themed(
+                    AppColors.primary,
+                    AppDarkColors.primary,
+                  ),
                   foregroundColor: Colors.white,
                 ),
               ),
@@ -166,7 +186,10 @@ class _ParentPersonalInfoScreenState
                   Text(
                     'Manage your personal information.',
                     style: AppTypography.bodyMedium.copyWith(
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textSecondary,
+                      ),
                       fontSize: 14,
                     ),
                   ),
@@ -179,9 +202,14 @@ class _ParentPersonalInfoScreenState
                   // Information Rows Card
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.themed(Colors.white, AppDarkColors.surface),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                       boxShadow: const [
                         BoxShadow(
                           color: Color(0x06000000),
@@ -311,7 +339,10 @@ class _ParentPersonalInfoScreenState
                         ),
                       ),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: context.themed(
+                          AppColors.primary,
+                          AppDarkColors.primary,
+                        ),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -344,9 +375,14 @@ class _ParentPersonalInfoScreenState
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFE2E8F0),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x06000000),
@@ -359,13 +395,19 @@ class _ParentPersonalInfoScreenState
         children: [
           CircleAvatar(
             radius: 28,
-            backgroundColor: const Color(0xFFE0E7FF),
+            backgroundColor: context.themed(
+              const Color(0xFFE0E7FF),
+              AppDarkColors.primaryTonal,
+            ),
             child: Text(
               initials.isNotEmpty ? initials : 'P',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: context.themed(
+                  AppColors.primary,
+                  AppDarkColors.primaryForeground,
+                ),
               ),
             ),
           ),
@@ -379,7 +421,10 @@ class _ParentPersonalInfoScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF0F172A),
+                    color: context.themed(
+                      const Color(0xFF0F172A),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 3),
@@ -387,7 +432,10 @@ class _ParentPersonalInfoScreenState
                   email,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 13,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -419,10 +467,20 @@ class _ParentPersonalInfoScreenState
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: context.themed(
+                      const Color(0xFFF1F5F9),
+                      AppDarkColors.surfaceSecondary,
+                    ),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Icon(icon, size: 18, color: const Color(0xFF475569)),
+                  child: Icon(
+                    icon,
+                    size: 18,
+                    color: context.themed(
+                      const Color(0xFF475569),
+                      AppDarkColors.textSecondary,
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -433,7 +491,10 @@ class _ParentPersonalInfoScreenState
                         label,
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 12,
-                          color: const Color(0xFF64748B),
+                          color: context.themed(
+                            const Color(0xFF64748B),
+                            AppDarkColors.textMuted,
+                          ),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -443,7 +504,10 @@ class _ParentPersonalInfoScreenState
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF0F172A),
+                          color: context.themed(
+                            const Color(0xFF0F172A),
+                            AppDarkColors.textPrimary,
+                          ),
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -453,20 +517,26 @@ class _ParentPersonalInfoScreenState
                 ),
                 if (showChevron) ...[
                   const SizedBox(width: 8),
-                  const Icon(
+                  Icon(
                     Icons.chevron_right_rounded,
                     size: 20,
-                    color: Color(0xFF94A3B8),
+                    color: context.themed(
+                      const Color(0xFF94A3B8),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ],
               ],
             ),
           ),
           if (showDivider)
-            const Divider(
+            Divider(
               height: 1,
               thickness: 1,
-              color: Color(0xFFF1F5F9),
+              color: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.border,
+              ),
               indent: 66,
             ),
         ],
@@ -492,9 +562,9 @@ class _ParentPersonalInfoScreenState
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          decoration: BoxDecoration(
+            color: ctx.themed(Colors.white, AppDarkColors.surface),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           padding: EdgeInsets.only(
             left: 20,
@@ -514,12 +584,22 @@ class _ParentPersonalInfoScreenState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF0F172A),
+                      color: ctx.themed(
+                        const Color(0xFF0F172A),
+                        AppDarkColors.textPrimary,
+                      ),
                     ),
                   ),
                   IconButton(
                     onPressed: () => Navigator.of(ctx).pop(),
-                    icon: const Icon(Icons.close_rounded, size: 22),
+                    icon: Icon(
+                      Icons.close_rounded,
+                      size: 22,
+                      color: ctx.themed(
+                        const Color(0xFF0F172A),
+                        AppDarkColors.textPrimary,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -580,7 +660,10 @@ class _ParentPersonalInfoScreenState
                         );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: ctx.themed(
+                      AppColors.primary,
+                      AppDarkColors.primary,
+                    ),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(10),

@@ -25,52 +25,56 @@ class EmptyDashboardWidget extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: context.appColors.brandForeground.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.child_care_rounded,
                 size: 40,
-                color: AppColors.primary,
+                color: context.appColors.brandForeground,
               ),
             ),
             const SizedBox(height: 24),
             Text(
               'No Child Linked',
               style: AppTypography.titleLarge.copyWith(
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             Text(
               'Your account does not have any linked children yet.\n\nPlease contact your admissions counselor to get your child enrolled and linked to your account.',
-              style: AppTypography.bodyMedium,
+              style: AppTypography.bodyMedium.copyWith(
+                color: context.appColors.textSecondary,
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 32),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.06),
+                color: context.appColors.brandForeground.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: AppColors.primary.withValues(alpha: 0.2),
+                  color: context.appColors.brandForeground.withValues(
+                    alpha: 0.25,
+                  ),
                 ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.phone_outlined,
                     size: 18,
-                    color: AppColors.primary,
+                    color: context.appColors.brandForeground,
                   ),
                   const SizedBox(width: 10),
                   Text(
                     'Contact Admissions',
                     style: AppTypography.titleSmall.copyWith(
-                      color: AppColors.primary,
+                      color: context.appColors.brandForeground,
                     ),
                   ),
                 ],

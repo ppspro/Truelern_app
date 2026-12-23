@@ -1,9 +1,14 @@
 import 'dart:convert';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:local_auth/local_auth.dart';
 
+import '../../../../core/constants/storage_keys.dart';
 import '../../../../core/error/error_handler.dart';
 import '../../../../core/error/failures.dart';
+import '../../../../core/network/api_client.dart';
+import '../../../../core/services/push_notification_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../assessments/presentation/controllers/assessments_controller.dart';
 import '../../../assignments/presentation/controllers/assignment_submission_controller.dart';
@@ -150,6 +155,8 @@ class AuthoritativeAuthResolution {
 
 /// Controller managing authentication state and login operations.
 class AuthController extends Notifier<AuthState> {
+  final LocalAuthentication _localAuthentication = LocalAuthentication();
+  final FlutterSecureStorage _rawSecureStorage = const FlutterSecureStorage();
   @override
   AuthState build() {
     return const AuthInitial();
@@ -167,6 +174,40 @@ class AuthController extends Notifier<AuthState> {
     try {
       final token = await _repository.checkPersistedSession();
       if (token != null && token.isNotEmpty) {
+        final biometricEnabled =
+            await _rawSecureStorage.read(key: StorageKeys.biometricEnabled) ==
+            'true';
+        if (biometricEnabled) {
+          try {
+            final supported = await _localAuthentication.isDeviceSupported();
+            if (supported) {
+              final authenticated = await _localAuthentication.authenticate(
+                localizedReason: 'Verify your identity with biometrics or your device PIN/password',
+                options: const AuthenticationOptions(
+                  biometricOnly: false,
+                  stickyAuth: true,
+                  useErrorDialogs: true,
+                ),
+              );
+              if (!authenticated) {
+                state = const Unauthenticated();
+                return false;
+              }
+            } else {
+              // A device without a secure lock cannot use this opt-in gate;
+              // clear the stale preference and retain the normal session flow.
+              await _rawSecureStorage.write(
+                key: StorageKeys.biometricEnabled,
+                value: 'false',
+              );
+            }
+          } catch (_) {
+            // Do not silently disable biometric protection or bypass it on an
+            // unexpected authentication failure; require manual login instead.
+            state = const Unauthenticated();
+            return false;
+          }
+        }
         final decoded = decodeJwt(token);
         final role = decoded?['role'] as String?;
         final userId = decoded?['userId'] as String? ?? '';
@@ -629,13 +670,16 @@ class AuthController extends Notifier<AuthState> {
     }
   }
 
-  /// Sets a frontend-only demo session for UI prototype flows without backend/network calls.
-  void setDemoSession() {
+  /// Safely tears down in-memory session state when the server rejects a
+  /// protected request with an unrecoverable 401.
+  Future<void> handleSessionExpired() async {
     clearAuthenticatedSession();
-    state = const Authenticated(
-      accessToken: 'static_demo_token_prototype',
-      destination: AuthDestination.studentDashboard,
-      resolvedTargetDestination: AuthDestination.studentDashboard,
+    try {
+      await _storage.clearAuthSession();
+    } catch (_) {}
+    state = const AuthFailureState(
+      message: 'Your session expired. Please sign in again.',
+      statusCode: 401,
     );
   }
 
@@ -693,6 +737,9 @@ class AuthController extends Notifier<AuthState> {
 
   /// Terminates session and clears persisted tokens and all account-specific in-memory state.
   Future<void> logout() async {
+    try {
+      await PushNotificationService.unregister(ref.read(apiClientProvider));
+    } catch (_) {}
     clearAuthenticatedSession();
     try {
       await _googleSignInService.signOut();

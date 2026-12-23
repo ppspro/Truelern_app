@@ -20,14 +20,20 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('parent_privacy_policy_screen'),
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: context.themed(
+        const Color(0xFFFAF8FF),
+        AppDarkColors.background,
+      ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
-            stops: [0.0, 0.45, 1.0],
+            colors: context.themedColors(
+              const [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.45, 1.0],
           ),
         ),
         child: SafeArea(
@@ -54,7 +60,10 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
                             Text(
                               'Learn how we collect, use, and protect your data.',
                               style: AppTypography.bodyMedium.copyWith(
-                                color: const Color(0xFF64748B),
+                                color: context.themed(
+                                  const Color(0xFF64748B),
+                                  AppDarkColors.textSecondary,
+                                ),
                                 fontSize: 14,
                               ),
                             ),
@@ -64,10 +73,16 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: context.themed(
+                                  Colors.white,
+                                  AppDarkColors.surface,
+                                ),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: const Color(0xFFE2E8F0),
+                                  color: context.themed(
+                                    const Color(0xFFE2E8F0),
+                                    AppDarkColors.border,
+                                  ),
                                 ),
                                 boxShadow: const [
                                   BoxShadow(
@@ -85,101 +100,141 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
                                     style: GoogleFonts.hankenGrotesk(
                                       fontSize: 20,
                                       fontWeight: FontWeight.w700,
-                                      color: const Color(0xFF0F172A),
+                                      color: context.themed(
+                                        const Color(0xFF0F172A),
+                                        AppDarkColors.textPrimary,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(height: 6),
                                   Row(
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.calendar_today_outlined,
                                         size: 14,
-                                        color: Color(0xFF94A3B8),
+                                        color: context.themed(
+                                          const Color(0xFF94A3B8),
+                                          AppDarkColors.textMuted,
+                                        ),
                                       ),
                                       const SizedBox(width: 6),
-                                      Text(
-                                        'Last updated: 01 September 2026',
-                                        style: GoogleFonts.hankenGrotesk(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w500,
-                                          color: const Color(0xFF64748B),
+                                      Expanded(
+                                        child: Text(
+                                          'Last updated: 01 September 2026',
+                                          style: GoogleFonts.hankenGrotesk(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w500,
+                                            color: context.themed(
+                                              const Color(0xFF64748B),
+                                              AppDarkColors.textMuted,
+                                            ),
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                   const SizedBox(height: 20),
-                                  const Divider(
-                                    color: Color(0xFFF1F5F9),
+                                  Divider(
+                                    color: context.themed(
+                                      const Color(0xFFF1F5F9),
+                                      AppDarkColors.border,
+                                    ),
                                     height: 1,
                                   ),
                                   const SizedBox(height: 20),
 
-                                  _buildSectionTitle('1. Introduction'),
+                                  _buildSectionTitle(
+                                    context,
+                                    '1. Introduction',
+                                  ),
                                   _buildParagraph(
+                                    context,
                                     'This Privacy Policy explains how TrueLern collects, uses, and protects your personal and educational information when you and your children access our mobile applications, web portals, and learning management services.',
                                   ),
 
                                   _buildSectionTitle(
+                                    context,
                                     '2. Information We Collect',
                                   ),
                                   _buildParagraph(
+                                    context,
                                     'We collect information necessary to deliver educational courses, monitor academic progress, and manage parental oversight:',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Personal Information: Parent name, email address, phone number, and physical billing address.',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Child / Student Information: Student name, grade, enrolled cohorts, and student identification code.',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Learning Activity & Progress: Live class attendance, homework submissions, teacher evaluations, and assessment scores.',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Technical Information: Device model, operating system, and IP address for secure session verification.',
                                   ),
 
                                   _buildSectionTitle(
+                                    context,
                                     '3. How We Use Your Information',
                                   ),
                                   _buildParagraph(
+                                    context,
                                     'We use the gathered information strictly for educational services:',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Delivering interactive live classroom sessions and recorded tutorials.',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Facilitating communication between teachers, students, and parents.',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Sending schedule alerts, assignment reminders, and academic report cards.',
                                   ),
                                   _buildBulletPoint(
+                                    context,
                                     'Preventing unauthorized access and ensuring platform security.',
                                   ),
 
                                   _buildSectionTitle(
+                                    context,
                                     '4. Data Sharing & Protection',
                                   ),
                                   _buildParagraph(
+                                    context,
                                     'TrueLern does NOT sell, rent, or monetize your personal or student data to advertisers or third parties. Information is only shared with authorized educational staff and essential platform sub-processors (such as secure video conferencing and push notifications).',
                                   ),
 
-                                  _buildSectionTitle('5. Children\'s Privacy'),
+                                  _buildSectionTitle(
+                                    context,
+                                    '5. Children\'s Privacy',
+                                  ),
                                   _buildParagraph(
+                                    context,
                                     'We strictly uphold student data privacy standards in accordance with applicable child privacy protections. Student accounts are established under verifiable parental consent, and only parents or school guardians may configure accounts.',
                                   ),
 
                                   _buildSectionTitle(
+                                    context,
                                     '6. Security & Encryption',
                                   ),
                                   _buildParagraph(
+                                    context,
                                     'All sensitive traffic is encrypted using TLS 1.3 in transit and AES-256 at rest. Authentication credentials are protected with salted hashing and hardware-backed secure storage.',
                                   ),
 
                                   _buildSectionTitle(
+                                    context,
                                     '7. Contact Our Data Protection Officer',
                                   ),
                                   _buildParagraph(
+                                    context,
                                     'If you have questions about your privacy rights or wish to inspect your recorded data, contact our security team at privacy@truelern.com.',
                                   ),
                                 ],
@@ -200,7 +255,7 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(BuildContext context, String title) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 8),
       child: Text(
@@ -208,13 +263,16 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
         style: GoogleFonts.hankenGrotesk(
           fontSize: 15.5,
           fontWeight: FontWeight.w700,
-          color: const Color(0xFF0F172A),
+          color: context.themed(
+            const Color(0xFF0F172A),
+            AppDarkColors.textPrimary,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildParagraph(String text) {
+  Widget _buildParagraph(BuildContext context, String text) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
@@ -222,21 +280,30 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
         style: GoogleFonts.hankenGrotesk(
           fontSize: 13.5,
           height: 1.5,
-          color: const Color(0xFF475569),
+          color: context.themed(
+            const Color(0xFF475569),
+            AppDarkColors.textSecondary,
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildBulletPoint(String text) {
+  Widget _buildBulletPoint(BuildContext context, String text) {
     return Padding(
       padding: const EdgeInsets.only(left: 8, bottom: 6),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             '• ',
-            style: TextStyle(color: AppColors.primary, fontSize: 16),
+            style: GoogleFonts.hankenGrotesk(
+              color: context.themed(
+                AppColors.primary,
+                AppDarkColors.primaryForeground,
+              ),
+              fontSize: 16,
+            ),
           ),
           Expanded(
             child: Text(
@@ -244,7 +311,10 @@ class ParentPrivacyPolicyScreen extends StatelessWidget {
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13,
                 height: 1.45,
-                color: const Color(0xFF475569),
+                color: context.themed(
+                  const Color(0xFF475569),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
           ),

@@ -25,7 +25,10 @@ class FeaturedClassCard extends StatelessWidget {
           child: Text(
             "TODAY'S CLASS",
             style: AppTypography.labelSmall.copyWith(
-              color: AppColors.textPrimary,
+              color: context.themed(
+                AppColors.textPrimary,
+                AppDarkColors.textPrimary,
+              ),
               fontWeight: FontWeight.w800,
               letterSpacing: 0.8,
               fontSize: 13,
@@ -36,7 +39,7 @@ class FeaturedClassCard extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(24, 20, 20, 20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(16),
             border: const Border(
               left: BorderSide(
@@ -106,7 +109,10 @@ class FeaturedClassCard extends StatelessWidget {
                           style: AppTypography.titleMedium.copyWith(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1A1B23),
+                            color: context.themed(
+                              const Color(0xFF1A1B23),
+                              AppDarkColors.textPrimary,
+                            ),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -120,7 +126,10 @@ class FeaturedClassCard extends StatelessWidget {
                                     : _formatTimeShort(upcomingClass!))
                               : 'Check upcoming classes in schedule',
                           style: AppTypography.bodySmall.copyWith(
-                            color: const Color(0xFF434655),
+                            color: context.themed(
+                              const Color(0xFF434655),
+                              AppDarkColors.textSecondary,
+                            ),
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
                           ),

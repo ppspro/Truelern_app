@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/repositories/user_devices_repository_impl.dart';
 import '../../domain/repositories/user_devices_repository.dart';
 import 'user_devices_state.dart';
@@ -34,9 +35,16 @@ class UserDevicesController extends Notifier<UserDevicesState> {
     final current = state;
     if (current is! UserDevicesLoaded) return false;
 
+    final isCurrentDevice = current.devices.any(
+      (d) => d.sessionId == sessionId && d.isCurrent,
+    );
     state = current.copyWith(revokingSessionId: sessionId);
     try {
       await _repository.revokeDevice(sessionId);
+      if (isCurrentDevice) {
+        await ref.read(authControllerProvider.notifier).logout();
+        return true;
+      }
       final updatedList = current.devices
           .where((d) => d.sessionId != sessionId)
           .toList();

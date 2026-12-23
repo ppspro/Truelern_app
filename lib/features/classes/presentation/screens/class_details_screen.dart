@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/class_entity.dart';
 import '../controllers/classes_controller.dart';
@@ -130,16 +131,19 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
     return Scaffold(
       key: const Key('class_details_screen'),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF3E8FF), // 0%
-              Color(0xFFE0F2FE), // 50%
-              Color(0xFFFFFFFF), // 100%
-            ],
-            stops: [0.0, 0.5, 1.0],
+            colors: context.themedColors(
+              const [
+                Color(0xFFF3E8FF), // 0%
+                Color(0xFFE0F2FE), // 50%
+                Color(0xFFFFFFFF), // 100%
+              ],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -181,9 +185,12 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
               child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
+                decoration: BoxDecoration(
+              color: context.themed(Colors.white, AppDarkColors.surface),
               borderRadius: BorderRadius.circular(24),
+              border: context.isDarkMode
+                  ? Border.all(color: AppDarkColors.border)
+                  : null,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.04),
@@ -193,7 +200,7 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
               ],
             ),
             clipBehavior: Clip.antiAlias,
-              child: Column(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 // Hero Section with Left Cyan Border Accent (Node 76:2072)
@@ -213,8 +220,11 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                       const SizedBox(height: 24),
 
                       // Divider (Node 76:2118)
-                      const Divider(
-                        color: Color(0xFFE2E1ED),
+                      Divider(
+                        color: context.themed(
+                          const Color(0xFFE2E1ED),
+                          AppDarkColors.border,
+                        ),
                         height: 1,
                         thickness: 1,
                       ),
@@ -229,8 +239,11 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                       const SizedBox(height: 24),
 
                       // Action Area (Node 76:2158)
-                      const Divider(
-                        color: Color(0xFFE2E1ED),
+                      Divider(
+                        color: context.themed(
+                          const Color(0xFFE2E1ED),
+                          AppDarkColors.border,
+                        ),
                         height: 1,
                         thickness: 1,
                       ),
@@ -240,18 +253,23 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                   ),
                 ),
               ],
+            ),
               ),
             ),
           ),
         ),
-      ),
       );
     }
 
     // While loading classes for fallback resolution
     if (classesState is ClassesLoading) {
-      return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF0037B1)),
+      return Center(
+        child: CircularProgressIndicator(
+          color: context.themed(
+            const Color(0xFF0037B1),
+            AppDarkColors.primaryForeground,
+          ),
+        ),
       );
     }
 
@@ -263,16 +281,22 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
                 size: 48,
-                color: Color(0xFFDC2626),
+                color: context.themed(
+                  const Color(0xFFDC2626),
+                  AppDarkColors.error,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 'Unable to load session details',
                 style: AppTypography.titleMedium.copyWith(
-                  color: const Color(0xFF0F172A),
+                  color: context.themed(
+                    const Color(0xFF0F172A),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -280,7 +304,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
               Text(
                 classesState.message,
                 style: AppTypography.bodySmall.copyWith(
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -298,11 +325,14 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                   }
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0037B1),
+                  backgroundColor: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primary,
+                  ),
                 ),
-                child: const Text(
+                child: Text(
                   'Retry',
-                  style: TextStyle(color: Colors.white),
+                  style: AppTypography.buttonText.copyWith(color: Colors.white),
                 ),
               ),
             ],
@@ -318,23 +348,32 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.event_busy_rounded,
               size: 48,
-              color: Color(0xFF94A3B8),
+              color: context.themed(
+                const Color(0xFF94A3B8),
+                AppDarkColors.textMuted,
+              ),
             ),
             const SizedBox(height: 16),
             Text(
               'Class Session Not Found',
               style: AppTypography.titleMedium.copyWith(
-                color: const Color(0xFF0F172A),
+                color: context.themed(
+                  const Color(0xFF0F172A),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'This live class session may have been removed or rescheduled.',
               style: AppTypography.bodySmall.copyWith(
-                color: const Color(0xFF64748B),
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textMuted,
+                ),
               ),
               textAlign: TextAlign.center,
             ),
@@ -342,7 +381,13 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
             OutlinedButton(
               onPressed: () => _handleBack(context),
               style: OutlinedButton.styleFrom(
-                foregroundColor: const Color(0xFF0037B1),
+                foregroundColor: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
+                side: context.isDarkMode
+                    ? const BorderSide(color: AppDarkColors.border)
+                    : null,
               ),
               child: const Text('Return to Schedule'),
             ),
@@ -353,16 +398,20 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
   }
 
   Widget _buildBackHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    return Container(
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           IconButton(
             key: const Key('back_to_my_classes_button'),
-            icon: const Icon(
-              Icons.arrow_back_rounded,
-              color: Color(0xFF191C1E),
-              size: 24,
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
+              ),
+              size: 20,
             ),
             onPressed: () => _handleBack(context),
             tooltip: 'Back to My Classes',
@@ -374,7 +423,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
               style: AppTypography.displayLarge.copyWith(
                 fontSize: 24,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
                 letterSpacing: -0.5,
               ),
               overflow: TextOverflow.ellipsis,
@@ -438,7 +490,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
             child: Text(
               category,
               style: AppTypography.labelMedium.copyWith(
-                color: const Color(0xFF0891B2),
+                color: context.themed(
+                  const Color(0xFF0891B2),
+                  const Color(0xFF22D3EE),
+                ),
                 fontWeight: FontWeight.w600,
                 fontSize: 13,
                 letterSpacing: 0.8,
@@ -452,7 +507,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
             title,
             key: const Key('class_details_title'),
             style: AppTypography.bodyMedium.copyWith(
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
               fontSize: 19.5,
               fontWeight: FontWeight.w600,
             ),
@@ -498,33 +556,54 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
         session.scheduledStartTime!.difference(now).inMinutes <= 60;
 
     if (session.isLive) {
-      bg = const Color(0xFFDCFCE7);
-      textColor = const Color(0xFF166534);
+      bg = context.themed(const Color(0xFFDCFCE7), AppDarkColors.successBg);
+      textColor = context.themed(
+        const Color(0xFF166534),
+        AppDarkColors.success,
+      );
       icon = Icons.fiber_manual_record_rounded;
       label = 'LIVE NOW';
     } else if (session.isCompleted) {
-      bg = const Color(0xFFDCFCE7);
-      textColor = const Color(0xFF166534);
+      bg = context.themed(const Color(0xFFDCFCE7), AppDarkColors.successBg);
+      textColor = context.themed(
+        const Color(0xFF166534),
+        AppDarkColors.success,
+      );
       icon = Icons.check_circle_rounded;
       label = 'COMPLETED';
     } else if (session.isMissed) {
-      bg = const Color(0xFFFEE2E2);
-      textColor = const Color(0xFF991B1B);
+      bg = context.themed(const Color(0xFFFEE2E2), AppDarkColors.errorBg);
+      textColor = context.themed(
+        const Color(0xFF991B1B),
+        AppDarkColors.error,
+      );
       icon = Icons.cancel_rounded;
       label = 'MISSED';
     } else if (session.isCancelled) {
-      bg = const Color(0xFFF1F5F9);
-      textColor = const Color(0xFF475569);
+      bg = context.themed(
+        const Color(0xFFF1F5F9),
+        AppDarkColors.surfaceSecondary,
+      );
+      textColor = context.themed(
+        const Color(0xFF475569),
+        AppDarkColors.textMuted,
+      );
       icon = Icons.block_rounded;
       label = 'CANCELLED';
     } else if (isStartingSoon) {
-      bg = const Color(0xFFFFEDD5);
-      textColor = const Color(0xFF9A3412);
+      bg = context.themed(const Color(0xFFFFEDD5), AppDarkColors.warningBg);
+      textColor = context.themed(
+        const Color(0xFF9A3412),
+        AppDarkColors.warning,
+      );
       icon = Icons.access_time_filled_rounded;
       label = 'STARTING SOON';
     } else {
-      bg = const Color(0xFFEFF6FF);
-      textColor = const Color(0xFF1D4ED8);
+      bg = context.themed(const Color(0xFFEFF6FF), AppDarkColors.infoBg);
+      textColor = context.themed(
+        const Color(0xFF1D4ED8),
+        AppDarkColors.primaryForeground,
+      );
       icon = Icons.calendar_today_rounded;
       label = (session.status != null && session.status!.isNotEmpty)
           ? session.status!.toUpperCase()
@@ -632,19 +711,35 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
       key: key,
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F2FE),
+        color: context.themed(
+          const Color(0xFFF3F2FE),
+          AppDarkColors.surfaceSecondary,
+        ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E1ED), width: 1),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E1ED), AppDarkColors.border),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF0037B1)),
+          Icon(
+            icon,
+            size: 18,
+            color: context.themed(
+              const Color(0xFF0037B1),
+              AppDarkColors.primaryForeground,
+            ),
+          ),
           const SizedBox(height: 6),
           Text(
             label,
             style: AppTypography.bodySmall.copyWith(
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
               fontSize: 14,
             ),
           ),
@@ -652,7 +747,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
           Text(
             value,
             style: AppTypography.bodyMedium.copyWith(
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -670,16 +768,22 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.lightbulb_rounded,
               size: 20,
-              color: Color(0xFF0037B1),
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
             ),
             const SizedBox(width: 8),
             Text(
               "Today's Focus",
               style: AppTypography.bodyMedium.copyWith(
-                color: const Color(0xFF1A1B23),
+                color: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
               ),
@@ -690,7 +794,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
         Text(
           'Focus details are not available for this session.',
           style: AppTypography.bodyMedium.copyWith(
-            color: const Color(0xFF64748B),
+            color: context.themed(
+              const Color(0xFF64748B),
+              AppDarkColors.textMuted,
+            ),
             fontSize: 14,
             height: 1.5,
           ),
@@ -705,16 +812,22 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
       children: [
         Row(
           children: [
-            const Icon(
+            Icon(
               Icons.done_all_rounded,
               size: 20,
-              color: Color(0xFF0891B2),
+              color: context.themed(
+                const Color(0xFF0891B2),
+                const Color(0xFF22D3EE),
+              ),
             ),
             const SizedBox(width: 8),
             Text(
               "What We'll Practice",
               style: AppTypography.bodyMedium.copyWith(
-                color: const Color(0xFF1A1B23),
+                color: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
               ),
@@ -725,7 +838,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
         Text(
           'Practice details are not available for this session.',
           style: AppTypography.bodyMedium.copyWith(
-            color: const Color(0xFF64748B),
+            color: context.themed(
+              const Color(0xFF64748B),
+              AppDarkColors.textMuted,
+            ),
             fontSize: 14,
             height: 1.5,
           ),
@@ -753,9 +869,18 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
           child: ElevatedButton(
             key: const Key('continue_to_live_class_button'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1E4ED8),
-              disabledBackgroundColor: const Color(0xFFE2E8F0),
-              disabledForegroundColor: const Color(0xFF94A3B8),
+              backgroundColor: context.themed(
+                const Color(0xFF1E4ED8),
+                AppDarkColors.primary,
+              ),
+              disabledBackgroundColor: context.themed(
+                const Color(0xFFE2E8F0),
+                AppDarkColors.surfaceSecondary,
+              ),
+              disabledForegroundColor: context.themed(
+                const Color(0xFF94A3B8),
+                AppDarkColors.textDisabled,
+              ),
               elevation: canEnter ? 2 : 0,
               shadowColor: canEnter
                   ? Colors.black.withValues(alpha: 0.2)
@@ -773,7 +898,12 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                 Text(
                   'CONTINUE TO LIVE CLASS',
                   style: AppTypography.labelMedium.copyWith(
-                    color: canEnter ? Colors.white : const Color(0xFF94A3B8),
+                    color: canEnter
+                        ? Colors.white
+                        : context.themed(
+                            const Color(0xFF94A3B8),
+                            AppDarkColors.textDisabled,
+                          ),
                     fontWeight: FontWeight.w700,
                     fontSize: 15,
                     letterSpacing: 0.5,
@@ -782,7 +912,12 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                 const SizedBox(width: 8),
                 Icon(
                   Icons.arrow_forward_rounded,
-                  color: canEnter ? Colors.white : const Color(0xFF94A3B8),
+                  color: canEnter
+                      ? Colors.white
+                      : context.themed(
+                          const Color(0xFF94A3B8),
+                          AppDarkColors.textDisabled,
+                        ),
                   size: 18,
                 ),
               ],
@@ -801,18 +936,30 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
             key: const Key('class_entry_restriction_container'),
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: context.themed(
+                const Color(0xFFF8FAFC),
+                AppDarkColors.surfaceSecondary,
+              ),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: const Color(0xFFE2E8F0), width: 1),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+                width: 1,
+              ),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.lock_clock_outlined,
                   size: 16,
-                  color: Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Flexible(
@@ -821,7 +968,10 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                     key: const Key('class_entry_restriction_message'),
                     textAlign: TextAlign.center,
                     style: AppTypography.bodySmall.copyWith(
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textMuted,
+                      ),
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
                     ),
@@ -867,21 +1017,34 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
   }
 
   Widget _buildCountdownWidget(ClassEntity session) {
+    final successColor = context.themed(
+      const Color(0xFF166534),
+      AppDarkColors.success,
+    );
+    final errorColor = context.themed(
+      const Color(0xFF991B1B),
+      AppDarkColors.error,
+    );
+    final neutralColor = context.themed(
+      const Color(0xFF475569),
+      AppDarkColors.textMuted,
+    );
+
     if (session.isCompleted) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle_outline_rounded,
             size: 18,
-            color: Color(0xFF166534),
+            color: successColor,
           ),
           const SizedBox(width: 6),
           Text(
             'Class session completed',
             style: AppTypography.bodyMedium.copyWith(
-              color: const Color(0xFF166534),
+              color: successColor,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -895,16 +1058,16 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.info_outline_rounded,
             size: 18,
-            color: Color(0xFF991B1B),
+            color: errorColor,
           ),
           const SizedBox(width: 6),
           Text(
             'Class was missed',
             style: AppTypography.bodyMedium.copyWith(
-              color: const Color(0xFF991B1B),
+              color: errorColor,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -918,12 +1081,12 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.cancel_outlined, size: 18, color: Color(0xFF475569)),
+          Icon(Icons.cancel_outlined, size: 18, color: neutralColor),
           const SizedBox(width: 6),
           Text(
             'Class session cancelled',
             style: AppTypography.bodyMedium.copyWith(
-              color: const Color(0xFF475569),
+              color: neutralColor,
               fontSize: 15,
             ),
           ),
@@ -936,16 +1099,16 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
         mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.fiber_manual_record_rounded,
             size: 16,
-            color: Color(0xFF166534),
+            color: successColor,
           ),
           const SizedBox(width: 6),
           Text(
             'Class is currently in session',
             style: AppTypography.bodyMedium.copyWith(
-              color: const Color(0xFF166534),
+              color: successColor,
               fontSize: 15,
               fontWeight: FontWeight.w600,
             ),
@@ -969,10 +1132,19 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
               isDays ? Icons.calendar_today_outlined : Icons.timer_outlined,
               size: 18,
               color: isDays
-                  ? const Color(0xFF64748B)
+                  ? context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    )
                   : (isUnderHour
-                        ? const Color(0xFFEA580C)
-                        : const Color(0xFF0037B1)),
+                        ? context.themed(
+                            const Color(0xFFEA580C),
+                            AppDarkColors.warning,
+                          )
+                        : context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          )),
             ),
             const SizedBox(width: 6),
             Flexible(
@@ -981,8 +1153,14 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
                 key: const Key('class_details_countdown_text'),
                 style: AppTypography.bodyMedium.copyWith(
                   color: isDays
-                      ? const Color(0xFF475569)
-                      : const Color(0xFF1A1B23),
+                      ? context.themed(
+                          const Color(0xFF475569),
+                          AppDarkColors.textMuted,
+                        )
+                      : context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                   fontSize: 15,
                   fontWeight: isDays ? FontWeight.w500 : FontWeight.w600,
                 ),
@@ -1000,16 +1178,16 @@ class _ClassDetailsScreenState extends ConsumerState<ClassDetailsScreen>
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.fiber_manual_record_rounded,
               size: 16,
-              color: Color(0xFF166534),
+              color: successColor,
             ),
             const SizedBox(width: 6),
             Text(
               'Class is currently in session',
               style: AppTypography.bodyMedium.copyWith(
-                color: const Color(0xFF166534),
+                color: successColor,
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),

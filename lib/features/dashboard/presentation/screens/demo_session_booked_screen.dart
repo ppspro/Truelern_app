@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/child_entity.dart';
 import '../../domain/entities/demo_booking_entity.dart';
 import '../controllers/children_controller.dart';
@@ -169,16 +170,19 @@ class _DemoSessionBookedScreenState
           // 1. Atmospheric Gradient Background
           Positioned.fill(
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment(-0.37, -0.93),
-                  end: Alignment(0.37, 0.93),
-                  colors: [
-                    Color(0x99F3E8FF), // rgb(243, 232, 255) @ 60%
-                    Color(0x99E0F2FE), // rgb(224, 242, 254) @ 60%
-                    Color(0x99FFFFFF), // rgb(255, 255, 255) @ 60%
-                  ],
-                  stops: [0.0, 0.5, 1.0],
+                  begin: const Alignment(-0.37, -0.93),
+                  end: const Alignment(0.37, 0.93),
+                  colors: context.themedColors(
+                    const [
+                      Color(0x99F3E8FF), // rgb(243, 232, 255) @ 60%
+                      Color(0x99E0F2FE), // rgb(224, 242, 254) @ 60%
+                      Color(0x99FFFFFF), // rgb(255, 255, 255) @ 60%
+                    ],
+                    AppDarkColors.canvasGradient,
+                  ),
+                  stops: const [0.0, 0.5, 1.0],
                 ),
               ),
             ),
@@ -243,7 +247,7 @@ class _DemoSessionBookedScreenState
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 48.0),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16.0),
           boxShadow: const [
             BoxShadow(
@@ -256,8 +260,11 @@ class _DemoSessionBookedScreenState
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(
-              color: Color(0xFF1E4ED8),
+            CircularProgressIndicator(
+              color: context.themed(
+                const Color(0xFF1E4ED8),
+                AppDarkColors.primaryForeground,
+              ),
               strokeWidth: 2.5,
             ),
             const SizedBox(height: 20.0),
@@ -266,7 +273,10 @@ class _DemoSessionBookedScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 15.0,
                 fontWeight: FontWeight.w500,
-                color: const Color(0xFF475569),
+                color: context.themed(
+                  const Color(0xFF475569),
+                  AppDarkColors.textSecondary,
+                ),
               ),
               textAlign: TextAlign.center,
             ),
@@ -280,7 +290,7 @@ class _DemoSessionBookedScreenState
         width: double.infinity,
         padding: const EdgeInsets.all(24.0),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16.0),
           boxShadow: const [
             BoxShadow(
@@ -296,13 +306,19 @@ class _DemoSessionBookedScreenState
             Container(
               width: 64.0,
               height: 64.0,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFEE2E2),
+              decoration: BoxDecoration(
+                color: context.themed(
+                  const Color(0xFFFEE2E2),
+                  AppDarkColors.errorBg,
+                ),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.info_outline,
-                color: Color(0xFFEF4444),
+                color: context.themed(
+                  const Color(0xFFEF4444),
+                  AppDarkColors.error,
+                ),
                 size: 32.0,
               ),
             ),
@@ -312,7 +328,10 @@ class _DemoSessionBookedScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 22.0,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 8.0),
@@ -322,7 +341,10 @@ class _DemoSessionBookedScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14.0,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF475569),
+                color: context.themed(
+                  const Color(0xFF475569),
+                  AppDarkColors.textSecondary,
+                ),
               ),
               textAlign: TextAlign.center,
             ),
@@ -341,9 +363,14 @@ class _DemoSessionBookedScreenState
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16.0),
-        border: Border.all(color: const Color(0x1AC4C5D7)),
+        border: Border.all(
+          color: context.themed(
+            const Color(0x1AC4C5D7),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0D000000),
@@ -399,7 +426,10 @@ class _DemoSessionBookedScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 24.0,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
                 height: 32 / 24,
               ),
             ),
@@ -416,7 +446,10 @@ class _DemoSessionBookedScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF475569),
+                color: context.themed(
+                  const Color(0xFF475569),
+                  AppDarkColors.textSecondary,
+                ),
                 height: 20 / 13.5,
               ),
             ),
@@ -431,9 +464,17 @@ class _DemoSessionBookedScreenState
               width: double.infinity,
               padding: const EdgeInsets.all(16.0),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: context.themed(
+                  const Color(0xFFF8FAFC),
+                  AppDarkColors.surfaceSecondary,
+                ),
                 borderRadius: BorderRadius.circular(12.0),
-                border: Border.all(color: const Color(0x33C4C5D7)),
+                border: Border.all(
+                  color: context.themed(
+                    const Color(0x33C4C5D7),
+                    AppDarkColors.border,
+                  ),
+                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -519,7 +560,10 @@ class _DemoSessionBookedScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14.0,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF64748B),
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
           ),
@@ -544,10 +588,20 @@ class _DemoSessionBookedScreenState
           width: 32.0,
           height: 32.0,
           decoration: BoxDecoration(
-            color: const Color(0xFFEEF2F6),
+            color: context.themed(
+              const Color(0xFFEEF2F6),
+              AppDarkColors.surfaceElevated,
+            ),
             borderRadius: BorderRadius.circular(8.0),
           ),
-          child: Icon(icon, size: 16.0, color: const Color(0xFF1E4ED8)),
+          child: Icon(
+            icon,
+            size: 16.0,
+            color: context.themed(
+              const Color(0xFF1E4ED8),
+              AppDarkColors.primaryForeground,
+            ),
+          ),
         ),
         const SizedBox(width: 12.0),
         Expanded(
@@ -560,7 +614,10 @@ class _DemoSessionBookedScreenState
                   fontSize: 11.0,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
               ),
               const SizedBox(height: 2.0),
@@ -569,7 +626,10 @@ class _DemoSessionBookedScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: isHighlight ? 15.0 : 14.0,
                   fontWeight: isHighlight ? FontWeight.w700 : FontWeight.w600,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               if (subValue != null) ...[
@@ -579,7 +639,10 @@ class _DemoSessionBookedScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 13.0,
                     fontWeight: FontWeight.w500,
-                    color: const Color(0xFF1E4ED8),
+                    color: context.themed(
+                      const Color(0xFF1E4ED8),
+                      AppDarkColors.primaryForeground,
+                    ),
                   ),
                 ),
               ],
@@ -601,13 +664,19 @@ class _DemoSessionBookedScreenState
           width: 32.0,
           height: 32.0,
           decoration: BoxDecoration(
-            color: const Color(0xFFEEF2F6),
+            color: context.themed(
+              const Color(0xFFEEF2F6),
+              AppDarkColors.surfaceElevated,
+            ),
             borderRadius: BorderRadius.circular(8.0),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.record_voice_over_outlined,
             size: 16.0,
-            color: Color(0xFF1E4ED8),
+            color: context.themed(
+              const Color(0xFF1E4ED8),
+              AppDarkColors.primaryForeground,
+            ),
           ),
         ),
         const SizedBox(width: 12.0),
@@ -624,7 +693,10 @@ class _DemoSessionBookedScreenState
                       fontSize: 11.0,
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.5,
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textMuted,
+                      ),
                     ),
                   ),
                   Container(
@@ -634,8 +706,14 @@ class _DemoSessionBookedScreenState
                     ),
                     decoration: BoxDecoration(
                       color: hasTeacher
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFFEF3C7),
+                          ? context.themed(
+                              const Color(0xFFDCFCE7),
+                              AppDarkColors.successBg,
+                            )
+                          : context.themed(
+                              const Color(0xFFFEF3C7),
+                              AppDarkColors.warningBg,
+                            ),
                       borderRadius: BorderRadius.circular(9999.0),
                     ),
                     child: Text(
@@ -644,8 +722,14 @@ class _DemoSessionBookedScreenState
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
                         color: hasTeacher
-                            ? const Color(0xFF166534)
-                            : const Color(0xFF92400E),
+                            ? context.themed(
+                                const Color(0xFF166534),
+                                AppDarkColors.success,
+                              )
+                            : context.themed(
+                                const Color(0xFF92400E),
+                                AppDarkColors.warning,
+                              ),
                       ),
                     ),
                   ),
@@ -657,7 +741,10 @@ class _DemoSessionBookedScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14.0,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               if (!hasTeacher) ...[
@@ -667,7 +754,10 @@ class _DemoSessionBookedScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 12.0,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -688,10 +778,23 @@ class _DemoSessionBookedScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(12.0),
       decoration: BoxDecoration(
-        color: canJoinNow ? const Color(0xFFEFF6FF) : const Color(0xFFF1F5F9),
+        color: canJoinNow
+            ? context.themed(const Color(0xFFEFF6FF), AppDarkColors.infoBg)
+            : context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.surfaceSecondary,
+              ),
         borderRadius: BorderRadius.circular(8.0),
         border: Border.all(
-          color: canJoinNow ? const Color(0xFFBFDBFE) : const Color(0xFFCBD5E1),
+          color: canJoinNow
+              ? context.themed(
+                  const Color(0xFFBFDBFE),
+                  const Color(0x4D3B82F6),
+                )
+              : context.themed(
+                  const Color(0xFFCBD5E1),
+                  AppDarkColors.border,
+                ),
         ),
       ),
       child: Row(
@@ -701,8 +804,14 @@ class _DemoSessionBookedScreenState
             canJoinNow ? Icons.videocam : Icons.info_outline,
             size: 18.0,
             color: canJoinNow
-                ? const Color(0xFF1E4ED8)
-                : const Color(0xFF64748B),
+                ? context.themed(
+                    const Color(0xFF1E4ED8),
+                    AppDarkColors.primaryForeground,
+                  )
+                : context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
           ),
           const SizedBox(width: 10.0),
           Expanded(
@@ -714,8 +823,14 @@ class _DemoSessionBookedScreenState
                 fontSize: 12.0,
                 fontWeight: FontWeight.w500,
                 color: canJoinNow
-                    ? const Color(0xFF1E4ED8)
-                    : const Color(0xFF475569),
+                    ? context.themed(
+                        const Color(0xFF1E4ED8),
+                        AppDarkColors.primaryForeground,
+                      )
+                    : context.themed(
+                        const Color(0xFF475569),
+                        AppDarkColors.textSecondary,
+                      ),
                 height: 16 / 12,
               ),
             ),

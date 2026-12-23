@@ -108,3 +108,191 @@ abstract final class AppColors {
   static const Color navActive = Color(0xFF0037B1);
   static const Color navInactive = Color(0xFF94A3B8);
 }
+
+/// Consistent dark-mode color tokens used only when dark mode is enabled.
+abstract final class AppDarkColors {
+  static const Color primary = Color(0xFF3B82F6);
+  static const Color primaryForeground = Color(0xFF60A5FA);
+  static const Color primaryContainer = Color(0xFF1E3A8A);
+  static const Color primaryTonal = Color(0xFF1E293B);
+
+  static const Color background = Color(0xFF0B1120);
+  static const Color surface = Color(0xFF151E32);
+  static const Color surfaceSecondary = Color(0xFF1E293B);
+  static const Color surfaceSubtle = Color(0xFF1A243B);
+  static const Color surfaceElevated = Color(0xFF1C2740);
+  static const Color surfaceGlass = Color(0xE6131B2E);
+  static const Color surfaceGlassBorder = Color(0xFF2B3954);
+  static const Color drawerSurface = Color(0xFF111827);
+
+  static const List<Color> canvasGradient = [
+    Color(0xFF0F172A),
+    Color(0xFF111C33),
+    Color(0xFF090E1A),
+  ];
+
+  static const List<Color> softCanvasGradient = [
+    Color(0xFF0F172A),
+    Color(0xFF0B1120),
+  ];
+
+  static const Color border = Color(0xFF2B3954);
+  static const Color borderMedium = Color(0xFF3B4A6B);
+  static const Color borderLight = Color(0xFF23304A);
+
+  static const Color textPrimary = Color(0xFFF8FAFC);
+  static const Color textSecondary = Color(0xFFCBD5E1);
+  static const Color textMuted = Color(0xFF94A3B8);
+  static const Color textDisabled = Color(0xFF64748B);
+
+  static const Color success = Color(0xFF34D399);
+  static const Color successBg = Color(0x2610B981);
+  static const Color warning = Color(0xFFFBBF24);
+  static const Color warningBg = Color(0x26F59E0B);
+  static const Color error = Color(0xFFF87171);
+  static const Color errorBg = Color(0x26EF4444);
+  static const Color infoBg = Color(0x263B82F6);
+
+  static const Color navBackground = Color(0xE6131B2E);
+  static const Color navActive = Color(0xFF60A5FA);
+  static const Color navInactive = Color(0xFF94A3B8);
+}
+
+/// Theme extension providing exact light tokens when light mode is active
+/// and consistent dark tokens when dark mode is enabled.
+class AppThemeColors extends ThemeExtension<AppThemeColors> {
+  const AppThemeColors({
+    required this.isDark,
+    required this.background,
+    required this.surface,
+    required this.surfaceSecondary,
+    required this.surfaceSubtle,
+    required this.surfaceGlass,
+    required this.border,
+    required this.borderMedium,
+    required this.textPrimary,
+    required this.textSecondary,
+    required this.textMuted,
+    required this.brandForeground,
+    required this.canvasGradient,
+    required this.navBackground,
+    required this.navActive,
+    required this.navInactive,
+  });
+
+  final bool isDark;
+  final Color background;
+  final Color surface;
+  final Color surfaceSecondary;
+  final Color surfaceSubtle;
+  final Color surfaceGlass;
+  final Color border;
+  final Color borderMedium;
+  final Color textPrimary;
+  final Color textSecondary;
+  final Color textMuted;
+  final Color brandForeground;
+  final List<Color> canvasGradient;
+  final Color navBackground;
+  final Color navActive;
+  final Color navInactive;
+
+  static const AppThemeColors light = AppThemeColors(
+    isDark: false,
+    background: AppColors.background,
+    surface: AppColors.surface,
+    surfaceSecondary: AppColors.surfaceSecondary,
+    surfaceSubtle: Color(0xFFF7F9FC),
+    surfaceGlass: AppColors.surfaceGlass,
+    border: AppColors.border,
+    borderMedium: AppColors.borderMedium,
+    textPrimary: AppColors.textPrimary,
+    textSecondary: AppColors.textSecondary,
+    textMuted: AppColors.textMuted,
+    brandForeground: AppColors.primary,
+    canvasGradient: AppColors.canvasGradient,
+    navBackground: AppColors.surfaceGlass,
+    navActive: AppColors.navActive,
+    navInactive: AppColors.navInactive,
+  );
+
+  static const AppThemeColors dark = AppThemeColors(
+    isDark: true,
+    background: AppDarkColors.background,
+    surface: AppDarkColors.surface,
+    surfaceSecondary: AppDarkColors.surfaceSecondary,
+    surfaceSubtle: AppDarkColors.surfaceSubtle,
+    surfaceGlass: AppDarkColors.surfaceGlass,
+    border: AppDarkColors.border,
+    borderMedium: AppDarkColors.borderMedium,
+    textPrimary: AppDarkColors.textPrimary,
+    textSecondary: AppDarkColors.textSecondary,
+    textMuted: AppDarkColors.textMuted,
+    brandForeground: AppDarkColors.primaryForeground,
+    canvasGradient: AppDarkColors.canvasGradient,
+    navBackground: AppDarkColors.navBackground,
+    navActive: AppDarkColors.navActive,
+    navInactive: AppDarkColors.navInactive,
+  );
+
+  static AppThemeColors of(BuildContext context) {
+    final ext = Theme.of(context).extension<AppThemeColors>();
+    if (ext != null) return ext;
+    return Theme.of(context).brightness == Brightness.dark ? dark : light;
+  }
+
+  @override
+  AppThemeColors copyWith({
+    bool? isDark,
+    Color? background,
+    Color? surface,
+    Color? surfaceSecondary,
+    Color? surfaceSubtle,
+    Color? surfaceGlass,
+    Color? border,
+    Color? borderMedium,
+    Color? textPrimary,
+    Color? textSecondary,
+    Color? textMuted,
+    Color? brandForeground,
+    List<Color>? canvasGradient,
+    Color? navBackground,
+    Color? navActive,
+    Color? navInactive,
+  }) {
+    return AppThemeColors(
+      isDark: isDark ?? this.isDark,
+      background: background ?? this.background,
+      surface: surface ?? this.surface,
+      surfaceSecondary: surfaceSecondary ?? this.surfaceSecondary,
+      surfaceSubtle: surfaceSubtle ?? this.surfaceSubtle,
+      surfaceGlass: surfaceGlass ?? this.surfaceGlass,
+      border: border ?? this.border,
+      borderMedium: borderMedium ?? this.borderMedium,
+      textPrimary: textPrimary ?? this.textPrimary,
+      textSecondary: textSecondary ?? this.textSecondary,
+      textMuted: textMuted ?? this.textMuted,
+      brandForeground: brandForeground ?? this.brandForeground,
+      canvasGradient: canvasGradient ?? this.canvasGradient,
+      navBackground: navBackground ?? this.navBackground,
+      navActive: navActive ?? this.navActive,
+      navInactive: navInactive ?? this.navInactive,
+    );
+  }
+
+  @override
+  AppThemeColors lerp(ThemeExtension<AppThemeColors>? other, double t) {
+    if (other is! AppThemeColors) return this;
+    return t < 0.5 ? this : other;
+  }
+}
+
+/// Convenience helpers to preserve exact light-mode colors while cleanly
+/// adapting colors when dark mode is enabled.
+extension AppThemeContextX on BuildContext {
+  bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
+  AppThemeColors get appColors => AppThemeColors.of(this);
+  Color themed(Color light, Color dark) => isDarkMode ? dark : light;
+  List<Color> themedColors(List<Color> light, List<Color> dark) =>
+      isDarkMode ? dark : light;
+}

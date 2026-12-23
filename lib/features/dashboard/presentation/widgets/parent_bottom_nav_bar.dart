@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// The single bottom navigation surface used by the authenticated parent app.
 ///
@@ -89,19 +90,15 @@ class ParentBottomNavBar extends StatelessWidget {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
         child: Container(
-          decoration: const BoxDecoration(
-            color: Color(0xCCFAF8FF),
-            borderRadius: BorderRadius.only(
+          decoration: BoxDecoration(
+            color: context.themed(
+              const Color(0xCCFAF8FF),
+              AppDarkColors.navBackground,
+            ),
+            borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(24),
               topRight: Radius.circular(24),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x0A000000),
-                blurRadius: 20,
-                offset: Offset(0, -4),
-              ),
-            ],
           ),
           child: SafeArea(
             top: false,
@@ -154,7 +151,9 @@ class _ParentNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = selected ? const Color(0xFF0037B1) : const Color(0xFF747686);
+    final color = selected
+        ? context.themed(const Color(0xFF0037B1), AppDarkColors.navActive)
+        : context.themed(const Color(0xFF747686), AppDarkColors.navInactive);
 
     return Semantics(
       button: true,
@@ -186,6 +185,8 @@ class _ParentNavButton extends StatelessWidget {
                   fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                   height: 16 / 13,
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ],
           ),

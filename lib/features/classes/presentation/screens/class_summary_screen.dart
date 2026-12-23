@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/class_entity.dart';
 import '../../domain/entities/class_summary_entity.dart';
 import '../controllers/class_summary_controller.dart';
@@ -68,7 +69,7 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
     final summaryState = ref.watch(classSummaryControllerProvider);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       body: Stack(
         children: [
           // Background Gradient matching Figma:
@@ -76,29 +77,32 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
           Container(
             width: double.infinity,
             height: double.infinity,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment(-0.8, -0.6),
-                end: Alignment(0.8, 0.6),
-                colors: [
-                  Color(0xFFF3E8FF), // rgb(243, 232, 255)
-                  Color(0xFFE0F2FE), // rgb(224, 242, 254)
-                  Color(0xFFFFFFFF), // rgb(255, 255, 255)
-                ],
-                stops: [0.0, 0.5, 1.0],
+                begin: const Alignment(-0.8, -0.6),
+                end: const Alignment(0.8, 0.6),
+                colors: context.themedColors(
+                  const [
+                    Color(0xFFF3E8FF), // rgb(243, 232, 255)
+                    Color(0xFFE0F2FE), // rgb(224, 242, 254)
+                    Color(0xFFFFFFFF), // rgb(255, 255, 255)
+                  ],
+                  AppDarkColors.canvasGradient,
+                ),
+                stops: const [0.0, 0.5, 1.0],
               ),
             ),
           ),
 
-          // Main Canvas Content according to state
-          SafeArea(bottom: false, child: _buildBodyForState(summaryState)),
-
-          // Fixed TopAppBar (Figma Node 76:2342)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _buildTopAppBar(context),
+          // Main Canvas Content with Fixed Transparent TopAppBar
+          SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                _buildTopAppBar(context),
+                Expanded(child: _buildBodyForState(summaryState)),
+              ],
+            ),
           ),
         ],
       ),
@@ -124,9 +128,17 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
             width: 56,
             height: 56,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.8),
+              color: context.themed(
+                Colors.white.withValues(alpha: 0.8),
+                AppDarkColors.surface,
+              ),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+              ),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x0D000000),
@@ -136,9 +148,14 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
               ],
             ),
             padding: const EdgeInsets.all(14),
-            child: const CircularProgressIndicator(
+            child: CircularProgressIndicator(
               strokeWidth: 3,
-              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0037B1)),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),
@@ -147,7 +164,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
         ],
@@ -162,9 +182,17 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.9),
+            color: context.themed(
+              Colors.white.withValues(alpha: 0.9),
+              AppDarkColors.surface,
+            ),
             borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFF1F5F9)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.border,
+              ),
+            ),
             boxShadow: const [
               BoxShadow(
                 color: Color(0x0A000000),
@@ -176,9 +204,12 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
-                color: Color(0xFFEF4444),
+                color: context.themed(
+                  const Color(0xFFEF4444),
+                  AppDarkColors.error,
+                ),
                 size: 44,
               ),
               const SizedBox(height: 12),
@@ -187,7 +218,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -196,7 +230,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -212,8 +249,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                       }
                     },
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF434655),
-                      side: const BorderSide(color: Color(0xFFCBD5E1)),
+                      foregroundColor: context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textPrimary,
+                      ),
+                      side: BorderSide(
+                        color: context.themed(
+                          const Color(0xFFCBD5E1),
+                          AppDarkColors.borderMedium,
+                        ),
+                      ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 10,
@@ -236,7 +281,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                           );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0037B1),
+                      backgroundColor: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primary,
+                      ),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -263,7 +311,7 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.only(
-          top: 68, // Space for fixed TopAppBar
+          top: 8,
           bottom: 40, // Space below CTA button
           left: 16,
           right: 16,
@@ -297,28 +345,12 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
     );
   }
 
-  /// TopAppBar with Frosted Glass (Figma Node 76:2342)
+  /// Transparent TopAppBar matching Home Screen AppBar geometry
   Widget _buildTopAppBar(BuildContext context) {
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-        child: Container(
-          padding: EdgeInsets.only(
-            top: MediaQuery.of(context).padding.top + 8,
-            bottom: 12,
-            left: 16,
-            right: 16,
-          ),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.8),
-            border: const Border(
-              bottom: BorderSide(
-                color: Color(0x0D000000), // rgba(0,0,0,0.05)
-                width: 1,
-              ),
-            ),
-          ),
-          child: Row(
+    return Container(
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               // Hamburger Menu Button (Node 76:2343)
@@ -332,11 +364,14 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                     context.go('/parent/classes');
                   }
                 },
-                child: const Padding(
-                  padding: EdgeInsets.all(6.0),
+                child: Padding(
+                  padding: const EdgeInsets.all(6.0),
                   child: Icon(
                     Icons.menu_rounded,
-                    color: Color(0xFF1A1B23),
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                     size: 24,
                   ),
                 ),
@@ -348,12 +383,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                 child: Image.asset(
                   'assets/images/truelern_logo_header.png',
                   fit: BoxFit.contain,
+                  color: context.isDarkMode ? AppDarkColors.textPrimary : null,
                   errorBuilder: (context, error, stackTrace) => Text(
                     'TrueLern',
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 23.5,
                       fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0037B1),
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
                     ),
                   ),
                 ),
@@ -364,20 +403,21 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                 key: const Key('summary_notifications_button'),
                 borderRadius: BorderRadius.circular(9999),
                 onTap: () {},
-                child: const Padding(
-                  padding: EdgeInsets.all(6.0),
+                child: Padding(
+                  padding: const EdgeInsets.all(6.0),
                   child: Icon(
                     Icons.notifications_outlined,
-                    color: Color(0xFF1A1B23),
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                     size: 24,
                   ),
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
+        );
   }
 
   /// Hero Section: 3D Rocket Illustration + Success Indicator + Status Chips
@@ -439,7 +479,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
           style: GoogleFonts.hankenGrotesk(
             fontSize: 30,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1A1B23),
+            color: context.themed(
+              const Color(0xFF1A1B23),
+              AppDarkColors.textPrimary,
+            ),
             letterSpacing: -0.7,
             height: 36 / 28,
           ),
@@ -464,10 +507,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: context.themed(
+                      Colors.white.withValues(alpha: 0.6),
+                      AppDarkColors.surfaceGlass,
+                    ),
                     borderRadius: BorderRadius.circular(9999),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.4),
+                      color: context.themed(
+                        Colors.white.withValues(alpha: 0.4),
+                        AppDarkColors.surfaceGlassBorder,
+                      ),
                       width: 1,
                     ),
                     boxShadow: const [
@@ -485,8 +534,11 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         'assets/icons/check_circle.svg',
                         width: 14,
                         height: 14,
-                        colorFilter: const ColorFilter.mode(
-                          Color(0xFF4F46E5),
+                        colorFilter: ColorFilter.mode(
+                          context.themed(
+                            const Color(0xFF4F46E5),
+                            AppDarkColors.primaryForeground,
+                          ),
                           BlendMode.srcIn,
                         ),
                       ),
@@ -496,7 +548,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF4F46E5),
+                          color: context.themed(
+                            const Color(0xFF4F46E5),
+                            AppDarkColors.primaryForeground,
+                          ),
                           letterSpacing: 0.1,
                           height: 20 / 14,
                         ),
@@ -518,10 +573,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                     vertical: 7,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: context.themed(
+                      Colors.white.withValues(alpha: 0.6),
+                      AppDarkColors.surfaceGlass,
+                    ),
                     borderRadius: BorderRadius.circular(9999),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.4),
+                      color: context.themed(
+                        Colors.white.withValues(alpha: 0.4),
+                        AppDarkColors.surfaceGlassBorder,
+                      ),
                       width: 1,
                     ),
                     boxShadow: const [
@@ -539,8 +600,11 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         'assets/icons/time_clock.svg',
                         width: 14,
                         height: 14,
-                        colorFilter: const ColorFilter.mode(
-                          Color(0xFF434655),
+                        colorFilter: ColorFilter.mode(
+                          context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           BlendMode.srcIn,
                         ),
                       ),
@@ -550,7 +614,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           letterSpacing: 0.1,
                           height: 20 / 14,
                         ),
@@ -574,10 +641,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: context.themed(
+                    Colors.white.withValues(alpha: 0.6),
+                    AppDarkColors.surfaceGlass,
+                  ),
                   borderRadius: BorderRadius.circular(9999),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.4),
+                    color: context.themed(
+                      Colors.white.withValues(alpha: 0.4),
+                      AppDarkColors.surfaceGlassBorder,
+                    ),
                     width: 1,
                   ),
                   boxShadow: const [
@@ -595,8 +668,11 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                       'assets/icons/teacher_user.svg',
                       width: 14,
                       height: 14,
-                      colorFilter: const ColorFilter.mode(
-                        Color(0xFF434655),
+                      colorFilter: ColorFilter.mode(
+                        context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                         BlendMode.srcIn,
                       ),
                     ),
@@ -606,7 +682,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                         letterSpacing: 0.1,
                         height: 20 / 14,
                       ),
@@ -634,7 +713,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
               height: 24 / 16,
             ),
           ),
@@ -658,10 +740,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                     horizontal: 12,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAF8FF),
+                    color: context.themed(
+                      const Color(0xFFFAF8FF),
+                      AppDarkColors.surface,
+                    ),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: context.themed(
+                        Colors.white.withValues(alpha: 0.5),
+                        AppDarkColors.border,
+                      ),
                       width: 1,
                     ),
                     boxShadow: const [
@@ -706,7 +794,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF1A1B23),
+                          color: context.themed(
+                            const Color(0xFF1A1B23),
+                            AppDarkColors.textPrimary,
+                          ),
                           letterSpacing: 0.1,
                           height: 18 / 14,
                         ),
@@ -722,10 +813,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
             width: double.infinity,
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFFAF8FF),
+              color: context.themed(
+                const Color(0xFFFAF8FF),
+                AppDarkColors.surface,
+              ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: context.themed(
+                  Colors.white.withValues(alpha: 0.5),
+                  AppDarkColors.border,
+                ),
                 width: 1,
               ),
               boxShadow: const [
@@ -742,14 +839,20 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: const Color(0x1A0037B1),
+                    color: context.themed(
+                      const Color(0x1A0037B1),
+                      AppDarkColors.infoBg,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.school_outlined,
                     size: 24,
-                    color: Color(0xFF0037B1),
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -762,7 +865,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1A1B23),
+                          color: context.themed(
+                            const Color(0xFF1A1B23),
+                            AppDarkColors.textPrimary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -771,7 +877,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           height: 1.3,
                         ),
                       ),
@@ -806,7 +915,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
               height: 24 / 16,
             ),
           ),
@@ -822,10 +934,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFFAF8FF),
+              color: context.themed(
+                const Color(0xFFFAF8FF),
+                AppDarkColors.surface,
+              ),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: context.themed(
+                  Colors.white.withValues(alpha: 0.5),
+                  AppDarkColors.border,
+                ),
                 width: 1,
               ),
               boxShadow: const [
@@ -843,7 +961,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE2E1ED),
+                    color: context.themed(
+                      const Color(0xFFE2E1ED),
+                      AppDarkColors.surfaceSecondary,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
@@ -851,8 +972,11 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                     'assets/icons/calendar_next_class.svg',
                     width: 20,
                     height: 20,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF434655),
+                    colorFilter: ColorFilter.mode(
+                      context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textSecondary,
+                      ),
                       BlendMode.srcIn,
                     ),
                   ),
@@ -871,7 +995,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 17,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1A1B23),
+                          color: context.themed(
+                            const Color(0xFF1A1B23),
+                            AppDarkColors.textPrimary,
+                          ),
                           height: 24 / 16,
                         ),
                       ),
@@ -881,7 +1008,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           height: 20 / 14,
                         ),
                       ),
@@ -894,8 +1024,11 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                   'assets/icons/chevron_right.svg',
                   width: 8,
                   height: 12,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFF434655),
+                  colorFilter: ColorFilter.mode(
+                    context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textMuted,
+                    ),
                     BlendMode.srcIn,
                   ),
                 ),
@@ -916,10 +1049,16 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFAF8FF),
+                  color: context.themed(
+                    const Color(0xFFFAF8FF),
+                    AppDarkColors.surface,
+                  ),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: context.themed(
+                      Colors.white.withValues(alpha: 0.5),
+                      AppDarkColors.border,
+                    ),
                     width: 1,
                   ),
                   boxShadow: const [
@@ -938,7 +1077,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                       height: 48,
                       margin: const EdgeInsets.only(left: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0x1A0037B1), // rgba(0, 55, 177, 0.1)
+                        color: context.themed(
+                          const Color(0x1A0037B1),
+                          AppDarkColors.infoBg,
+                        ), // rgba(0, 55, 177, 0.1)
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
@@ -946,8 +1088,11 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                         'assets/icons/assignment_clipboard.svg',
                         width: 20,
                         height: 20,
-                        colorFilter: const ColorFilter.mode(
-                          Color(0xFF0037B1),
+                        colorFilter: ColorFilter.mode(
+                          context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           BlendMode.srcIn,
                         ),
                       ),
@@ -966,7 +1111,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 17,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1A1B23),
+                              color: context.themed(
+                                const Color(0xFF1A1B23),
+                                AppDarkColors.textPrimary,
+                              ),
                               height: 24 / 16,
                             ),
                           ),
@@ -977,8 +1125,11 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                                 'assets/icons/alert_clock.svg',
                                 width: 12,
                                 height: 12,
-                                colorFilter: const ColorFilter.mode(
-                                  Color(0xFFBA1A1A),
+                                colorFilter: ColorFilter.mode(
+                                  context.themed(
+                                    const Color(0xFFBA1A1A),
+                                    AppDarkColors.error,
+                                  ),
                                   BlendMode.srcIn,
                                 ),
                               ),
@@ -991,7 +1142,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                                   style: GoogleFonts.hankenGrotesk(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w500,
-                                    color: const Color(0xFFBA1A1A),
+                                    color: context.themed(
+                                      const Color(0xFFBA1A1A),
+                                      AppDarkColors.error,
+                                    ),
                                     height: 20 / 14,
                                   ),
                                 ),
@@ -1012,9 +1166,12 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
                 bottom: 0,
                 child: Container(
                   width: 4,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF0037B1),
-                    borderRadius: BorderRadius.only(
+                  decoration: BoxDecoration(
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primary,
+                    ),
+                    borderRadius: const BorderRadius.only(
                       topLeft: Radius.circular(16),
                       bottomLeft: Radius.circular(16),
                     ),
@@ -1043,7 +1200,10 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
       width: double.infinity,
       height: 60,
       decoration: BoxDecoration(
-        color: const Color(0xFF0037B1),
+        color: context.themed(
+          const Color(0xFF0037B1),
+          AppDarkColors.primary,
+        ),
         borderRadius: BorderRadius.circular(12),
         boxShadow: const [
           BoxShadow(

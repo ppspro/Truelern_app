@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../dashboard/domain/entities/child_entity.dart';
 
@@ -17,19 +18,23 @@ class ChildSelectorRow extends StatelessWidget {
     required this.children,
     required this.activeChildId,
     required this.onSelectChild,
+    this.onAddChild,
   });
 
   final List<ChildEntity> children;
   final String? activeChildId;
   final ValueChanged<String> onSelectChild;
+  final VoidCallback? onAddChild;
 
   @override
   Widget build(BuildContext context) {
-    if (children.isEmpty) {
+    if (children.isEmpty && onAddChild == null) {
       return const SizedBox.shrink();
     }
 
-    final effectiveActiveId = activeChildId ?? children.first.studentId;
+    final effectiveActiveId =
+        activeChildId ?? (children.isNotEmpty ? children.first.studentId : null);
+    final totalCount = children.length + (onAddChild != null ? 1 : 0);
 
     return Container(
       height: 66,
@@ -38,9 +43,15 @@ class ChildSelectorRow extends StatelessWidget {
         key: const Key('child_selector_list_view'),
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
-        itemCount: children.length,
+        itemCount: totalCount,
         separatorBuilder: (context, index) => const SizedBox(width: 16),
         itemBuilder: (context, index) {
+          if (onAddChild != null && index == children.length) {
+            return _AddChildPillItem(
+              key: const Key('add_child_selector_pill'),
+              onTap: onAddChild!,
+            );
+          }
           final child = children[index];
           final isActive = child.studentId == effectiveActiveId;
 
@@ -76,11 +87,19 @@ class _ChildCardItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         decoration: BoxDecoration(
           color: isActive
-              ? Colors.white
-              : const Color(0xFFF3F2FE).withValues(alpha: 0.7),
+              ? context.themed(Colors.white, AppDarkColors.surface)
+              : context.themed(
+                  const Color(0xFFF3F2FE).withValues(alpha: 0.7),
+                  AppDarkColors.surfaceSecondary.withValues(alpha: 0.7),
+                ),
           borderRadius: BorderRadius.circular(9999), // pill
           border: Border.all(
-            color: isActive ? const Color(0xFFDCE1FF) : Colors.transparent,
+            color: isActive
+                ? context.themed(
+                    const Color(0xFFDCE1FF),
+                    AppDarkColors.primaryForeground.withValues(alpha: 0.5),
+                  )
+                : Colors.transparent,
             width: 1.0,
           ),
           boxShadow: isActive
@@ -103,12 +122,23 @@ class _ChildCardItem extends StatelessWidget {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isActive
-                    ? const Color(0xFF0037B1).withValues(alpha: 0.1)
-                    : const Color(0xFFC4C5D7).withValues(alpha: 0.3),
+                    ? context
+                          .themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          )
+                          .withValues(alpha: 0.14)
+                    : const Color(0xFFC4C5D7).withValues(alpha: 0.25),
                 border: Border.all(
                   color: isActive
-                      ? const Color(0xFF0037B1)
-                      : const Color(0xFFC4C5D7),
+                      ? context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primaryForeground,
+                        )
+                      : context.themed(
+                          const Color(0xFFC4C5D7),
+                          AppDarkColors.borderMedium,
+                        ),
                   width: isActive ? 2.0 : 1.0,
                 ),
               ),
@@ -121,10 +151,10 @@ class _ChildCardItem extends StatelessWidget {
                           height: 36,
                           fit: BoxFit.cover,
                           errorBuilder: (ctx, err, stack) =>
-                              _buildInitial(child),
+                              _buildInitial(context, child),
                         ),
                       )
-                    : _buildInitial(child),
+                    : _buildInitial(context, child),
               ),
             ),
             const SizedBox(width: 12),
@@ -138,8 +168,14 @@ class _ChildCardItem extends StatelessWidget {
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.w600,
                     color: isActive
-                        ? const Color(0xFF0037B1)
-                        : const Color(0xFF434655),
+                        ? context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          )
+                        : context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textPrimary,
+                          ),
                     fontSize: 17,
                   ),
                   maxLines: 1,
@@ -155,7 +191,10 @@ class _ChildCardItem extends StatelessWidget {
                                   ? child.studentCode!
                                   : 'Student')),
                   style: AppTypography.bodySmall.copyWith(
-                    color: const Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                   ),
@@ -171,13 +210,83 @@ class _ChildCardItem extends StatelessWidget {
     );
   }
 
-  Widget _buildInitial(ChildEntity child) {
+  Widget _buildInitial(BuildContext context, ChildEntity child) {
     return Text(
       child.firstName.isNotEmpty ? child.firstName[0].toUpperCase() : 'A',
-      style: TextStyle(
+      style: AppTypography.titleMedium.copyWith(
         fontSize: 17,
         fontWeight: FontWeight.w700,
-        color: isActive ? const Color(0xFF0037B1) : const Color(0xFF434655),
+        color: isActive
+            ? context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              )
+            : context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
+      ),
+    );
+  }
+}
+
+class _AddChildPillItem extends StatelessWidget {
+  const _AddChildPillItem({super.key, required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = context.themed(
+      const Color(0xFF0037B1),
+      AppDarkColors.primaryForeground,
+    );
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        decoration: BoxDecoration(
+          color: context.themed(
+            const Color(0xFFF3F2FE).withValues(alpha: 0.7),
+            AppDarkColors.surfaceSecondary.withValues(alpha: 0.8),
+          ),
+          borderRadius: BorderRadius.circular(9999),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFDCE1FF),
+              AppDarkColors.border,
+            ),
+            width: 1.0,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: accent.withValues(alpha: 0.12),
+                border: Border.all(color: accent, width: 1.2),
+              ),
+              child: Center(
+                child: Icon(Icons.add_rounded, color: accent, size: 22),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              'Add child',
+              style: AppTypography.titleSmall.copyWith(
+                fontWeight: FontWeight.w600,
+                color: accent,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(width: 4),
+          ],
+        ),
       ),
     );
   }

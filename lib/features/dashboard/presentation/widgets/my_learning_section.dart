@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/dashboard_entity.dart';
 
@@ -23,7 +24,10 @@ class MyLearningSection extends StatelessWidget {
             style: AppTypography.titleMedium.copyWith(
               fontSize: 21.5,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -68,9 +72,15 @@ class MyLearningSection extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(21),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.themed(Colors.white, AppDarkColors.surface),
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0x80E2E1ED), width: 1),
+                border: Border.all(
+                  color: context.themed(
+                    const Color(0x80E2E1ED),
+                    AppDarkColors.border,
+                  ),
+                  width: 1,
+                ),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x0A000000),
@@ -104,14 +114,20 @@ class MyLearningSection extends StatelessWidget {
                           style: AppTypography.titleMedium.copyWith(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1A1B23),
+                            color: context.themed(
+                              const Color(0xFF1A1B23),
+                              AppDarkColors.textPrimary,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           'Explore available courses to enroll',
                           style: AppTypography.bodySmall.copyWith(
-                            color: const Color(0xFF434655),
+                            color: context.themed(
+                              const Color(0xFF434655),
+                              AppDarkColors.textSecondary,
+                            ),
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
                           ),
@@ -164,10 +180,13 @@ class _CourseCard extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.all(21),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: const Color(0x80E2E1ED),
+            color: context.themed(
+              const Color(0x80E2E1ED),
+              AppDarkColors.border,
+            ),
             width: 1,
           ), // rgba(226, 225, 237, 0.5)
           boxShadow: const [
@@ -219,7 +238,10 @@ class _CourseCard extends StatelessWidget {
               style: AppTypography.titleMedium.copyWith(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1A1B23),
+                color: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -229,7 +251,10 @@ class _CourseCard extends StatelessWidget {
                 Text(
                   completedText,
                   style: AppTypography.labelSmall.copyWith(
-                    color: const Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
                     fontWeight: FontWeight.w500,
                     fontSize: 13,
                   ),
@@ -249,7 +274,10 @@ class _CourseCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(9999),
               child: LinearProgressIndicator(
                 value: progressPercent,
-                backgroundColor: const Color(0xFFF1F5F9), // #f1f5f9
+                backgroundColor: context.themed(
+                  const Color(0xFFF1F5F9), // #f1f5f9
+                  AppDarkColors.surfaceSecondary,
+                ),
                 valueColor: AlwaysStoppedAnimation<Color>(iconColor),
                 minHeight: 6,
               ),
@@ -257,16 +285,22 @@ class _CourseCard extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.calendar_today_outlined,
                   size: 13,
-                  color: Color(0xFF434655),
+                  color: context.themed(
+                    const Color(0xFF434655),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   scheduleText,
                   style: AppTypography.bodySmall.copyWith(
-                    color: const Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                   ),

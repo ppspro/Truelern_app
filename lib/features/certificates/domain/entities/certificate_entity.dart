@@ -6,6 +6,7 @@ class CertificateEntity {
     this.issueDate,
     required this.status,
     this.downloadUrl,
+    this.previewUrl,
     this.title,
     this.programName,
     this.childStudentId,
@@ -25,6 +26,7 @@ class CertificateEntity {
 
   /// Direct URL to download/view the certificate file/PDF if available.
   final String? downloadUrl;
+  final String? previewUrl;
 
   /// Optional course or certificate title if provided.
   final String? title;
@@ -49,11 +51,12 @@ class CertificateEntity {
   /// Uppercase status text for badges (e.g. `ISSUED`).
   String get statusLabel => status.trim().toUpperCase();
 
-  /// Whether a valid downloadable URL is available.
+  /// Whether the certificate can expose a download action. The client has a
+  /// canonical authenticated fallback endpoint, so a missing URL must not
+  /// hide the download action for an issued certificate.
   bool get hasDownloadUrl =>
-      downloadUrl != null &&
-      downloadUrl!.trim().isNotEmpty &&
-      downloadUrl != 'null';
+      certificateId.trim().isNotEmpty &&
+      status.trim().toLowerCase() != 'revoked';
 
   @override
   bool operator ==(Object other) =>
@@ -65,6 +68,7 @@ class CertificateEntity {
           issueDate == other.issueDate &&
           status == other.status &&
           downloadUrl == other.downloadUrl &&
+          previewUrl == other.previewUrl &&
           title == other.title &&
           programName == other.programName &&
           childStudentId == other.childStudentId;
@@ -76,6 +80,7 @@ class CertificateEntity {
       issueDate.hashCode ^
       status.hashCode ^
       downloadUrl.hashCode ^
+      previewUrl.hashCode ^
       title.hashCode ^
       programName.hashCode ^
       childStudentId.hashCode;

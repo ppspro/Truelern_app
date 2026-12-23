@@ -28,9 +28,15 @@ class AssessmentCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFEDEDF9), width: 1.2),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFEDEDF9),
+            AppDarkColors.border,
+          ),
+          width: 1.2,
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A0F172A),
@@ -46,7 +52,11 @@ class AssessmentCard extends StatelessWidget {
           children: [
             // Top Row: Type Pill + Status Chip
             Row(
-              children: [_buildTypeBadge(), const Spacer(), _buildStatusChip()],
+              children: [
+                _buildTypeBadge(context),
+                const Spacer(),
+                _buildStatusChip(context),
+              ],
             ),
             const SizedBox(height: 14),
 
@@ -56,7 +66,7 @@ class AssessmentCard extends StatelessWidget {
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
                 height: 1.25,
               ),
             ),
@@ -70,7 +80,7 @@ class AssessmentCard extends StatelessWidget {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
-                  color: AppColors.textSecondary,
+                  color: context.appColors.textSecondary,
                   height: 1.4,
                 ),
               ),
@@ -87,22 +97,40 @@ class AssessmentCard extends StatelessWidget {
                   _buildMetricPill(
                     icon: Icons.timer_outlined,
                     label: '${assessment.durationMinutes} mins',
-                    color: const Color(0xFF1E4ED8),
-                    bgColor: const Color(0xFFEFF6FF),
+                    color: context.themed(
+                      const Color(0xFF1E4ED8),
+                      AppDarkColors.primaryForeground,
+                    ),
+                    bgColor: context.themed(
+                      const Color(0xFFEFF6FF),
+                      AppDarkColors.infoBg,
+                    ),
                   ),
                 if (!assessment.isEvaluated && assessment.maximumMarks != null)
                   _buildMetricPill(
                     icon: Icons.assignment_outlined,
                     label: 'Max: ${assessment.maximumMarks} pts',
-                    color: const Color(0xFF7C3AED),
-                    bgColor: const Color(0xFFF5F3FF),
+                    color: context.themed(
+                      const Color(0xFF7C3AED),
+                      const Color(0xFFC084FC),
+                    ),
+                    bgColor: context.themed(
+                      const Color(0xFFF5F3FF),
+                      const Color(0xFF7C3AED).withValues(alpha: 0.16),
+                    ),
                   ),
                 if (!assessment.isEvaluated && assessment.passingMarks != null)
                   _buildMetricPill(
                     icon: Icons.flag_outlined,
                     label: 'Pass: ${assessment.passingMarks} pts',
-                    color: const Color(0xFF059669),
-                    bgColor: const Color(0xFFECFDF5),
+                    color: context.themed(
+                      const Color(0xFF059669),
+                      AppDarkColors.success,
+                    ),
+                    bgColor: context.themed(
+                      const Color(0xFFECFDF5),
+                      AppDarkColors.successBg,
+                    ),
                   ),
                 if (assessment.score != null)
                   _buildMetricPill(
@@ -111,28 +139,58 @@ class AssessmentCard extends StatelessWidget {
                         ? 'Score: ${assessment.score}/${assessment.maximumMarks}'
                         : 'Score: ${assessment.score}',
                     color: assessment.isPassedSuccessfully
-                        ? const Color(0xFF059669)
-                        : const Color(0xFFDC2626),
+                        ? context.themed(
+                            const Color(0xFF059669),
+                            AppDarkColors.success,
+                          )
+                        : context.themed(
+                            const Color(0xFFDC2626),
+                            AppDarkColors.error,
+                          ),
                     bgColor: assessment.isPassedSuccessfully
-                        ? const Color(0xFFECFDF5)
-                        : const Color(0xFFFEF2F2),
+                        ? context.themed(
+                            const Color(0xFFECFDF5),
+                            AppDarkColors.successBg,
+                          )
+                        : context.themed(
+                            const Color(0xFFFEF2F2),
+                            AppDarkColors.errorBg,
+                          ),
                   ),
                 if (assessment.percentage != null)
                   _buildMetricPill(
                     icon: Icons.percent_rounded,
                     label: '${assessment.percentage!.toInt()}% Grade',
                     color: assessment.isPassedSuccessfully
-                        ? const Color(0xFF059669)
-                        : const Color(0xFFDC2626),
+                        ? context.themed(
+                            const Color(0xFF059669),
+                            AppDarkColors.success,
+                          )
+                        : context.themed(
+                            const Color(0xFFDC2626),
+                            AppDarkColors.error,
+                          ),
                     bgColor: assessment.isPassedSuccessfully
-                        ? const Color(0xFFECFDF5)
-                        : const Color(0xFFFEF2F2),
+                        ? context.themed(
+                            const Color(0xFFECFDF5),
+                            AppDarkColors.successBg,
+                          )
+                        : context.themed(
+                            const Color(0xFFFEF2F2),
+                            AppDarkColors.errorBg,
+                          ),
                   ),
               ],
             ),
 
             const SizedBox(height: 20),
-            const Divider(height: 1, color: Color(0xFFF1F5F9)),
+            Divider(
+              height: 1,
+              color: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.border,
+              ),
+            ),
             const SizedBox(height: 16),
 
             // Bottom Action Area
@@ -151,13 +209,22 @@ class AssessmentCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
           color: assessment.isPassedSuccessfully
-              ? const Color(0xFFF0FDF4)
-              : const Color(0xFFFEF2F2),
+              ? context.themed(
+                  const Color(0xFFF0FDF4),
+                  AppDarkColors.successBg,
+                )
+              : context.themed(const Color(0xFFFEF2F2), AppDarkColors.errorBg),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: assessment.isPassedSuccessfully
-                ? const Color(0xFFBBF7D0)
-                : const Color(0xFFFECACA),
+                ? context.themed(
+                    const Color(0xFFBBF7D0),
+                    AppDarkColors.success.withValues(alpha: 0.4),
+                  )
+                : context.themed(
+                    const Color(0xFFFECACA),
+                    AppDarkColors.error.withValues(alpha: 0.4),
+                  ),
           ),
         ),
         child: Row(
@@ -168,8 +235,14 @@ class AssessmentCard extends StatelessWidget {
                   : Icons.replay_rounded,
               size: 20,
               color: assessment.isPassedSuccessfully
-                  ? const Color(0xFF15803D)
-                  : const Color(0xFFB91C1C),
+                  ? context.themed(
+                      const Color(0xFF15803D),
+                      AppDarkColors.success,
+                    )
+                  : context.themed(
+                      const Color(0xFFB91C1C),
+                      AppDarkColors.error,
+                    ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -184,8 +257,14 @@ class AssessmentCard extends StatelessWidget {
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: assessment.isPassedSuccessfully
-                          ? const Color(0xFF15803D)
-                          : const Color(0xFFB91C1C),
+                          ? context.themed(
+                              const Color(0xFF15803D),
+                              AppDarkColors.success,
+                            )
+                          : context.themed(
+                              const Color(0xFFB91C1C),
+                              AppDarkColors.error,
+                            ),
                     ),
                   ),
                   if (assessment.evaluatedAt != null) ...[
@@ -196,8 +275,14 @@ class AssessmentCard extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
                         color: assessment.isPassedSuccessfully
-                            ? const Color(0xFF166534)
-                            : const Color(0xFF991B1B),
+                            ? context.themed(
+                                const Color(0xFF166534),
+                                AppDarkColors.success,
+                              )
+                            : context.themed(
+                                const Color(0xFF991B1B),
+                                AppDarkColors.error,
+                              ),
                       ),
                     ),
                   ],
@@ -215,16 +300,27 @@ class AssessmentCard extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFBEB),
+          color: context.themed(
+            const Color(0xFFFFFBEB),
+            AppDarkColors.warningBg,
+          ),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFFDE68A)),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFFDE68A),
+              AppDarkColors.warning.withValues(alpha: 0.4),
+            ),
+          ),
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.hourglass_top_rounded,
               size: 20,
-              color: Color(0xFFD97706),
+              color: context.themed(
+                const Color(0xFFD97706),
+                AppDarkColors.warning,
+              ),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -236,7 +332,10 @@ class AssessmentCard extends StatelessWidget {
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF92400E),
+                      color: context.themed(
+                        const Color(0xFF92400E),
+                        AppDarkColors.warning,
+                      ),
                     ),
                   ),
                   if (assessment.submittedAt != null) ...[
@@ -246,7 +345,10 @@ class AssessmentCard extends StatelessWidget {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 11,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFFB45309),
+                        color: context.themed(
+                          const Color(0xFFB45309),
+                          AppDarkColors.warning,
+                        ),
                       ),
                     ),
                   ],
@@ -266,7 +368,10 @@ class AssessmentCard extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 14),
-          backgroundColor: const Color(0xFF0037B1),
+          backgroundColor: context.themed(
+            const Color(0xFF0037B1),
+            AppDarkColors.primary,
+          ),
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
@@ -307,24 +412,37 @@ class AssessmentCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTypeBadge() {
+  Widget _buildTypeBadge(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFE0E7FF),
+        color: context.themed(
+          const Color(0xFFE0E7FF),
+          AppDarkColors.infoBg,
+        ),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.school_outlined, size: 14, color: Color(0xFF0037B1)),
+          Icon(
+            Icons.school_outlined,
+            size: 14,
+            color: context.themed(
+              const Color(0xFF0037B1),
+              AppDarkColors.primaryForeground,
+            ),
+          ),
           const SizedBox(width: 5),
           Text(
             assessment.displayType.toUpperCase(),
             style: GoogleFonts.hankenGrotesk(
               fontSize: 11,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF0037B1),
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
               letterSpacing: 0.5,
             ),
           ),
@@ -333,7 +451,7 @@ class AssessmentCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatusChip() {
+  Widget _buildStatusChip(BuildContext context) {
     Color bg;
     Color fg;
     IconData icon;
@@ -341,33 +459,36 @@ class AssessmentCard extends StatelessWidget {
 
     final lower = assessment.status.toLowerCase();
     if (assessment.isPassedSuccessfully) {
-      bg = const Color(0xFFECFDF5);
-      fg = const Color(0xFF059669);
+      bg = context.themed(const Color(0xFFECFDF5), AppDarkColors.successBg);
+      fg = context.themed(const Color(0xFF059669), AppDarkColors.success);
       icon = Icons.check_circle_outline_rounded;
       label = 'Passed';
     } else if (assessment.needsRetake) {
-      bg = const Color(0xFFFEF2F2);
-      fg = const Color(0xFFDC2626);
+      bg = context.themed(const Color(0xFFFEF2F2), AppDarkColors.errorBg);
+      fg = context.themed(const Color(0xFFDC2626), AppDarkColors.error);
       icon = Icons.cancel_outlined;
       label = 'Needs Retake';
     } else if (assessment.isSubmittedPendingEvaluation) {
-      bg = const Color(0xFFFFFBEB);
-      fg = const Color(0xFFD97706);
+      bg = context.themed(const Color(0xFFFFFBEB), AppDarkColors.warningBg);
+      fg = context.themed(const Color(0xFFD97706), AppDarkColors.warning);
       icon = Icons.hourglass_top_rounded;
       label = 'Pending Evaluation';
     } else if (assessment.isActive) {
-      bg = const Color(0xFFEFF6FF);
-      fg = const Color(0xFF1E4ED8);
+      bg = context.themed(const Color(0xFFEFF6FF), AppDarkColors.infoBg);
+      fg = context.themed(
+        const Color(0xFF1E4ED8),
+        AppDarkColors.primaryForeground,
+      );
       icon = Icons.play_circle_outline_rounded;
       label = 'Active';
     } else if (lower == 'completed') {
-      bg = const Color(0xFFECFDF5);
-      fg = const Color(0xFF059669);
+      bg = context.themed(const Color(0xFFECFDF5), AppDarkColors.successBg);
+      fg = context.themed(const Color(0xFF059669), AppDarkColors.success);
       icon = Icons.task_alt_rounded;
       label = 'Completed';
     } else {
-      bg = const Color(0xFFFFFBEB);
-      fg = const Color(0xFFD97706);
+      bg = context.themed(const Color(0xFFFFFBEB), AppDarkColors.warningBg);
+      fg = context.themed(const Color(0xFFD97706), AppDarkColors.warning);
       icon = Icons.hourglass_empty_rounded;
       label = 'Pending';
     }

@@ -27,7 +27,6 @@ class ParentLoginDevicesScreen extends ConsumerStatefulWidget {
 
 class _ParentLoginDevicesScreenState
     extends ConsumerState<ParentLoginDevicesScreen> {
-  static const _svgBackArrow = 'assets/icons/device_back_arrow.svg';
   static const _svgPhoneCurrent = 'assets/icons/device_phone_current.svg';
   static const _svgPhoneOther = 'assets/icons/device_phone_other.svg';
   static const _svgLaptop = 'assets/icons/device_laptop.svg';
@@ -62,7 +61,10 @@ class _ParentLoginDevicesScreenState
                 : 'Are you sure you want to sign out "${device.displayName}"? The session will be revoked immediately.',
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
-              color: const Color(0xFF434655),
+              color: dialogCtx.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
           actions: [
@@ -72,13 +74,19 @@ class _ParentLoginDevicesScreenState
                 'Cancel',
                 style: GoogleFonts.hankenGrotesk(
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF64748B),
+                  color: dialogCtx.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
               ),
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFBA1A1A),
+                backgroundColor: dialogCtx.themed(
+                  const Color(0xFFBA1A1A),
+                  AppDarkColors.error,
+                ),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -132,12 +140,15 @@ class _ParentLoginDevicesScreenState
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
-            stops: [0.0, 0.5, 1.0],
+            colors: context.themedColors(
+              const [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
@@ -182,17 +193,8 @@ class _ParentLoginDevicesScreenState
   Widget _buildTopHeader(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: const BoxDecoration(
-        color: Color(0xCCFFFFFF),
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           InkWell(
@@ -207,7 +209,14 @@ class _ParentLoginDevicesScreenState
             },
             child: Container(
               padding: const EdgeInsets.all(8),
-              child: SvgPicture.asset(_svgBackArrow, width: 16, height: 16),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 20,
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
+              ),
             ),
           ),
           Expanded(
@@ -218,7 +227,10 @@ class _ParentLoginDevicesScreenState
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,
                   height: 32 / 24,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -241,7 +253,10 @@ class _ParentLoginDevicesScreenState
               fontSize: 17,
               fontWeight: FontWeight.w500,
               height: 24 / 16,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
         ),
@@ -254,7 +269,10 @@ class _ParentLoginDevicesScreenState
               fontSize: 15,
               fontWeight: FontWeight.normal,
               height: 22 / 15,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
         ),
@@ -264,10 +282,15 @@ class _ParentLoginDevicesScreenState
 
   Widget _buildBody(BuildContext context, UserDevicesState state) {
     if (state is UserDevicesLoading || state is UserDevicesInitial) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 48),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 48),
         child: Center(
-          child: CircularProgressIndicator(color: AppColors.primary),
+          child: CircularProgressIndicator(
+            color: context.themed(
+              AppColors.primary,
+              AppDarkColors.primaryForeground,
+            ),
+          ),
         ),
       );
     }
@@ -277,15 +300,20 @@ class _ParentLoginDevicesScreenState
         width: double.infinity,
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFFCA5A5)),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFFCA5A5),
+              AppDarkColors.error.withValues(alpha: 0.4),
+            ),
+          ),
         ),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
-              color: AppColors.error,
+              color: context.themed(AppColors.error, AppDarkColors.error),
               size: 40,
             ),
             const SizedBox(height: 12),
@@ -294,7 +322,10 @@ class _ParentLoginDevicesScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1A1B23),
+                color: context.themed(
+                  const Color(0xFF1A1B23),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 6),
@@ -303,7 +334,10 @@ class _ParentLoginDevicesScreenState
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13,
-                color: const Color(0xFF64748B),
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 16),
@@ -316,7 +350,10 @@ class _ParentLoginDevicesScreenState
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Try Again'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.themed(
+                  AppColors.primary,
+                  AppDarkColors.primary,
+                ),
                 foregroundColor: Colors.white,
               ),
             ),
@@ -331,16 +368,24 @@ class _ParentLoginDevicesScreenState
           width: double.infinity,
           padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E1ED)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFE2E1ED),
+                AppDarkColors.border,
+              ),
+            ),
           ),
           child: Column(
             children: [
-              const Icon(
+              Icon(
                 Icons.devices_other_rounded,
                 size: 48,
-                color: Color(0xFF94A3B8),
+                color: context.themed(
+                  const Color(0xFF94A3B8),
+                  AppDarkColors.textMuted,
+                ),
               ),
               const SizedBox(height: 16),
               Text(
@@ -348,7 +393,10 @@ class _ParentLoginDevicesScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),
@@ -357,7 +405,10 @@ class _ParentLoginDevicesScreenState
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -384,15 +435,23 @@ class _ParentLoginDevicesScreenState
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.themed(Colors.white, AppDarkColors.surface),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E1ED)),
+                border: Border.all(
+                  color: context.themed(
+                    const Color(0xFFE2E1ED),
+                    AppDarkColors.border,
+                  ),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle_outline_rounded,
-                    color: Color(0xFF10B981),
+                    color: context.themed(
+                      const Color(0xFF10B981),
+                      AppDarkColors.success,
+                    ),
                     size: 20,
                   ),
                   const SizedBox(width: 12),
@@ -401,7 +460,10 @@ class _ParentLoginDevicesScreenState
                       'No other devices are currently signed into your account.',
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 14,
-                        color: const Color(0xFF64748B),
+                        color: context.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.textSecondary,
+                        ),
                       ),
                     ),
                   ),
@@ -435,7 +497,10 @@ class _ParentLoginDevicesScreenState
           fontSize: 13,
           fontWeight: FontWeight.w600,
           letterSpacing: 0.8,
-          color: const Color(0xFF747686),
+          color: context.themed(
+            const Color(0xFF747686),
+            AppDarkColors.textMuted,
+          ),
         ),
       ),
     );
@@ -446,9 +511,12 @@ class _ParentLoginDevicesScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E1ED), width: 1),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E1ED), AppDarkColors.border),
+          width: 1,
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -465,6 +533,12 @@ class _ParentLoginDevicesScreenState
               width: 18,
               height: 26,
               fit: BoxFit.contain,
+              colorFilter: context.isDarkMode
+                  ? const ColorFilter.mode(
+                      AppDarkColors.primaryForeground,
+                      BlendMode.srcIn,
+                    )
+                  : null,
             ),
           ),
           const SizedBox(width: 16),
@@ -480,7 +554,10 @@ class _ParentLoginDevicesScreenState
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1A1B23),
+                          color: context.themed(
+                            const Color(0xFF1A1B23),
+                            AppDarkColors.textPrimary,
+                          ),
                         ),
                       ),
                       TextSpan(
@@ -488,7 +565,10 @@ class _ParentLoginDevicesScreenState
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 14,
                           fontWeight: FontWeight.normal,
-                          color: const Color(0xFF64748B),
+                          color: context.themed(
+                            const Color(0xFF64748B),
+                            AppDarkColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -500,8 +580,11 @@ class _ParentLoginDevicesScreenState
                     Container(
                       width: 8,
                       height: 8,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFF10B981),
+                      decoration: BoxDecoration(
+                        color: context.themed(
+                          const Color(0xFF10B981),
+                          AppDarkColors.success,
+                        ),
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -511,12 +594,36 @@ class _ParentLoginDevicesScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF10B981),
+                        color: context.themed(
+                          const Color(0xFF10B981),
+                          AppDarkColors.success,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ],
+            ),
+          ),
+          InkWell(
+            key: Key('revoke_device_${device.sessionId}'),
+            borderRadius: BorderRadius.circular(8),
+            onTap: () => _confirmRevoke(context, device),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: SvgPicture.asset(
+                _svgSignOut,
+                width: 20,
+                height: 20,
+                fit: BoxFit.contain,
+                colorFilter: ColorFilter.mode(
+                  context.themed(
+                    const Color(0xFFBA1A1A),
+                    AppDarkColors.error,
+                  ),
+                  BlendMode.srcIn,
+                ),
+              ),
             ),
           ),
         ],
@@ -539,9 +646,12 @@ class _ParentLoginDevicesScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E1ED), width: 1),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E1ED), AppDarkColors.border),
+          width: 1,
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000),
@@ -558,6 +668,12 @@ class _ParentLoginDevicesScreenState
               width: 18,
               height: 26,
               fit: BoxFit.contain,
+              colorFilter: context.isDarkMode
+                  ? const ColorFilter.mode(
+                      AppDarkColors.textPrimary,
+                      BlendMode.srcIn,
+                    )
+                  : null,
             ),
           ),
           const SizedBox(width: 16),
@@ -570,7 +686,10 @@ class _ParentLoginDevicesScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF1A1B23),
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -579,19 +698,25 @@ class _ParentLoginDevicesScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 13,
                     fontWeight: FontWeight.normal,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                 ),
               ],
             ),
           ),
           if (isRevoking)
-            const SizedBox(
+            SizedBox(
               width: 24,
               height: 24,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
-                color: Color(0xFFBA1A1A),
+                color: context.themed(
+                  const Color(0xFFBA1A1A),
+                  AppDarkColors.error,
+                ),
               ),
             )
           else
@@ -606,8 +731,11 @@ class _ParentLoginDevicesScreenState
                   width: 20,
                   height: 20,
                   fit: BoxFit.contain,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFFBA1A1A),
+                  colorFilter: ColorFilter.mode(
+                    context.themed(
+                      const Color(0xFFBA1A1A),
+                      AppDarkColors.error,
+                    ),
                     BlendMode.srcIn,
                   ),
                 ),
@@ -624,19 +752,37 @@ class _ParentLoginDevicesScreenState
       height: 48,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
-        gradient: const LinearGradient(
-          begin: Alignment(-0.82, -0.57),
-          end: Alignment(0.82, 0.57),
-          colors: [Color(0xFFFFFFFF), Color(0xFFE6E6E6)],
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0xFFD1D1D1),
-            offset: Offset(3, 3),
-            blurRadius: 6,
+        gradient: LinearGradient(
+          begin: const Alignment(-0.82, -0.57),
+          end: const Alignment(0.82, 0.57),
+          colors: context.themedColors(
+            const [Color(0xFFFFFFFF), Color(0xFFE6E6E6)],
+            const [
+              AppDarkColors.surfaceElevated,
+              AppDarkColors.surfaceSecondary,
+            ],
           ),
-          BoxShadow(color: Colors.white, offset: Offset(-3, -3), blurRadius: 6),
-        ],
+        ),
+        boxShadow: context.isDarkMode
+            ? const [
+                BoxShadow(
+                  color: Color(0x33000000),
+                  offset: Offset(3, 3),
+                  blurRadius: 6,
+                ),
+              ]
+            : const [
+                BoxShadow(
+                  color: Color(0xFFD1D1D1),
+                  offset: Offset(3, 3),
+                  blurRadius: 6,
+                ),
+                BoxShadow(
+                  color: Colors.white,
+                  offset: Offset(-3, -3),
+                  blurRadius: 6,
+                ),
+              ],
       ),
       alignment: Alignment.center,
       child: iconWidget,

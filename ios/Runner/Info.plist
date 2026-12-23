@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Truelearn</string>
+	<string>TrueLern</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -30,6 +30,10 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>TrueLern uses the camera when you choose to capture or upload learning content.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>TrueLern uses the microphone during live classes and demo sessions.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>TrueLern uses Face ID to protect your account on this device.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>TrueLern saves content to your photo library when you choose to export it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

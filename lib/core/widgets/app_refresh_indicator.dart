@@ -12,7 +12,7 @@ class AppRefreshIndicator extends StatelessWidget {
     required this.onRefresh,
     required this.child,
     this.color,
-    this.backgroundColor = Colors.white,
+    this.backgroundColor,
   });
 
   final Future<void> Function() onRefresh;
@@ -24,8 +24,8 @@ class AppRefreshIndicator extends StatelessWidget {
   Widget build(BuildContext context) {
     return RefreshIndicator(
       onRefresh: onRefresh,
-      color: color ?? AppColors.primary,
-      backgroundColor: backgroundColor,
+      color: color ?? context.appColors.brandForeground,
+      backgroundColor: backgroundColor ?? context.appColors.surface,
       child: child,
     );
   }

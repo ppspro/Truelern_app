@@ -5,14 +5,14 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
-import '../../../onboarding/presentation/controllers/onboarding_controller.dart';
-import '../../data/models/add_child_request_dto.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../data/repositories/dashboard_repository_impl.dart';
 import '../../domain/entities/child_entity.dart';
 import '../controllers/children_controller.dart';
 import '../controllers/children_state.dart';
+import '../widgets/add_child_bottom_sheet.dart';
 
-/// Parent My Child Screen — Integrated with real Authoritative Children APIs.
+/// Parent My Child Screen â€” Integrated with real Authoritative Children APIs.
 ///
 /// Figma Source of Truth: `Parent(full app)_TreLern`, Frame: `My children` (Node 76:962).
 /// Features:
@@ -33,7 +33,6 @@ class ParentMyChildScreen extends ConsumerStatefulWidget {
 class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
   static const _imgTrueLernLogo = 'assets/images/truelern_logo.png';
   static const _svgAddChild = 'assets/icons/ic_add_child.svg';
-  static const _svgBackArrow = 'assets/icons/ic_back_arrow.svg';
   static const _svgGroupProfile = 'assets/icons/ic_group_profile.svg';
 
   @override
@@ -68,16 +67,19 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
       child: Scaffold(
         key: const Key('parent_my_child_screen'),
         body: Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFF3E8FF), // rgb(243, 232, 255)
-                Color(0xFFE0F2FE), // rgb(224, 242, 254)
-                Color(0xFFFFFFFF), // rgb(255, 255, 255)
-              ],
-              stops: [0.0, 0.5, 1.0],
+              colors: context.themedColors(
+                const [
+                  Color(0xFFF3E8FF), // rgb(243, 232, 255)
+                  Color(0xFFE0F2FE), // rgb(224, 242, 254)
+                  Color(0xFFFFFFFF), // rgb(255, 255, 255)
+                ],
+                AppDarkColors.canvasGradient,
+              ),
+              stops: const [0.0, 0.5, 1.0],
             ),
           ),
           child: SafeArea(
@@ -89,7 +91,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                 // Scrollable content (Node 76:963)
                 Expanded(
                   child: RefreshIndicator(
-                    color: const Color(0xFF0037B1),
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                     onRefresh: () => ref
                         .read(childrenControllerProvider.notifier)
                         .loadChildren(isRefresh: true),
@@ -109,7 +114,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                               fontSize: 30,
                               fontWeight: FontWeight.w700,
                               height: 36 / 28,
-                              color: const Color(0xFF1A1B23),
+                              color: context.themed(
+                                const Color(0xFF1A1B23),
+                                AppDarkColors.textPrimary,
+                              ),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -120,7 +128,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                               fontSize: 17,
                               fontWeight: FontWeight.w400,
                               height: 24 / 16,
-                              color: const Color(0xFF434655),
+                              color: context.themed(
+                                const Color(0xFF434655),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
 
@@ -148,21 +159,11 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
     );
   }
 
-  /// TopAppBar matching Figma Node 76:1046
+  /// TopAppBar matching transparent Home Screen AppBar geometry
   Widget _buildTopAppBar(BuildContext context) {
     return Container(
-      height: 64,
+      height: 59,
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.8),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000), // rgba(0, 0, 0, 0.05)
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -180,13 +181,12 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
               },
               child: Container(
                 padding: const EdgeInsets.all(8),
-                child: SvgPicture.asset(
-                  _svgBackArrow,
-                  width: 16,
-                  height: 16,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFF0037B1),
-                    BlendMode.srcIn,
+                child: Icon(
+                  Icons.arrow_back_ios_new,
+                  size: 20,
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
                   ),
                 ),
               ),
@@ -199,12 +199,16 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
             width: 120,
             height: 41,
             fit: BoxFit.contain,
+            color: context.isDarkMode ? AppDarkColors.textPrimary : null,
             errorBuilder: (context, error, stackTrace) => Text(
               'TrueLern',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 23.5,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
               ),
             ),
           ),
@@ -223,8 +227,11 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                   _svgGroupProfile,
                   width: 20,
                   height: 20,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFF0037B1),
+                  colorFilter: ColorFilter.mode(
+                    context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                     BlendMode.srcIn,
                   ),
                 ),
@@ -242,18 +249,26 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
       return Container(
         height: 200,
         alignment: Alignment.center,
-        child: const Column(
+        child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             CircularProgressIndicator(
               strokeWidth: 3,
-              valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF0037B1)),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
+              ),
             ),
-            SizedBox(height: 16),
+            const SizedBox(height: 16),
             Text(
               'Loading linked children...',
-              style: TextStyle(
-                color: Color(0xFF434655),
+              style: GoogleFonts.hankenGrotesk(
+                color: context.themed(
+                  const Color(0xFF434655),
+                  AppDarkColors.textSecondary,
+                ),
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
@@ -268,15 +283,26 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
         width: double.infinity,
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF1F2),
+          color: context.themed(
+            const Color(0xFFFFF1F2),
+            AppDarkColors.errorBg,
+          ),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFFFECDD3)),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFFECDD3),
+              AppDarkColors.error.withValues(alpha: 0.4),
+            ),
+          ),
         ),
         child: Column(
           children: [
-            const Icon(
+            Icon(
               Icons.error_outline_rounded,
-              color: Color(0xFFE11D48),
+              color: context.themed(
+                const Color(0xFFE11D48),
+                AppDarkColors.error,
+              ),
               size: 36,
             ),
             const SizedBox(height: 12),
@@ -285,21 +311,33 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF9F1239),
+                color: context.themed(
+                  const Color(0xFF9F1239),
+                  AppDarkColors.error,
+                ),
               ),
             ),
             const SizedBox(height: 4),
             Text(
               state.message,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF4C0519)),
+              style: GoogleFonts.hankenGrotesk(
+                fontSize: 13,
+                color: context.themed(
+                  const Color(0xFF4C0519),
+                  AppDarkColors.textSecondary,
+                ),
+              ),
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               onPressed: () =>
                   ref.read(childrenControllerProvider.notifier).loadChildren(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0037B1),
+                backgroundColor: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primary,
+                ),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
@@ -320,23 +358,34 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(
+              color: context.themed(
+                const Color(0xFFE2E8F0),
+                AppDarkColors.border,
+              ),
+            ),
           ),
           child: Column(
             children: [
               Container(
                 width: 64,
                 height: 64,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFFEFF6FF),
+                  color: context.themed(
+                    const Color(0xFFEFF6FF),
+                    AppDarkColors.infoBg,
+                  ),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.family_restroom_rounded,
                   size: 32,
-                  color: Color(0xFF0037B1),
+                  color: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primaryForeground,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -345,7 +394,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1E293B),
+                  color: context.themed(
+                    const Color(0xFF1E293B),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -354,7 +406,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
               ),
             ],
@@ -391,7 +446,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
   Widget _buildAddChildCard(BuildContext context) {
     return CustomPaint(
       painter: _DashedRRectPainter(
-        color: const Color(0xFFC4C5D7),
+        color: context.themed(
+          const Color(0xFFC4C5D7),
+          AppDarkColors.borderMedium,
+        ),
         strokeWidth: 2,
         radius: 16,
         dashWidth: 6,
@@ -406,7 +464,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
             width: double.infinity,
             height: 180,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.5),
+              color: context.themed(
+                Colors.white.withValues(alpha: 0.5),
+                AppDarkColors.surface.withValues(alpha: 0.65),
+              ),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Center(
@@ -417,17 +478,23 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                   Container(
                     width: 56,
                     height: 56,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Color(0xFFE8E7F3),
+                      color: context.themed(
+                        const Color(0xFFE8E7F3),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                     ),
                     child: Center(
                       child: SvgPicture.asset(
                         _svgAddChild,
                         width: 19,
                         height: 19,
-                        colorFilter: const ColorFilter.mode(
-                          Color(0xFF434655),
+                        colorFilter: ColorFilter.mode(
+                          context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           BlendMode.srcIn,
                         ),
                       ),
@@ -440,7 +507,10 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
                       fontSize: 17,
                       fontWeight: FontWeight.w500,
                       height: 24 / 16,
-                      color: const Color(0xFF434655),
+                      color: context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textSecondary,
+                      ),
                       letterSpacing: 0.5,
                     ),
                   ),
@@ -453,14 +523,9 @@ class _ParentMyChildScreenState extends ConsumerState<ParentMyChildScreen> {
     );
   }
 
-  /// Opens the Add Child bottom modal sheet
+  /// Opens the shared Add Child bottom modal sheet
   void _openAddChildModal(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => const _AddChildBottomSheet(),
-    );
+    showAddChildModal(context);
   }
 }
 
@@ -582,7 +647,7 @@ class _ChildCardItem extends ConsumerWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
         border: Border(left: BorderSide(color: theme.accentColor, width: 4)),
         boxShadow: const [
@@ -607,9 +672,17 @@ class _ChildCardItem extends ConsumerWidget {
                 height: 64,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: const Color(0xFFF3F2FE),
+                  color: context.themed(
+                    const Color(0xFFF3F2FE),
+                    AppDarkColors.surfaceSecondary,
+                  ),
                   border: Border.all(
-                    color: isActive ? const Color(0xFF0037B1) : Colors.white,
+                    color: isActive
+                        ? context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          )
+                        : context.themed(Colors.white, AppDarkColors.surface),
                     width: 2,
                   ),
                   boxShadow: const [
@@ -670,7 +743,10 @@ class _ChildCardItem extends ConsumerWidget {
                               fontSize: 21.5,
                               fontWeight: FontWeight.w600,
                               height: 28 / 20,
-                              color: const Color(0xFF1A1B23),
+                              color: context.themed(
+                                const Color(0xFF1A1B23),
+                                AppDarkColors.textPrimary,
+                              ),
                             ),
                           ),
                         ),
@@ -681,7 +757,10 @@ class _ChildCardItem extends ConsumerWidget {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEDEDF9),
+                            color: context.themed(
+                              const Color(0xFFEDEDF9),
+                              AppDarkColors.surfaceSecondary,
+                            ),
                             borderRadius: BorderRadius.circular(9999),
                           ),
                           child: Text(
@@ -690,7 +769,10 @@ class _ChildCardItem extends ConsumerWidget {
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
                               height: 16 / 12,
-                              color: const Color(0xFF434655),
+                              color: context.themed(
+                                const Color(0xFF434655),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
                         ),
@@ -702,15 +784,21 @@ class _ChildCardItem extends ConsumerWidget {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDCFCE7),
+                              color: context.themed(
+                                const Color(0xFFDCFCE7),
+                                AppDarkColors.successBg,
+                              ),
                               borderRadius: BorderRadius.circular(4),
                             ),
-                            child: const Text(
+                            child: Text(
                               'ACTIVE',
-                              style: TextStyle(
+                              style: GoogleFonts.hankenGrotesk(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF15803D),
+                                color: context.themed(
+                                  const Color(0xFF15803D),
+                                  AppDarkColors.success,
+                                ),
                               ),
                             ),
                           ),
@@ -747,7 +835,10 @@ class _ChildCardItem extends ConsumerWidget {
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                                 height: 16 / 12,
-                                color: const Color(0xFF1A1B23),
+                                color: context.themed(
+                                  const Color(0xFF1A1B23),
+                                  AppDarkColors.textPrimary,
+                                ),
                               ),
                             ),
                           ),
@@ -770,23 +861,41 @@ class _ChildCardItem extends ConsumerWidget {
                 _InfoBadge(
                   icon: Icons.badge_outlined,
                   text: child.studentCode!,
-                  textColor: const Color(0xFF475569),
-                  bgColor: const Color(0xFFF1F5F9),
+                  textColor: context.themed(
+                    const Color(0xFF475569),
+                    AppDarkColors.textSecondary,
+                  ),
+                  bgColor: context.themed(
+                    const Color(0xFFF1F5F9),
+                    AppDarkColors.surfaceSecondary,
+                  ),
                 ),
               if (child.relationshipType != null &&
                   child.relationshipType!.isNotEmpty)
                 _InfoBadge(
                   icon: Icons.people_outline_rounded,
                   text: child.relationshipType!.toUpperCase(),
-                  textColor: const Color(0xFF4338CA),
-                  bgColor: const Color(0xFFEEF2FF),
+                  textColor: context.themed(
+                    const Color(0xFF4338CA),
+                    AppDarkColors.primaryForeground,
+                  ),
+                  bgColor: context.themed(
+                    const Color(0xFFEEF2FF),
+                    AppDarkColors.primaryTonal,
+                  ),
                 ),
               if (child.isCustodial == true)
                 _InfoBadge(
                   icon: Icons.shield_outlined,
                   text: 'Custodial',
-                  textColor: const Color(0xFF0369A1),
-                  bgColor: const Color(0xFFE0F2FE),
+                  textColor: context.themed(
+                    const Color(0xFF0369A1),
+                    const Color(0xFF38BDF8),
+                  ),
+                  bgColor: context.themed(
+                    const Color(0xFFE0F2FE),
+                    AppDarkColors.infoBg,
+                  ),
                 ),
             ],
           ),
@@ -801,7 +910,10 @@ class _ChildCardItem extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAF8FF),
+                    color: context.themed(
+                      const Color(0xFFFAF8FF),
+                      AppDarkColors.surfaceSecondary,
+                    ),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -813,7 +925,10 @@ class _ChildCardItem extends ConsumerWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                           height: 16 / 12,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -823,7 +938,10 @@ class _ChildCardItem extends ConsumerWidget {
                           fontSize: 21.5,
                           fontWeight: FontWeight.w600,
                           height: 28 / 20,
-                          color: const Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -832,7 +950,10 @@ class _ChildCardItem extends ConsumerWidget {
                         child: LinearProgressIndicator(
                           value: progressValue,
                           minHeight: 6,
-                          backgroundColor: const Color(0xFFF1F5F9),
+                          backgroundColor: context.themed(
+                            const Color(0xFFF1F5F9),
+                            AppDarkColors.border,
+                          ),
                           valueColor: AlwaysStoppedAnimation<Color>(
                             theme.accentColor,
                           ),
@@ -850,7 +971,10 @@ class _ChildCardItem extends ConsumerWidget {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFAF8FF),
+                    color: context.themed(
+                      const Color(0xFFFAF8FF),
+                      AppDarkColors.surfaceSecondary,
+                    ),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Column(
@@ -862,7 +986,10 @@ class _ChildCardItem extends ConsumerWidget {
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                           height: 16 / 12,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -872,7 +999,10 @@ class _ChildCardItem extends ConsumerWidget {
                           fontSize: 21.5,
                           fontWeight: FontWeight.w600,
                           height: 28 / 20,
-                          color: const Color(0xFF1A1B23),
+                          color: context.themed(
+                            const Color(0xFF1A1B23),
+                            AppDarkColors.textPrimary,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -881,9 +1011,15 @@ class _ChildCardItem extends ConsumerWidget {
                         child: LinearProgressIndicator(
                           value: attendanceValue,
                           minHeight: 6,
-                          backgroundColor: const Color(0xFFF1F5F9),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            Color(0xFF0037B1),
+                          backgroundColor: context.themed(
+                            const Color(0xFFF1F5F9),
+                            AppDarkColors.border,
+                          ),
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -906,7 +1042,10 @@ class _ChildCardItem extends ConsumerWidget {
                   child: ElevatedButton(
                     key: Key('view_child_button_${child.studentId}'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF1E4ED8),
+                      backgroundColor: context.themed(
+                        const Color(0xFF1E4ED8),
+                        AppDarkColors.primary,
+                      ),
                       foregroundColor: Colors.white,
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -950,8 +1089,16 @@ class _ChildCardItem extends ConsumerWidget {
                   child: OutlinedButton(
                     key: Key('unlink_child_button_${child.studentId}'),
                     style: OutlinedButton.styleFrom(
-                      side: const BorderSide(color: Color(0xFFFECDD3)),
-                      backgroundColor: const Color(0xFFFFF1F2),
+                      side: BorderSide(
+                        color: context.themed(
+                          const Color(0xFFFECDD3),
+                          AppDarkColors.error.withValues(alpha: 0.4),
+                        ),
+                      ),
+                      backgroundColor: context.themed(
+                        const Color(0xFFFFF1F2),
+                        AppDarkColors.errorBg,
+                      ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -961,10 +1108,13 @@ class _ChildCardItem extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.link_off_rounded,
                           size: 16,
-                          color: Color(0xFFE11D48),
+                          color: context.themed(
+                            const Color(0xFFE11D48),
+                            AppDarkColors.error,
+                          ),
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -972,7 +1122,10 @@ class _ChildCardItem extends ConsumerWidget {
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFFE11D48),
+                            color: context.themed(
+                              const Color(0xFFE11D48),
+                              AppDarkColors.error,
+                            ),
                           ),
                         ),
                       ],
@@ -1002,7 +1155,10 @@ class _ChildCardItem extends ConsumerWidget {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return Dialog(
-              backgroundColor: Colors.white,
+              backgroundColor: context.themed(
+                Colors.white,
+                AppDarkColors.surface,
+              ),
               elevation: 4,
               insetPadding: const EdgeInsets.symmetric(horizontal: 24),
               shape: RoundedRectangleBorder(
@@ -1022,12 +1178,18 @@ class _ChildCardItem extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF1F2),
+                              color: context.themed(
+                                const Color(0xFFFFF1F2),
+                                AppDarkColors.errorBg,
+                              ),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.link_off_rounded,
-                              color: Color(0xFFE11D48),
+                              color: context.themed(
+                                const Color(0xFFE11D48),
+                                AppDarkColors.error,
+                              ),
                               size: 22,
                             ),
                           ),
@@ -1038,7 +1200,10 @@ class _ChildCardItem extends ConsumerWidget {
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0F172A),
+                                color: context.themed(
+                                  const Color(0xFF0F172A),
+                                  AppDarkColors.textPrimary,
+                                ),
                               ),
                             ),
                           ),
@@ -1051,7 +1216,10 @@ class _ChildCardItem extends ConsumerWidget {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF1E293B),
+                          color: context.themed(
+                            const Color(0xFF1E293B),
+                            AppDarkColors.textPrimary,
+                          ),
                           height: 1.4,
                         ),
                       ),
@@ -1061,7 +1229,10 @@ class _ChildCardItem extends ConsumerWidget {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 14,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF64748B),
+                          color: context.themed(
+                            const Color(0xFF64748B),
+                            AppDarkColors.textSecondary,
+                          ),
                           height: 1.4,
                         ),
                       ),
@@ -1074,15 +1245,26 @@ class _ChildCardItem extends ConsumerWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF1F2),
+                            color: context.themed(
+                              const Color(0xFFFFF1F2),
+                              AppDarkColors.errorBg,
+                            ),
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFFECDD3)),
+                            border: Border.all(
+                              color: context.themed(
+                                const Color(0xFFFECDD3),
+                                AppDarkColors.error.withValues(alpha: 0.4),
+                              ),
+                            ),
                           ),
                           child: Text(
                             unlinkError!,
-                            style: const TextStyle(
+                            style: GoogleFonts.hankenGrotesk(
                               fontSize: 12,
-                              color: Color(0xFFE11D48),
+                              color: context.themed(
+                                const Color(0xFFE11D48),
+                                AppDarkColors.error,
+                              ),
                             ),
                           ),
                         ),
@@ -1099,10 +1281,19 @@ class _ChildCardItem extends ConsumerWidget {
                                     ? null
                                     : () => Navigator.of(dialogCtx).pop(),
                                 style: OutlinedButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: const Color(0xFF334155),
-                                  side: const BorderSide(
-                                    color: Color(0xFFE2E8F0),
+                                  backgroundColor: context.themed(
+                                    Colors.white,
+                                    AppDarkColors.surfaceSecondary,
+                                  ),
+                                  foregroundColor: context.themed(
+                                    const Color(0xFF334155),
+                                    AppDarkColors.textPrimary,
+                                  ),
+                                  side: BorderSide(
+                                    color: context.themed(
+                                      const Color(0xFFE2E8F0),
+                                      AppDarkColors.border,
+                                    ),
                                   ),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12),
@@ -1113,7 +1304,10 @@ class _ChildCardItem extends ConsumerWidget {
                                   style: GoogleFonts.hankenGrotesk(
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
-                                    color: const Color(0xFF334155),
+                                    color: context.themed(
+                                      const Color(0xFF334155),
+                                      AppDarkColors.textPrimary,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1248,587 +1442,13 @@ class _InfoBadge extends StatelessWidget {
           const SizedBox(width: 4),
           Text(
             text,
-            style: TextStyle(
+            style: GoogleFonts.hankenGrotesk(
               fontSize: 11,
               fontWeight: FontWeight.w600,
               color: textColor,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Modal bottom sheet for linking/adding a child via POST /api/parent/children
-class _AddChildBottomSheet extends ConsumerStatefulWidget {
-  const _AddChildBottomSheet();
-
-  @override
-  ConsumerState<_AddChildBottomSheet> createState() =>
-      _AddChildBottomSheetState();
-}
-
-class _AddChildBottomSheetState extends ConsumerState<_AddChildBottomSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _studentCodeController = TextEditingController();
-  final _firstNameController = TextEditingController();
-  final _lastNameController = TextEditingController();
-
-  String _gender = 'male';
-  String _relationship = 'guardian';
-  DateTime? _selectedDob;
-  bool _isSubmitting = false;
-  String? _errorMessage;
-
-  @override
-  void dispose() {
-    _studentCodeController.dispose();
-    _firstNameController.dispose();
-    _lastNameController.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDob() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedDob ?? DateTime(now.year - 10, now.month, now.day),
-      firstDate: DateTime(now.year - 25),
-      lastDate: now,
-    );
-    if (picked != null) {
-      setState(() => _selectedDob = picked);
-    }
-  }
-
-  Future<void> _submit() async {
-    if (!_formKey.currentState!.validate()) return;
-
-    setState(() {
-      _isSubmitting = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final dobStr = _selectedDob != null
-          ? '${_selectedDob!.year.toString().padLeft(4, '0')}-${_selectedDob!.month.toString().padLeft(2, '0')}-${_selectedDob!.day.toString().padLeft(2, '0')}'
-          : null;
-
-      final req = AddChildRequestDto(
-        studentCode: _studentCodeController.text.trim().isNotEmpty
-            ? _studentCodeController.text.trim()
-            : null,
-        firstName: _firstNameController.text.trim(),
-        lastName: _lastNameController.text.trim(),
-        gender: _gender,
-        relationshipType: _relationship,
-        dateOfBirth: dobStr,
-      );
-
-      final newChild = await ref.read(addChildRepositoryProvider).addChild(req);
-      await ref
-          .read(childrenControllerProvider.notifier)
-          .loadChildren(isRefresh: true);
-      ref
-          .read(childrenControllerProvider.notifier)
-          .setActiveChild(newChild.studentId);
-
-      final calculatedAge = newChild.age ??
-          (_selectedDob != null
-              ? DateTime.now().year - _selectedDob!.year
-              : 8);
-      ref.read(onboardingControllerProvider.notifier).updateChildDetails(
-            childFirstName: newChild.firstName,
-            childLastName: newChild.lastName ?? '',
-            childName: newChild.displayName,
-            childAge: calculatedAge,
-          );
-
-      if (mounted) {
-        Navigator.of(context).pop();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              '${newChild.displayName} has been added successfully!',
-            ),
-            backgroundColor: const Color(0xFF10B981),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        context.push(AppRoutePaths.onboardingInterests);
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isSubmitting = false;
-          _errorMessage = e.toString().replaceFirst(
-            RegExp(r'^Exception:\s*'),
-            '',
-          );
-        });
-      }
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFCBD5E1),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Title
-              Text(
-                'Add / Link Child',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0F172A),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Enter child details to link them to your parent account.',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 14,
-                  color: const Color(0xFF64748B),
-                ),
-              ),
-              const SizedBox(height: 20),
-
-              if (_errorMessage != null) ...[
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1F2),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0xFFFECDD3)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.error_outline,
-                        color: Color(0xFFE11D48),
-                        size: 18,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _errorMessage!,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF9F1239),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-
-              // Student Code (Optional)
-              Text(
-                'Student Code / Student ID (Optional)',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF334155),
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextFormField(
-                key: const Key('add_child_student_code_field'),
-                controller: _studentCodeController,
-                textCapitalization: TextCapitalization.characters,
-                decoration: InputDecoration(
-                  hintText: 'e.g. STU-00008 (Leave blank if creating new)',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF94A3B8),
-                    fontSize: 14,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF0037B1),
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // First Name *
-              Text(
-                'First Name *',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF334155),
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextFormField(
-                key: const Key('add_child_first_name_field'),
-                controller: _firstNameController,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  hintText: 'Enter first name',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF94A3B8),
-                    fontSize: 14,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF0037B1),
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'First name is required';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-
-              // Last Name *
-              Text(
-                'Last Name *',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF334155),
-                ),
-              ),
-              const SizedBox(height: 6),
-              TextFormField(
-                key: const Key('add_child_last_name_field'),
-                controller: _lastNameController,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  hintText: 'Enter last name',
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF94A3B8),
-                    fontSize: 14,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFCBD5E1)),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                    borderSide: const BorderSide(
-                      color: Color(0xFF0037B1),
-                      width: 1.5,
-                    ),
-                  ),
-                ),
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'Last name is required';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 14),
-
-              // Relationship & Gender in a row
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Relationship *',
-                          style: GoogleFonts.hankenGrotesk(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF334155),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        DropdownButtonFormField<String>(
-                          key: const Key('add_child_relationship_dropdown'),
-                          initialValue: _relationship,
-                          decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFE2E8F0),
-                              ),
-                            ),
-                          ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'guardian',
-                              child: Text('Guardian'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'father',
-                              child: Text('Father'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'mother',
-                              child: Text('Mother'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'other',
-                              child: Text('Other'),
-                            ),
-                          ],
-                          onChanged: (v) {
-                            if (v != null) setState(() => _relationship = v);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Gender',
-                          style: GoogleFonts.hankenGrotesk(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF334155),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        DropdownButtonFormField<String>(
-                          key: const Key('add_child_gender_dropdown'),
-                          initialValue: _gender,
-                          decoration: InputDecoration(
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 12,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFE2E8F0),
-                              ),
-                            ),
-                          ),
-                          items: const [
-                            DropdownMenuItem(
-                              value: 'male',
-                              child: Text('Male'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'female',
-                              child: Text('Female'),
-                            ),
-                            DropdownMenuItem(
-                              value: 'other',
-                              child: Text('Other'),
-                            ),
-                          ],
-                          onChanged: (v) {
-                            if (v != null) setState(() => _gender = v);
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-
-              // Date of Birth (Optional)
-              Text(
-                'Date of Birth (Optional)',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF334155),
-                ),
-              ),
-              const SizedBox(height: 6),
-              InkWell(
-                onTap: _pickDob,
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.calendar_today_outlined,
-                        size: 18,
-                        color: Color(0xFF64748B),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        _selectedDob != null
-                            ? '${_selectedDob!.year}-${_selectedDob!.month.toString().padLeft(2, '0')}-${_selectedDob!.day.toString().padLeft(2, '0')}'
-                            : 'Select date of birth',
-                        style: TextStyle(
-                          color: _selectedDob != null
-                              ? const Color(0xFF0F172A)
-                              : const Color(0xFF94A3B8),
-                          fontSize: 14,
-                        ),
-                      ),
-                      const Spacer(),
-                      if (_selectedDob != null)
-                        GestureDetector(
-                          onTap: () => setState(() => _selectedDob = null),
-                          child: const Icon(
-                            Icons.close,
-                            size: 16,
-                            color: Color(0xFF94A3B8),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Submit & Cancel Buttons
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton(
-                      onPressed: _isSubmitting
-                          ? null
-                          : () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        side: const BorderSide(color: Color(0xFFCBD5E1)),
-                      ),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(color: Color(0xFF475569)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: ElevatedButton(
-                      key: const Key('add_child_submit_button'),
-                      onPressed: _isSubmitting ? null : _submit,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF0037B1),
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        elevation: 0,
-                      ),
-                      child: _isSubmitting
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Add Child',
-                              style: TextStyle(fontWeight: FontWeight.w600),
-                            ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
       ),
     );
   }

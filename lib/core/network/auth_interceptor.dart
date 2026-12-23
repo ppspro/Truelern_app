@@ -11,10 +11,15 @@ import '../storage/secure_storage_service.dart';
 /// - NEVER bypasses authentication.
 /// - If no token exists in secure storage, request proceeds unauthenticated.
 class AuthInterceptor extends QueuedInterceptor {
-  AuthInterceptor({required this.storageService, required this.dio});
+  AuthInterceptor({
+    required this.storageService,
+    required this.dio,
+    this.onSessionExpired,
+  });
 
   final SecureStorageService storageService;
   final Dio dio;
+  final void Function()? onSessionExpired;
 
   @override
   Future<void> onRequest(
@@ -54,13 +59,19 @@ class AuthInterceptor extends QueuedInterceptor {
     final hasRetriedRequest = err.requestOptions.extra['authRetry'] == true;
 
     if (response?.statusCode == 401 && !isAuthEndpoint && !hasRetriedRequest) {
+      var sessionInvalidated = false;
       try {
         final refreshToken = await storageService.getRefreshToken();
-        if (refreshToken != null && refreshToken.isNotEmpty) {
-          // Perform silent token rotation against live API
+        if (refreshToken == null || refreshToken.isEmpty) {
+          sessionInvalidated = true;
+        } else {
+          // Perform silent token rotation against the mobile refresh endpoint
+          // (the web /auth/refresh route only accepts HttpOnly cookies).
           final refreshDio = Dio(
             BaseOptions(
               baseUrl: dio.options.baseUrl,
+              connectTimeout: dio.options.connectTimeout,
+              receiveTimeout: dio.options.receiveTimeout,
               headers: {
                 ApiConstants.contentTypeHeader: ApiConstants.applicationJson,
                 ApiConstants.acceptHeader: ApiConstants.applicationJson,
@@ -70,7 +81,7 @@ class AuthInterceptor extends QueuedInterceptor {
           );
 
           final refreshResponse = await refreshDio.post<dynamic>(
-            '/auth/refresh',
+            '/auth/mobile/refresh',
             data: {'refreshToken': refreshToken},
           );
 
@@ -102,10 +113,15 @@ class AuthInterceptor extends QueuedInterceptor {
             final retriedResponse = await dio.fetch<dynamic>(retryOptions);
             return handler.resolve(retriedResponse);
           }
+          sessionInvalidated = true;
         }
       } catch (_) {
-        // Refresh token failed or expired: invalidate local session
+        sessionInvalidated = true;
+      }
+
+      if (sessionInvalidated) {
         await storageService.clearAuthSession();
+        onSessionExpired?.call();
       }
     }
 

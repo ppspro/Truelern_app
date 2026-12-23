@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 /// Horizontally sliding date/day selector matching Figma Node `76:1837` in `Parent(full app)_TreLern` (Frame 76:1820).
 ///
 /// Exact Figma Specs:
@@ -16,11 +18,16 @@ class ClassesDateNavigator extends StatefulWidget {
     required this.selectedDate,
     required this.onDateSelected,
     this.initialAnchorDate,
-  });
+    this.pastDays = 30,
+    this.futureDays = 90,
+  }) : assert(pastDays >= 0),
+       assert(futureDays >= 0);
 
   final DateTime selectedDate;
   final ValueChanged<DateTime> onDateSelected;
   final DateTime? initialAnchorDate;
+  final int pastDays;
+  final int futureDays;
 
   @override
   State<ClassesDateNavigator> createState() => _ClassesDateNavigatorState();
@@ -33,30 +40,30 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
   static const double _itemSpacing = 8.0;
   static const double _itemPitch = _itemWidth + _itemSpacing; // 56.0
 
-  static const int _pastDays = 30;
-  static const int _futureDays = 90;
-
   DateTime _normalize(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
   bool _isSameDay(DateTime a, DateTime b) {
     return a.year == b.year && a.month == b.month && a.day == b.day;
   }
 
+  List<DateTime> _buildDates(DateTime anchor) {
+    return List.generate(
+      widget.pastDays + widget.futureDays + 1,
+      (index) => anchor.subtract(Duration(days: widget.pastDays - index)),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
     final anchor = _normalize(widget.initialAnchorDate ?? widget.selectedDate);
-    _dates = List.generate(
-      _pastDays + _futureDays + 1,
-      (index) => anchor.subtract(Duration(days: _pastDays - index)),
-    );
+    _dates = _buildDates(anchor);
 
-    // Initial scroll offset so that the anchor/selected date is visible with 1 previous day on the left
-    final anchorIndex = _pastDays;
-    final initialOffset = ((anchorIndex - 1) * _itemPitch).clamp(
-      0.0,
-      double.infinity,
-    );
+    // Initial scroll offset so that the anchor/selected date is visible with 1 previous day on the left when past days exist
+    final anchorIndex = widget.pastDays;
+    final initialOffset = anchorIndex > 0
+        ? ((anchorIndex - 1) * _itemPitch).clamp(0.0, double.infinity)
+        : 0.0;
     _scrollController = ScrollController(initialScrollOffset: initialOffset);
   }
 
@@ -70,12 +77,11 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
     final newAnchor = _normalize(
       widget.initialAnchorDate ?? widget.selectedDate,
     );
-    if (!_isSameDay(oldAnchor, newAnchor)) {
+    if (!_isSameDay(oldAnchor, newAnchor) ||
+        oldWidget.pastDays != widget.pastDays ||
+        oldWidget.futureDays != widget.futureDays) {
       setState(() {
-        _dates = List.generate(
-          _pastDays + _futureDays + 1,
-          (index) => newAnchor.subtract(Duration(days: _pastDays - index)),
-        );
+        _dates = _buildDates(newAnchor);
       });
       _scrollToDate(widget.selectedDate);
     } else if (!_isSameDay(oldWidget.selectedDate, widget.selectedDate)) {
@@ -175,8 +181,8 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
             controller: _scrollController,
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(
-              horizontal: 16.0,
+            padding: EdgeInsets.symmetric(
+              horizontal: widget.pastDays == 0 ? 24.0 : 16.0,
               vertical: 8.0,
             ),
             itemCount: _dates.length,
@@ -202,14 +208,24 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
                       height: 64.0,
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? const Color(0xFF0037B1)
-                            : Colors.white,
+                            ? context.themed(
+                                const Color(0xFF0037B1),
+                                AppDarkColors.primary,
+                              )
+                            : context.themed(
+                                Colors.white,
+                                AppDarkColors.surface,
+                              ),
                         borderRadius: BorderRadius.circular(8.0),
                         border: isSelected
                             ? null
                             : Border.all(
-                                color: const Color(0xFFC4C5D7)
-                                    .withValues(alpha: 0.25),
+                                color: context.themed(
+                                  const Color(
+                                    0xFFC4C5D7,
+                                  ).withValues(alpha: 0.25),
+                                  AppDarkColors.border,
+                                ),
                                 width: 1.0,
                               ),
                         boxShadow: const [
@@ -229,7 +245,10 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
                             style: GoogleFonts.hankenGrotesk(
                               color: isSelected
                                   ? Colors.white.withValues(alpha: 0.80)
-                                  : const Color(0xFF475569),
+                                  : context.themed(
+                                      const Color(0xFF475569),
+                                      AppDarkColors.textSecondary,
+                                    ),
                               fontSize: 11.5,
                               fontWeight: FontWeight.w500,
                               letterSpacing: 0.5,
@@ -243,7 +262,10 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
                             style: GoogleFonts.hankenGrotesk(
                               color: isSelected
                                   ? Colors.white
-                                  : const Color(0xFF0F172A),
+                                  : context.themed(
+                                      const Color(0xFF0F172A),
+                                      AppDarkColors.textPrimary,
+                                    ),
                               fontSize: 17.0,
                               fontWeight: FontWeight.w600,
                               height: 24.0 / 16.0,
@@ -274,17 +296,25 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
                     gradient: LinearGradient(
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
-                      colors: [
-                        const Color(0xFFF3E8FF).withValues(alpha: 0.85),
-                        const Color(0xFFF3E8FF).withValues(alpha: 0.0),
-                      ],
+                      colors: context.isDarkMode
+                          ? [
+                              AppDarkColors.background.withValues(alpha: 0.85),
+                              AppDarkColors.background.withValues(alpha: 0.0),
+                            ]
+                          : [
+                              const Color(0xFFF3E8FF).withValues(alpha: 0.85),
+                              const Color(0xFFF3E8FF).withValues(alpha: 0.0),
+                            ],
                     ),
                   ),
                   alignment: Alignment.centerLeft,
-                  child: const Icon(
+                  child: Icon(
                     Icons.chevron_left_rounded,
                     size: 16.0,
-                    color: Color(0xFF475569),
+                    color: context.themed(
+                      const Color(0xFF475569),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                 ),
               ),
@@ -307,17 +337,25 @@ class _ClassesDateNavigatorState extends State<ClassesDateNavigator> {
                     gradient: LinearGradient(
                       begin: Alignment.centerRight,
                       end: Alignment.centerLeft,
-                      colors: [
-                        const Color(0xFFE0F2FE).withValues(alpha: 0.85),
-                        const Color(0xFFE0F2FE).withValues(alpha: 0.0),
-                      ],
+                      colors: context.isDarkMode
+                          ? [
+                              AppDarkColors.background.withValues(alpha: 0.85),
+                              AppDarkColors.background.withValues(alpha: 0.0),
+                            ]
+                          : [
+                              const Color(0xFFE0F2FE).withValues(alpha: 0.85),
+                              const Color(0xFFE0F2FE).withValues(alpha: 0.0),
+                            ],
                     ),
                   ),
                   alignment: Alignment.centerRight,
-                  child: const Icon(
+                  child: Icon(
                     Icons.chevron_right_rounded,
                     size: 16.0,
-                    color: Color(0xFF475569),
+                    color: context.themed(
+                      const Color(0xFF475569),
+                      AppDarkColors.textSecondary,
+                    ),
                   ),
                 ),
               ),

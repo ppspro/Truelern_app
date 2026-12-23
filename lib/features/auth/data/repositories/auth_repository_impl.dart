@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/error/failures.dart';
@@ -8,6 +9,7 @@ import '../../domain/repositories/auth_repository.dart';
 import '../models/auth_response.dart';
 import '../models/login_request.dart';
 import '../models/password_prompt_status.dart';
+import '../../../../core/services/client_device_metadata_service.dart';
 
 /// Concrete implementation of [AuthRepository] interacting with TrueLern production API.
 class AuthRepositoryImpl implements AuthRepository {
@@ -18,10 +20,12 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AuthResponse> login(LoginRequest request) async {
+    final deviceHeaders = await ClientDeviceMetadataService.headers();
     // Calls POST /api/auth/login using the single configured ApiClient
     final response = await apiClient.post<dynamic>(
       '/auth/login',
       data: request.toJson(),
+      options: Options(headers: deviceHeaders),
     );
 
     if (response.data is! Map<String, dynamic>) {
@@ -53,6 +57,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<AuthResponse> signInWithGoogle(String idToken) async {
+    final deviceHeaders = await ClientDeviceMetadataService.headers();
     final response = await apiClient.post<dynamic>(
       '/auth/mobile/google',
       data: {
@@ -61,6 +66,7 @@ class AuthRepositoryImpl implements AuthRepository {
             ? 'ios'
             : 'android',
       },
+      options: Options(headers: deviceHeaders),
     );
 
     if (response.data is! Map<String, dynamic>) {

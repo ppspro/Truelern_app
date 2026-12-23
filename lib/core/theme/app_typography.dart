@@ -5,7 +5,6 @@ import 'app_colors.dart';
 
 /// Centralized typography definitions derived directly from Figma MCP inspection.
 /// Primary Font Family: Hanken Grotesk (Node 76:3476, Node 76:1820)
-/// Secondary Font Family: Be Vietnam Pro (Node 71:232 auth/inputs)
 abstract final class AppTypography {
   // Display / Hero Headings (Hanken Grotesk Bold 700)
   static TextStyle get displayLarge => GoogleFonts.hankenGrotesk(
@@ -111,20 +110,20 @@ abstract final class AppTypography {
     color: AppColors.textInverse,
   );
 
-  // Auth / Form Inputs (Be Vietnam Pro from Figma auth spec)
-  static TextStyle get inputLabel => GoogleFonts.beVietnamPro(
+  // Form Inputs (Standardized to Hanken Grotesk)
+  static TextStyle get inputLabel => GoogleFonts.hankenGrotesk(
     fontSize: 15.0,
     fontWeight: FontWeight.w500,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get inputText => GoogleFonts.beVietnamPro(
+  static TextStyle get inputText => GoogleFonts.hankenGrotesk(
     fontSize: 15.0,
     fontWeight: FontWeight.w400,
     color: AppColors.textPrimary,
   );
 
-  static TextStyle get inputHint => GoogleFonts.beVietnamPro(
+  static TextStyle get inputHint => GoogleFonts.hankenGrotesk(
     fontSize: 15.0,
     fontWeight: FontWeight.w400,
     color: AppColors.textMuted,

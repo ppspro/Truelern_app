@@ -217,6 +217,7 @@ class DashboardDto {
     bool useOverride = false,
     double? progressPercentage,
     Map<String, double>? batchProgressMap,
+    String? attendanceTrendLabel,
   }) {
     final batchesWithProgress = enrolledBatches.map((b) {
       final prog =
@@ -236,6 +237,7 @@ class DashboardDto {
       featuredClass: useOverride ? overrideFeaturedClass : featuredClass,
       enrolledBatches: batchesWithProgress,
       overallProgress: progressPercentage,
+      attendanceTrendLabel: attendanceTrendLabel,
     );
   }
 }

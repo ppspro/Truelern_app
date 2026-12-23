@@ -1,15 +1,24 @@
+import 'package:flutter/cupertino.dart'
+    show
+        CupertinoAlertDialog,
+        CupertinoDialogAction,
+        CupertinoTheme,
+        CupertinoThemeData,
+        showCupertinoDialog;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/router/app_router.dart' show rootNavigatorKey;
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/controllers/auth_state.dart';
 import '../controllers/parent_profile_controller.dart';
 import '../controllers/parent_profile_state.dart';
 import '../controllers/children_controller.dart';
-import '../widgets/parent_hamburger_drawer.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 
 /// Parent Profile Screen.
@@ -77,10 +86,12 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
 
     return Scaffold(
       key: const Key('parent_profile_screen'),
-      drawer: const ParentHamburgerDrawer(),
       // No AppBar here — the shell screen suppresses its AppBar for this tab
       // and we build a custom one embedded in the body below.
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: context.themed(
+        const Color(0xFFF5F7FA),
+        AppDarkColors.background,
+      ),
       body: AppRefreshIndicator(
         onRefresh: _onRefresh,
         child: SingleChildScrollView(
@@ -111,7 +122,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
     required String email,
   }) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 48, 16, 96),
+      padding: const EdgeInsets.only(bottom: 96),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topCenter,
@@ -122,68 +133,68 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
           ],
         ),
       ),
-      child: Column(
-        children: [
-          // TopAppBar row (Node 76:1714)
-          _buildTopAppBar(context),
+      child: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            // TopAppBar row (matched to Home position & sizing)
+            _buildTopAppBar(context),
 
-          const SizedBox(height: 24),
+            const SizedBox(height: 24),
 
-          // Avatar + name + email (Node 76:1723/1724)
-          _buildAvatarBlock(name: name, email: email),
-        ],
+            // Avatar + name + email (Node 76:1723/1724)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: _buildAvatarBlock(name: name, email: email),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  /// TopAppBar: hamburger left, "Profile" center, notifications right.
+  /// TopAppBar: white hamburger left, "Profile" center (24px Bold white),
+  /// white notification bell right — aligned with Home/Classes/Assignments.
   Widget _buildTopAppBar(BuildContext context) {
-    return SizedBox(
-      height: 56,
+    return Container(
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Hamburger — Node 76:1715
-          SizedBox(
-            width: 48,
-            child: InkWell(
-              key: const Key('profile_menu_button'),
-              borderRadius: BorderRadius.circular(999),
-              onTap: () => Scaffold.maybeOf(context)?.openDrawer(),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 8, 8, 15),
-                child: _HamburgerIcon(color: Colors.white),
-              ),
+          IconButton(
+            key: const Key('profile_menu_button'),
+            icon: const Icon(
+              Icons.menu_rounded,
+              color: Colors.white,
+              size: 24,
             ),
+            onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
+            tooltip: 'Menu',
           ),
 
           // "Profile" title — Node 76:1718/76:1719
-          Expanded(
-            child: Center(
-              child: Text(
-                'Profile',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 25.5,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.white,
-                  height: 32 / 24,
-                ),
-              ),
+          Text(
+            'Profile',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 25.5,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+              height: 32 / 24,
             ),
           ),
 
-          // Notifications replace the duplicate header edit affordance.
-          SizedBox(
-            width: 48,
-            child: IconButton(
-              key: const Key('profile_bell_button'),
-              tooltip: 'Notifications',
-              onPressed: () => context.push(AppRoutePaths.notifications),
-              icon: const Icon(
-                Icons.notifications_none_rounded,
-                color: Colors.white,
-                size: 24,
-              ),
+          // Notification Bell (white over dark hero gradient)
+          IconButton(
+            key: const Key('profile_notifications_button'),
+            icon: const Icon(
+              Icons.notifications_none_rounded,
+              color: Colors.white,
+              size: 24,
             ),
+            onPressed: () => context.push(AppRoutePaths.notifications),
+            tooltip: 'Notifications',
           ),
         ],
       ),
@@ -312,13 +323,13 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
       child: Container(
         margin: EdgeInsets.zero,
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.only(
+        decoration: BoxDecoration(
+          color: context.themed(Colors.white, AppDarkColors.background),
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(32),
             topRight: Radius.circular(32),
           ),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: Color(0x1A0F172A),
               blurRadius: 25,
@@ -335,46 +346,62 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // "Account Overview" heading (Node 76:1739/76:1740)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                'Account Overview',
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 21.5,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF0F172A),
-                  height: 28 / 20,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // "Account Overview" heading (Node 76:1739/76:1740)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Text(
+                    'Account Overview',
+                    style: GoogleFonts.hankenGrotesk(
+                      fontSize: 21.5,
+                      fontWeight: FontWeight.w600,
+                      color: context.themed(
+                        const Color(0xFF0F172A),
+                        AppDarkColors.textPrimary,
+                      ),
+                      height: 28 / 20,
+                    ),
+                  ),
                 ),
-              ),
+
+                const SizedBox(height: 16),
+
+                // Menu items card (Node 76:1741)
+                _buildMenuCard(context),
+
+                const SizedBox(height: 20),
+
+                // Sign Out action row (matches Hamburger Drawer Sign Out behavior)
+                _buildSignOutRow(context),
+
+                const SizedBox(height: 12),
+
+                // Delete Account row (Node 76:1776)
+                _buildDeleteAccountRow(context),
+              ],
             ),
-
-            const SizedBox(height: 16),
-
-            // Menu items card (Node 76:1741)
-            _buildMenuCard(context),
-
-            const SizedBox(height: 24),
-
-            // Delete Account row (Node 76:1776)
-            _buildDeleteAccountRow(context),
-            ],
           ),
-        ),
         ),
       ),
     );
   }
 
-  /// White bordered card with 4 menu items and dividers between them.
+  /// White bordered card with menu items and dividers between them.
   Widget _buildMenuCard(BuildContext context) {
+    final dividerColor = context.themed(
+      const Color(0x33C4C5D7),
+      AppDarkColors.border,
+    );
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         border: Border.all(
-          color: const Color(0x4DC4C5D7), // rgba(196,197,215,0.3)
+          color: context.themed(
+            const Color(0x4DC4C5D7), // rgba(196,197,215,0.3)
+            AppDarkColors.border,
+          ),
           width: 1,
         ),
         borderRadius: BorderRadius.circular(12),
@@ -387,25 +414,142 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
         ],
       ),
       child: Column(
-        children: List.generate(_menuItems.length, (index) {
-          final item = _menuItems[index];
-          final isLast = index == _menuItems.length - 1;
-          return Column(
-            children: [
-              _buildMenuItem(context, item),
-              if (!isLast)
-                const Divider(
+        children: [
+          ...List.generate(_menuItems.length, (index) {
+            final item = _menuItems[index];
+            return Column(
+              children: [
+                _buildMenuItem(context, item),
+                Divider(
                   height: 1,
                   thickness: 1,
-                  color: Color(0x33C4C5D7), // rgba(196,197,215,0.2)
+                  color: dividerColor,
                   indent: 0,
                   endIndent: 0,
                 ),
-            ],
-          );
-        }),
+              ],
+            );
+          }),
+          _buildDarkModeRow(context),
+        ],
       ),
     );
+  }
+
+  Widget _buildDarkModeRow(BuildContext context) {
+    final mode = ref.watch(themeModeProvider);
+    final modeLabel = switch (mode) {
+      ThemeMode.dark => 'Dark',
+      ThemeMode.light => 'Light',
+      _ => 'System default',
+    };
+
+    return InkWell(
+      key: const Key('profile_app_theme_row'),
+      borderRadius: const BorderRadius.only(
+        bottomLeft: Radius.circular(12),
+        bottomRight: Radius.circular(12),
+      ),
+      onTap: () => _showThemePicker(context),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: context.themed(
+                  const Color(0xFFF1F5F9),
+                  AppDarkColors.surfaceSecondary,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Icon(
+                mode == ThemeMode.dark
+                    ? Icons.dark_mode_rounded
+                    : Icons.brightness_6_outlined,
+                size: 20,
+                color: context.themed(
+                  const Color(0xFF475569),
+                  AppDarkColors.primaryForeground,
+                ),
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                'App Theme',
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w500,
+                  color: context.themed(
+                    const Color(0xFF1F2937),
+                    AppDarkColors.textPrimary,
+                  ),
+                  height: 24 / 16,
+                ),
+              ),
+            ),
+            Text(
+              modeLabel,
+              style: GoogleFonts.hankenGrotesk(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showThemePicker(BuildContext context) async {
+    final selected = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      backgroundColor: context.appColors.surface,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final current = ref.read(themeModeProvider);
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ListTile(
+                title: Text('App Theme'),
+                subtitle: Text('Choose how TrueLern follows your device theme.'),
+              ),
+              RadioGroup<ThemeMode>(
+                groupValue: current,
+                onChanged: (value) => Navigator.pop(sheetContext, value),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final option in const <(ThemeMode, String, String)>[
+                      (ThemeMode.system, 'Default', 'Follow device settings'),
+                      (ThemeMode.light, 'Light', 'Always use light theme'),
+                      (ThemeMode.dark, 'Dark', 'Always use dark theme'),
+                    ])
+                      RadioListTile<ThemeMode>(
+                        value: option.$1,
+                        title: Text(option.$2),
+                        subtitle: Text(option.$3),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted || selected == null) return;
+    await ref.read(themeModeProvider.notifier).setThemeMode(selected);
   }
 
   /// Single menu list item: icon left (in a rounded square bg),
@@ -426,14 +570,6 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
         } else if (item.label == 'My Profile') {
           // Navigate to Personal Information screen
           GoRouter.of(context).push(AppRoutePaths.parentPersonalInfo);
-        } else {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text('${item.label} coming soon.'),
-              behavior: SnackBarBehavior.floating,
-              duration: const Duration(seconds: 1),
-            ),
-          );
         }
       },
       child: Padding(
@@ -445,10 +581,20 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: context.themed(
+                  const Color(0xFFF1F5F9),
+                  AppDarkColors.surfaceSecondary,
+                ),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(item.icon, size: 20, color: const Color(0xFF475569)),
+              child: Icon(
+                item.icon,
+                size: 20,
+                color: context.themed(
+                  const Color(0xFF475569),
+                  AppDarkColors.textSecondary,
+                ),
+              ),
             ),
 
             const SizedBox(width: 16),
@@ -460,17 +606,187 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF1F2937),
+                  color: context.themed(
+                    const Color(0xFF1F2937),
+                    AppDarkColors.textPrimary,
+                  ),
                   height: 24 / 16,
                 ),
               ),
             ),
 
             // Chevron right (Node 76:1748 / similar)
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               size: 20,
-              color: Color(0xFF94A3B8),
+              color: context.themed(
+                const Color(0xFF94A3B8),
+                AppDarkColors.textMuted,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showIosConfirmDialog({
+    required BuildContext context,
+    required String title,
+    required String message,
+    required String confirmLabel,
+    required Future<void> Function() onConfirm,
+    Key? cancelKey,
+    Key? confirmKey,
+  }) {
+    final isDark = context.isDarkMode;
+    return showCupertinoDialog<void>(
+      context: context,
+      builder: (dialogContext) => CupertinoTheme(
+        data: CupertinoThemeData(
+          brightness: isDark ? Brightness.dark : Brightness.light,
+        ),
+        child: CupertinoAlertDialog(
+          title: Text(
+            title,
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: isDark
+                  ? AppDarkColors.textPrimary
+                  : const Color(0xFF0F172A),
+            ),
+          ),
+          content: Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              message,
+              style: GoogleFonts.hankenGrotesk(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w400,
+                color: isDark
+                    ? AppDarkColors.textSecondary
+                    : const Color(0xFF475569),
+                height: 1.35,
+              ),
+            ),
+          ),
+          actions: [
+            CupertinoDialogAction(
+              key: cancelKey,
+              isDefaultAction: true,
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(
+                'Cancel',
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? AppDarkColors.primaryForeground
+                      : const Color(0xFF0037B1),
+                ),
+              ),
+            ),
+            CupertinoDialogAction(
+              key: confirmKey,
+              isDestructiveAction: true,
+              onPressed: () async {
+                Navigator.of(dialogContext).pop();
+                await onConfirm();
+              },
+              child: Text(
+                confirmLabel,
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: isDark
+                      ? AppDarkColors.error
+                      : const Color(0xFFEF4444),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Log Out action row above Delete Account with Cool Slate Gray styling
+  /// (#F1F5F9 fill / #475569 text), iOS confirmation dialog, and exact
+  /// Hamburger Drawer Sign Out behavior.
+  Widget _buildSignOutRow(BuildContext context) {
+    return InkWell(
+      key: const Key('profile_sign_out_button'),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () {
+        _showIosConfirmDialog(
+          context: context,
+          title: 'Log Out of Your Account?',
+          message:
+              'You will need to sign in again to access your child\'s classes and updates.',
+          confirmLabel: 'Log Out',
+          cancelKey: const Key('profile_logout_cancel_button'),
+          confirmKey: const Key('profile_logout_confirm_button'),
+          onConfirm: () async {
+            final authController = ref.read(authControllerProvider.notifier);
+            await authController.logout();
+            final rootContext = rootNavigatorKey.currentContext;
+            if (rootContext != null && rootContext.mounted) {
+              rootContext.go(AppRoutePaths.login);
+            } else if (context.mounted) {
+              GoRouter.maybeOf(context)?.go(AppRoutePaths.login);
+            }
+          },
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(17),
+        decoration: BoxDecoration(
+          color: context.themed(
+            const Color(0xFFF1F5F9),
+            AppDarkColors.surface,
+          ),
+          border: Border.all(
+            color: context.themed(
+              const Color(0xFFE2E8F0),
+              AppDarkColors.border,
+            ),
+            width: 1,
+          ),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.logout_rounded,
+              size: 20,
+              color: context.themed(
+                const Color(0xFF475569),
+                AppDarkColors.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Text(
+                'Log Out',
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: context.themed(
+                    const Color(0xFF475569),
+                    AppDarkColors.textSecondary,
+                  ),
+                  height: 24 / 16,
+                ),
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              size: 20,
+              color: context.themed(
+                const Color(0xFF475569),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ],
         ),
@@ -485,13 +801,34 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
     return InkWell(
       key: const Key('delete_account_button'),
       borderRadius: BorderRadius.circular(12),
-      onTap: () => context.push(AppRoutePaths.parentDataPrivacy),
+      onTap: () {
+        _showIosConfirmDialog(
+          context: context,
+          title: 'Delete Account',
+          message:
+              'You will be taken to Data & Privacy to check eligibility and confirm deletion.',
+          confirmLabel: 'Continue',
+          cancelKey: const Key('delete_account_cancel_button'),
+          confirmKey: const Key('delete_account_confirm_button'),
+          onConfirm: () async {
+            if (context.mounted) {
+              GoRouter.of(context).push(AppRoutePaths.parentDataPrivacy);
+            }
+          },
+        );
+      },
       child: Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
-          color: const Color(0x33FFDAD6), // rgba(255,218,214,0.2)
+          color: context.themed(
+            const Color(0x33FFDAD6), // rgba(255,218,214,0.2)
+            AppDarkColors.errorBg,
+          ),
           border: Border.all(
-            color: const Color(0x80FFDAD6), // rgba(255,218,214,0.5)
+            color: context.themed(
+              const Color(0x80FFDAD6), // rgba(255,218,214,0.5)
+              const Color(0x4DEF4444),
+            ),
             width: 1,
           ),
           borderRadius: BorderRadius.circular(12),
@@ -499,10 +836,13 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
         child: Row(
           children: [
             // Red trash icon
-            const Icon(
+            Icon(
               Icons.delete_outline_rounded,
               size: 20,
-              color: Color(0xFFEF4444),
+              color: context.themed(
+                const Color(0xFFEF4444),
+                AppDarkColors.error,
+              ),
             ),
 
             const SizedBox(width: 16),
@@ -514,17 +854,23 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFFEF4444),
+                  color: context.themed(
+                    const Color(0xFFEF4444),
+                    AppDarkColors.error,
+                  ),
                   height: 24 / 16,
                 ),
               ),
             ),
 
             // Chevron right (also red in Figma)
-            const Icon(
+            Icon(
               Icons.chevron_right_rounded,
               size: 20,
-              color: Color(0xFFEF4444),
+              color: context.themed(
+                const Color(0xFFEF4444),
+                AppDarkColors.error,
+              ),
             ),
           ],
         ),
@@ -538,44 +884,4 @@ class _MenuItem {
   const _MenuItem({required this.label, required this.icon});
   final String label;
   final IconData icon;
-}
-
-/// Custom hamburger/menu icon (3 horizontal lines) — matching Figma Node 76:1716.
-class _HamburgerIcon extends StatelessWidget {
-  const _HamburgerIcon({required this.color});
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 18,
-      height: 12,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _Line(color: color),
-          _Line(color: color, width: 14),
-          _Line(color: color),
-        ],
-      ),
-    );
-  }
-}
-
-class _Line extends StatelessWidget {
-  const _Line({required this.color, this.width = 18});
-  final Color color;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: width,
-      height: 1.5,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(1),
-      ),
-    );
-  }
 }

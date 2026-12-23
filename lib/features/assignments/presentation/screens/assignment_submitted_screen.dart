@@ -11,7 +11,9 @@ import '../../domain/entities/assignment_submission_entity.dart';
 import '../controllers/assignment_submission_controller.dart';
 import '../widgets/assignments_skeleton.dart';
 import '../../../../core/router/route_names.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
+import '../../../../core/widgets/clean_rich_text.dart';
 
 /// SCR-19: Assignment Submitted Screen (Figma Node 76:2611 "Assignment Submitted (Revised)")
 ///
@@ -99,21 +101,34 @@ class _AssignmentSubmittedScreenState
         subState.status == SubmissionFlowStatus.error &&
         currentAssignment == null;
 
-    return Scaffold(
-      body: Stack(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go('/parent/assignments');
+        }
+      },
+      child: Scaffold(
+        body: Stack(
         children: [
           // Background Gradient matching TrueLern Figma canvas (Node 76:2611)
           Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment(-0.8, -1.0),
-                end: Alignment(0.8, 1.0),
-                stops: [0.0, 0.5, 1.0],
-                colors: [
-                  Color(0xFFF3E8FF), // Light purple
-                  Color(0xFFE0F2FE), // Sky blue tint
-                  Color(0xFFFFFFFF), // Pure white
-                ],
+                begin: const Alignment(-0.8, -1.0),
+                end: const Alignment(0.8, 1.0),
+                stops: const [0.0, 0.5, 1.0],
+                colors: context.themedColors(
+                  const [
+                    Color(0xFFF3E8FF), // Light purple
+                    Color(0xFFE0F2FE), // Sky blue tint
+                    Color(0xFFFFFFFF), // Pure white
+                  ],
+                  AppDarkColors.canvasGradient,
+                ),
               ),
             ),
           ),
@@ -134,16 +149,17 @@ class _AssignmentSubmittedScreenState
                         ? _buildLoadingSkeleton()
                         : (isError
                               ? _buildErrorState(subState.errorMessage)
-                              : _buildSubmittedContent(
-                                  currentAssignment,
-                                  subState,
-                                )),
+                                : _buildSubmittedContent(
+                                    currentAssignment,
+                                    subState,
+                                  )),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -190,7 +206,10 @@ class _AssignmentSubmittedScreenState
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.92),
+            color: context.themed(
+              Colors.white.withValues(alpha: 0.92),
+              AppDarkColors.surface,
+            ),
             borderRadius: BorderRadius.circular(16),
           ),
           child: const Column(
@@ -226,7 +245,7 @@ class _AssignmentSubmittedScreenState
           width: double.infinity,
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(16),
           ),
           child: const Column(
@@ -301,7 +320,7 @@ class _AssignmentSubmittedScreenState
       key: const Key('submitted_error_state'),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -314,9 +333,9 @@ class _AssignmentSubmittedScreenState
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFBA1A1A),
+            color: context.themed(const Color(0xFFBA1A1A), AppDarkColors.error),
             size: 48,
           ),
           const SizedBox(height: 16),
@@ -325,7 +344,10 @@ class _AssignmentSubmittedScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 20,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -335,7 +357,10 @@ class _AssignmentSubmittedScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -343,7 +368,10 @@ class _AssignmentSubmittedScreenState
             key: const Key('submitted_retry_button'),
             onPressed: _initController,
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF0037B1),
+              backgroundColor: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primary,
+              ),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -442,9 +470,12 @@ class _AssignmentSubmittedScreenState
                   width: 180,
                   height: 180,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.themed(Colors.white, AppDarkColors.surface),
                     borderRadius: BorderRadius.circular(32),
-                    border: Border.all(color: Colors.white, width: 4),
+                    border: Border.all(
+                      color: context.themed(Colors.white, AppDarkColors.border),
+                      width: 4,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.15),
@@ -479,7 +510,13 @@ class _AssignmentSubmittedScreenState
                   decoration: BoxDecoration(
                     color: const Color(0xFF10B981),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 4),
+                    border: Border.all(
+                      color: context.themed(
+                        Colors.white,
+                        AppDarkColors.background,
+                      ),
+                      width: 4,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.12),
@@ -514,7 +551,10 @@ class _AssignmentSubmittedScreenState
           style: GoogleFonts.hankenGrotesk(
             fontSize: 30,
             fontWeight: FontWeight.w800,
-            color: const Color(0xFF0037B1),
+            color: context.themed(
+              const Color(0xFF0037B1),
+              AppDarkColors.primaryForeground,
+            ),
             letterSpacing: -0.7,
             height: 36 / 28,
           ),
@@ -530,7 +570,10 @@ class _AssignmentSubmittedScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
               height: 24 / 16,
             ),
           ),
@@ -548,9 +591,17 @@ class _AssignmentSubmittedScreenState
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
+        color: context.themed(
+          Colors.white.withValues(alpha: 0.92),
+          AppDarkColors.surface,
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.6)),
+        border: Border.all(
+          color: context.themed(
+            Colors.white.withValues(alpha: 0.6),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.05),
@@ -580,8 +631,11 @@ class _AssignmentSubmittedScreenState
                   'assets/icons/submission_doc_icon.svg',
                   width: 16,
                   height: 20,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFF1A1B23),
+                  colorFilter: ColorFilter.mode(
+                    context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                     BlendMode.srcIn,
                   ),
                 ),
@@ -592,7 +646,10 @@ class _AssignmentSubmittedScreenState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1A1B23),
+                      color: context.themed(
+                        const Color(0xFF1A1B23),
+                        AppDarkColors.textPrimary,
+                      ),
                       height: 24 / 16,
                     ),
                   ),
@@ -604,9 +661,15 @@ class _AssignmentSubmittedScreenState
             // Row 1: Submitted vs Today, 4:30 PM (Node 76:2638)
             Container(
               padding: const EdgeInsets.only(top: 8, bottom: 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(
-                  bottom: BorderSide(color: Color(0xFFE2E1ED), width: 1),
+                  bottom: BorderSide(
+                    color: context.themed(
+                      const Color(0xFFE2E1ED),
+                      AppDarkColors.border,
+                    ),
+                    width: 1,
+                  ),
                 ),
               ),
               child: Row(
@@ -618,7 +681,10 @@ class _AssignmentSubmittedScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                         height: 20 / 14,
                       ),
                     ),
@@ -630,7 +696,10 @@ class _AssignmentSubmittedScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1A1B23),
+                        color: context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                         letterSpacing: 0.1,
                         height: 20 / 14,
                       ),
@@ -652,7 +721,10 @@ class _AssignmentSubmittedScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                         height: 20 / 14,
                       ),
                     ),
@@ -664,7 +736,10 @@ class _AssignmentSubmittedScreenState
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8E7F3),
+                      color: context.themed(
+                        const Color(0xFFE8E7F3),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Row(
@@ -674,8 +749,11 @@ class _AssignmentSubmittedScreenState
                           'assets/icons/submission_hourglass.svg',
                           width: 11,
                           height: 14,
-                          colorFilter: const ColorFilter.mode(
-                            Color(0xFF0037B1),
+                          colorFilter: ColorFilter.mode(
+                            context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primaryForeground,
+                            ),
                             BlendMode.srcIn,
                           ),
                         ),
@@ -685,7 +763,10 @@ class _AssignmentSubmittedScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF0037B1),
+                            color: context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primaryForeground,
+                            ),
                             height: 16 / 12,
                           ),
                         ),
@@ -701,9 +782,15 @@ class _AssignmentSubmittedScreenState
               const SizedBox(height: 12),
               Container(
                 padding: const EdgeInsets.only(top: 12),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   border: Border(
-                    top: BorderSide(color: Color(0xFFE2E1ED), width: 1),
+                    top: BorderSide(
+                      color: context.themed(
+                        const Color(0xFFE2E1ED),
+                        AppDarkColors.border,
+                      ),
+                      width: 1,
+                    ),
                   ),
                 ),
                 child: Row(
@@ -715,7 +802,10 @@ class _AssignmentSubmittedScreenState
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           height: 20 / 14,
                         ),
                       ),
@@ -727,7 +817,10 @@ class _AssignmentSubmittedScreenState
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                           letterSpacing: 0.1,
                           height: 20 / 14,
                         ),
@@ -755,8 +848,11 @@ class _AssignmentSubmittedScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.04),
@@ -775,7 +871,7 @@ class _AssignmentSubmittedScreenState
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFA855F7).withValues(alpha: 0.1),
+                  color: const Color(0xFFA855F7).withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
@@ -783,8 +879,11 @@ class _AssignmentSubmittedScreenState
                     'assets/icons/submission_puzzle_small.svg',
                     width: 19,
                     height: 20,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFFA855F7),
+                    colorFilter: ColorFilter.mode(
+                      context.themed(
+                        const Color(0xFFA855F7),
+                        const Color(0xFFC084FC),
+                      ),
                       BlendMode.srcIn,
                     ),
                   ),
@@ -800,7 +899,10 @@ class _AssignmentSubmittedScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFFA855F7),
+                        color: context.themed(
+                          const Color(0xFFA855F7),
+                          const Color(0xFFC084FC),
+                        ),
                         letterSpacing: 0.6,
                         height: 16 / 12,
                       ),
@@ -811,7 +913,10 @@ class _AssignmentSubmittedScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1A1B23),
+                        color: context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                         height: 20 / 16,
                       ),
                     ),
@@ -823,12 +928,15 @@ class _AssignmentSubmittedScreenState
           const SizedBox(height: 14),
 
           // Description (Node 76:2663)
-          Text(
+          CleanRichText(
             description,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
               height: 20 / 14,
             ),
           ),
@@ -849,7 +957,10 @@ class _AssignmentSubmittedScreenState
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF0037B1),
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
                       letterSpacing: 0.1,
                       height: 20 / 14,
                     ),
@@ -859,8 +970,11 @@ class _AssignmentSubmittedScreenState
                     'assets/icons/submission_arrow_right.svg',
                     width: 12,
                     height: 12,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF0037B1),
+                    colorFilter: ColorFilter.mode(
+                      context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
                       BlendMode.srcIn,
                     ),
                   ),
@@ -880,7 +994,10 @@ class _AssignmentSubmittedScreenState
         key: const Key('back_to_learning_button'),
         onPressed: () => context.goNamed(AppRouteNames.parentDashboard),
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF0037B1),
+          backgroundColor: context.themed(
+            const Color(0xFF0037B1),
+            AppDarkColors.primary,
+          ),
           foregroundColor: Colors.white,
           elevation: 4,
           shadowColor: Colors.black.withValues(alpha: 0.15),

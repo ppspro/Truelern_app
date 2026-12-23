@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 /// Upcoming Competitions card banner corresponding to Figma Node 76:2048.
 class CompetitionsBanner extends StatelessWidget {
   final VoidCallback? onRegisterTap;
@@ -19,7 +21,10 @@ class CompetitionsBanner extends StatelessWidget {
           style: GoogleFonts.hankenGrotesk(
             fontSize: 21.5,
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF1A1B23),
+            color: context.themed(
+              const Color(0xFF1A1B23),
+              AppDarkColors.textPrimary,
+            ),
             height: 28 / 20,
           ),
         ),

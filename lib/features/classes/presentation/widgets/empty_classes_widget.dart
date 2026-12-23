@@ -37,20 +37,20 @@ class EmptyClassesWidget extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.08),
+                color: context.appColors.brandForeground.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.event_busy_rounded,
                 size: 40,
-                color: AppColors.primary,
+                color: context.appColors.brandForeground,
               ),
             ),
             const SizedBox(height: 24),
             Text(
               title,
               style: AppTypography.titleLarge.copyWith(
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
                 fontSize: 19.5,
               ),
               textAlign: TextAlign.center,
@@ -58,7 +58,9 @@ class EmptyClassesWidget extends StatelessWidget {
             const SizedBox(height: 12),
             Text(
               subtitle,
-              style: AppTypography.bodyMedium,
+              style: AppTypography.bodyMedium.copyWith(
+                color: context.appColors.textSecondary,
+              ),
               textAlign: TextAlign.center,
             ),
             if (onRefresh != null) ...[
@@ -68,8 +70,8 @@ class EmptyClassesWidget extends StatelessWidget {
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Check for Updates'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.border),
+                  foregroundColor: context.appColors.brandForeground,
+                  side: BorderSide(color: context.appColors.border),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

@@ -9,6 +9,7 @@ class CertificateDto {
     this.issueDate,
     required this.status,
     this.downloadUrl,
+    this.previewUrl,
     this.title,
     this.programName,
   });
@@ -18,6 +19,7 @@ class CertificateDto {
   final DateTime? issueDate;
   final String status;
   final String? downloadUrl;
+  final String? previewUrl;
   final String? title;
   final String? programName;
 
@@ -64,6 +66,7 @@ class CertificateDto {
             rawUrl.toString().trim().isNotEmpty)
         ? rawUrl.toString().trim()
         : null;
+    final preview = json['previewUrl']?.toString();
 
     // 6. Resolve Title / Program
     final titleStr =
@@ -80,6 +83,7 @@ class CertificateDto {
       issueDate: parsedDate,
       status: statusStr,
       downloadUrl: url,
+      previewUrl: preview,
       title: titleStr?.toString(),
       programName: programStr?.toString(),
     );
@@ -96,6 +100,7 @@ class CertificateDto {
       issueDate: issueDate,
       status: status,
       downloadUrl: downloadUrl,
+      previewUrl: previewUrl,
       title: title,
       programName: programName,
       childStudentId: childStudentId,

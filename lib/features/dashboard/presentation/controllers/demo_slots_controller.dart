@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/local_notification_service.dart';
 import '../../domain/entities/demo_booking_entity.dart';
 import '../../domain/entities/demo_slot_entity.dart';
 import 'child_demo_status_controller.dart';
@@ -252,6 +253,12 @@ class DemoSlotsController extends Notifier<DemoSlotsState> {
             lastConfirmedBooking: bookingEntity,
           );
         }
+        try {
+          await _scheduleBookingNotifications(bookingEntity);
+        } catch (_) {
+          // Local notification permission/scheduling must not mark a confirmed
+          // server booking as failed.
+        }
         await ref
             .read(childDemoStatusControllerProvider.notifier)
             .resolveStatusForChild(studentId: studentId, forceRefresh: true);
@@ -272,6 +279,42 @@ class DemoSlotsController extends Notifier<DemoSlotsState> {
       );
       return false;
     }
+  }
+
+  Future<void> _scheduleBookingNotifications(DemoBookingEntity booking) async {
+    final baseId = booking.bookingId.hashCode & 0x7fffffff;
+    final child = booking.studentName?.trim();
+    final childLabel = child == null || child.isEmpty ? 'your child' : child;
+    final title = 'Demo session booked';
+    final details =
+        '$childLabel · ${booking.courseName} · ${booking.formattedDateTime}';
+
+    await LocalNotificationService.instance.requestPermissions();
+    await LocalNotificationService.instance.showNow(
+      id: baseId,
+      title: title,
+      body: details,
+      payload: 'demo:${booking.bookingId}',
+    );
+
+    final reminder = booking.startDateTime.subtract(
+      const Duration(minutes: 15),
+    );
+    await LocalNotificationService.instance.schedule(
+      id: baseId + 1,
+      when: reminder,
+      title: 'Demo session in 15 minutes',
+      body:
+          '$childLabel\'s ${booking.courseName} demo starts at ${booking.formattedTime}.',
+      payload: 'demo:${booking.bookingId}',
+    );
+    await LocalNotificationService.instance.schedule(
+      id: baseId + 2,
+      when: booking.startDateTime,
+      title: 'Demo session starting now',
+      body: '$childLabel\'s ${booking.courseName} demo is ready to join.',
+      payload: 'demo:${booking.bookingId}',
+    );
   }
 
   /// Retrieves the latest confirmed demo session from GET /api/parent/demo.

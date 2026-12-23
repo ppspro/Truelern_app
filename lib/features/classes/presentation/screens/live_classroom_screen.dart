@@ -577,14 +577,37 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen> {
       _controller?.loadRequest(Uri.parse('about:blank'));
     } catch (_) {}
 
-    if (context.canPop()) {
-      context.pop();
-    } else if (widget.booking != null) {
-      context.go(AppRoutePaths.demoClassPreJoin, extra: widget.booking);
+    if (widget.booking != null) {
+      context.pushReplacement(
+        AppRoutePaths.demoClassPreJoin,
+        extra: widget.booking,
+      );
     } else if (widget.fromDemo || widget.classId.startsWith('DEMO-')) {
-      context.go('${AppRoutePaths.demoClassPreJoin}?bookingId=${widget.classId}');
+      context.pushReplacement(
+        '${AppRoutePaths.demoClassPreJoin}?bookingId=${widget.classId}',
+      );
+    } else if (context.canPop()) {
+      context.pop();
     } else {
-      _handleClassroomExit();
+      _onReturnToClasses();
+    }
+  }
+
+  /// Returns to the Classes tab cleanly when exiting a failed non-demo join
+  void _onReturnToClasses() {
+    if (_hasExitedClassroom || !mounted) return;
+    _hasExitedClassroom = true;
+
+    try {
+      _controller?.loadRequest(Uri.parse('about:blank'));
+    } catch (_) {}
+
+    try {
+      context.go(AppRoutePaths.parentClasses);
+    } catch (_) {
+      if (context.canPop()) {
+        context.pop();
+      }
     }
   }
 
@@ -598,7 +621,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen> {
       '[Classroom Navigation] Navigating to Class Summary for class $effectiveClassId',
     );
     try {
-      context.go(
+      context.pushReplacement(
         '/parent/classes/$effectiveClassId/summary',
         extra: {
           'session': widget.session,
@@ -805,7 +828,7 @@ class _LiveClassroomScreenState extends ConsumerState<LiveClassroomScreen> {
                               children: [
                                 OutlinedButton(
                                   key: const Key('classroom_back_to_demo_button'),
-                                  onPressed: _isDemoSession ? _onBackToDemo : _navigateToSummary,
+                                  onPressed: _isDemoSession ? _onBackToDemo : _onReturnToClasses,
                                   style: OutlinedButton.styleFrom(
                                     foregroundColor: Colors.white,
                                     side: const BorderSide(

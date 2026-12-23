@@ -61,14 +61,20 @@ class _ParentCommunicationPreferencesScreenState
 
     return Scaffold(
       key: const Key('parent_communication_preferences_screen'),
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: context.themed(
+        const Color(0xFFFAF8FF),
+        AppDarkColors.background,
+      ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
-            stops: [0.0, 0.45, 1.0],
+            colors: context.themedColors(
+              const [Color(0xFFF3E8FF), Color(0xFFE0F2FE), Color(0xFFFFFFFF)],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.45, 1.0],
           ),
         ),
         child: SafeArea(
@@ -88,8 +94,13 @@ class _ParentCommunicationPreferencesScreenState
   Widget _buildBody(ParentPreferencesState state) {
     if (state is ParentPreferencesLoading ||
         state is ParentPreferencesInitial) {
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.primary),
+      return Center(
+        child: CircularProgressIndicator(
+          color: context.themed(
+            AppColors.primary,
+            AppDarkColors.primaryForeground,
+          ),
+        ),
       );
     }
 
@@ -100,10 +111,10 @@ class _ParentCommunicationPreferencesScreenState
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.error_outline_rounded,
                 size: 48,
-                color: AppColors.error,
+                color: context.themed(AppColors.error, AppDarkColors.error),
               ),
               const SizedBox(height: 16),
               Text(
@@ -111,7 +122,10 @@ class _ParentCommunicationPreferencesScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF0F172A),
+                  color: context.themed(
+                    const Color(0xFF0F172A),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -120,7 +134,10 @@ class _ParentCommunicationPreferencesScreenState
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textSecondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -133,7 +150,10 @@ class _ParentCommunicationPreferencesScreenState
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Try Again'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: context.themed(
+                    AppColors.primary,
+                    AppDarkColors.primary,
+                  ),
                   foregroundColor: Colors.white,
                 ),
               ),
@@ -166,7 +186,10 @@ class _ParentCommunicationPreferencesScreenState
                   Text(
                     'Manage your communication channels and alert notifications.',
                     style: AppTypography.bodyMedium.copyWith(
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textSecondary,
+                      ),
                       fontSize: 14,
                     ),
                   ),
@@ -177,15 +200,26 @@ class _ParentCommunicationPreferencesScreenState
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFEF2F2),
+                        color: context.themed(
+                          const Color(0xFFFEF2F2),
+                          AppDarkColors.errorBg,
+                        ),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFFECACA)),
+                        border: Border.all(
+                          color: context.themed(
+                            const Color(0xFFFECACA),
+                            AppDarkColors.error.withValues(alpha: 0.4),
+                          ),
+                        ),
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.notifications_off_rounded,
-                            color: Color(0xFFDC2626),
+                            color: context.themed(
+                              const Color(0xFFDC2626),
+                              AppDarkColors.error,
+                            ),
                             size: 20,
                           ),
                           const SizedBox(width: 10),
@@ -195,7 +229,10 @@ class _ParentCommunicationPreferencesScreenState
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFF991B1B),
+                                color: context.themed(
+                                  const Color(0xFF991B1B),
+                                  AppDarkColors.error,
+                                ),
                               ),
                             ),
                           ),
@@ -358,14 +395,24 @@ class _ParentCommunicationPreferencesScreenState
   Widget _buildSectionHeader({required IconData icon, required String title}) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF1E4ED8)),
+        Icon(
+          icon,
+          size: 18,
+          color: context.themed(
+            const Color(0xFF1E4ED8),
+            AppDarkColors.primaryForeground,
+          ),
+        ),
         const SizedBox(width: 8),
         Text(
           title,
           style: GoogleFonts.hankenGrotesk(
             fontSize: 15,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF0F172A),
+            color: context.themed(
+              const Color(0xFF0F172A),
+              AppDarkColors.textPrimary,
+            ),
           ),
         ),
       ],
@@ -375,9 +422,11 @@ class _ParentCommunicationPreferencesScreenState
   Widget _buildGroupCard(List<Widget> children) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x06000000),
@@ -410,7 +459,9 @@ class _ParentCommunicationPreferencesScreenState
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: iconColor.withValues(alpha: 0.1),
+                  color: iconColor.withValues(
+                    alpha: context.isDarkMode ? 0.18 : 0.1,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(icon, color: iconColor, size: 18),
@@ -425,7 +476,10 @@ class _ParentCommunicationPreferencesScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0F172A),
+                        color: context.themed(
+                          const Color(0xFF0F172A),
+                          AppDarkColors.textPrimary,
+                        ),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -433,7 +487,10 @@ class _ParentCommunicationPreferencesScreenState
                       subtitle,
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 12.5,
-                        color: const Color(0xFF64748B),
+                        color: context.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
@@ -443,17 +500,26 @@ class _ParentCommunicationPreferencesScreenState
                 value: value,
                 onChanged: disabled ? null : onChanged,
                 activeThumbColor: Colors.white,
-                activeTrackColor: const Color(0xFF1E4ED8),
+                activeTrackColor: context.themed(
+                  const Color(0xFF1E4ED8),
+                  AppDarkColors.primary,
+                ),
                 inactiveThumbColor: Colors.white,
-                inactiveTrackColor: const Color(0xFFCBD5E1),
+                inactiveTrackColor: context.themed(
+                  const Color(0xFFCBD5E1),
+                  AppDarkColors.borderMedium,
+                ),
               ),
             ],
           ),
         ),
         if (showDivider)
-          const Divider(
+          Divider(
             height: 1,
-            color: Color(0xFFF1F5F9),
+            color: context.themed(
+              const Color(0xFFF1F5F9),
+              AppDarkColors.border,
+            ),
             indent: 64,
             endIndent: 16,
           ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_names.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../assignments/domain/entities/assignment_entity.dart';
 import '../../../assignments/presentation/controllers/assignments_controller.dart';
 import '../../../assignments/presentation/controllers/assignments_state.dart';
@@ -271,22 +272,38 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
       computedPending = dashLoaded!.pendingAssignmentsCount!;
     }
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFFAF8FF),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (context.canPop()) {
+          context.pop();
+        } else {
+          context.go(AppRoutePaths.parentDashboard);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: context.themed(
+          const Color(0xFFFAF8FF),
+          AppDarkColors.background,
+        ),
       body: SafeArea(
-        top: false,
         bottom: true,
-        child: Stack(
+        child: Column(
           children: [
-            // Scrollable content
-            AppRefreshIndicator(
-              onRefresh: () => _loadData(isRefresh: true),
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.only(top: 88, bottom: 32),
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
+            _buildTopAppBar(context),
+            Expanded(
+              child: AppRefreshIndicator(
+                onRefresh: () => _loadData(isRefresh: true),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.only(top: 16, bottom: 32),
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 768),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       // 1. Hero Header
@@ -375,17 +392,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                   ),
                 ),
               ),
+                    ),
+                  ),
             ),
-
-            // Floating TopAppBar
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _buildTopAppBar(context),
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -394,22 +407,8 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
 
   Widget _buildTopAppBar(BuildContext context) {
     return Container(
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 8,
-        left: 16,
-        right: 16,
-        bottom: 12,
-      ),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.88),
-        boxShadow: const [
-          BoxShadow(
-            color: Color.fromRGBO(0, 0, 0, 0.05),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -422,19 +421,14 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 context.go('/parent/classes');
               }
             },
-            child: Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFFE2E8F0)),
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 16,
-                  color: Color(0xFF0F172A),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 20,
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
                 ),
               ),
             ),
@@ -443,12 +437,16 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             'assets/images/truelern_logo.png',
             height: 38,
             fit: BoxFit.contain,
+            color: context.isDarkMode ? AppDarkColors.textPrimary : null,
             errorBuilder: (_, _, _) => Text(
               'TrueLern',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 23.5,
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
               ),
             ),
           ),
@@ -456,15 +454,23 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             width: 36,
             height: 36,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.themed(Colors.white, AppDarkColors.surface),
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+              ),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.notifications_none_rounded,
                 size: 20,
-                color: Color(0xFF0F172A),
+                color: context.themed(
+                  const Color(0xFF0F172A),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -517,7 +523,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                   fontSize: 17,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.8,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ],
@@ -532,7 +541,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
           style: GoogleFonts.hankenGrotesk(
             fontSize: 17,
             fontWeight: FontWeight.w700,
-            color: const Color(0xFF1A1B23),
+            color: context.themed(
+              const Color(0xFF1A1B23),
+              AppDarkColors.textPrimary,
+            ),
             height: 24 / 16,
           ),
         ),
@@ -544,7 +556,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
           style: GoogleFonts.hankenGrotesk(
             fontSize: 17,
             fontWeight: FontWeight.w400,
-            color: const Color(0xFF434655),
+            color: context.themed(
+              const Color(0xFF434655),
+              AppDarkColors.textSecondary,
+            ),
             height: 24 / 16,
           ),
         ),
@@ -572,9 +587,14 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+        border: Border.all(
+          color: context.themed(
+            Colors.white.withValues(alpha: 0.5),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.04),
@@ -615,7 +635,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 17,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF1A1B23),
+                        color: context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                         height: 24 / 16,
                       ),
                     ),
@@ -625,7 +648,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0037B1),
+                        color: context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primaryForeground,
+                        ),
                         height: 24 / 16,
                       ),
                     ),
@@ -641,7 +667,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 17,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
                     height: 24 / 16,
                   ),
                 ),
@@ -653,7 +682,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                   height: 8,
                   width: double.infinity,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8E7F3),
+                    color: context.themed(
+                      const Color(0xFFE8E7F3),
+                      AppDarkColors.surfaceSecondary,
+                    ),
                     borderRadius: BorderRadius.circular(9999),
                   ),
                   child: progressRatio > 0.0
@@ -676,10 +708,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 if (batch?.instructor != null) ...[
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.person_outline_rounded,
                         size: 14,
-                        color: Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Flexible(
@@ -690,7 +725,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 14,
                             fontWeight: FontWeight.w400,
-                            color: const Color(0xFF434655),
+                            color: context.themed(
+                              const Color(0xFF434655),
+                              AppDarkColors.textSecondary,
+                            ),
                           ),
                         ),
                       ),
@@ -703,10 +741,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 if (batch?.batchCode != null) ...[
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.tag_rounded,
                         size: 14,
-                        color: Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                       ),
                       const SizedBox(width: 6),
                       Text(
@@ -714,7 +755,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 13,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -745,8 +789,11 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
         child: Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(24),
+            border: context.isDarkMode
+                ? Border.all(color: AppDarkColors.border)
+                : null,
             boxShadow: const [
               BoxShadow(
                 color: Color.fromRGBO(0, 0, 0, 0.04),
@@ -768,10 +815,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                       color: const Color(0xFF22D3EE).withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Center(
+                    child: Center(
                       child: Icon(
                         Icons.videocam_rounded,
-                        color: Color(0xFF0037B1),
+                        color: context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primaryForeground,
+                        ),
                         size: 22,
                       ),
                     ),
@@ -783,7 +833,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F2FE),
+                        color: context.themed(
+                          const Color(0xFFF3F2FE),
+                          AppDarkColors.surfaceSecondary,
+                        ),
                         borderRadius: BorderRadius.circular(9999),
                       ),
                       child: Text(
@@ -791,7 +844,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 17,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           height: 24 / 16,
                         ),
                       ),
@@ -804,7 +860,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                   height: 24 / 16,
                 ),
               ),
@@ -812,10 +871,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.access_time_rounded,
                       size: 12,
-                      color: Color(0xFF434655),
+                      color: context.themed(
+                        const Color(0xFF434655),
+                        AppDarkColors.textMuted,
+                      ),
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -825,7 +887,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 17,
                           fontWeight: FontWeight.w400,
-                          color: const Color(0xFF434655),
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
                           height: 24 / 16,
                         ),
                       ),
@@ -846,8 +911,11 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(24),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.04),
@@ -865,10 +933,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
               color: const Color(0xFF22D3EE).withValues(alpha: 0.10),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Center(
+            child: Center(
               child: Icon(
                 Icons.videocam_off_rounded,
-                color: Color(0xFF94A3B8),
+                color: context.themed(
+                  const Color(0xFF94A3B8),
+                  AppDarkColors.textMuted,
+                ),
                 size: 22,
               ),
             ),
@@ -879,7 +950,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 16,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 4),
@@ -889,7 +963,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF94A3B8),
+              color: context.themed(
+                const Color(0xFF94A3B8),
+                AppDarkColors.textMuted,
+              ),
             ),
           ),
         ],
@@ -912,8 +989,11 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(24),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.04),
@@ -933,8 +1013,14 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 height: 42,
                 decoration: BoxDecoration(
                   color: pendingCount > 0
-                      ? const Color(0xFFBA1A1A).withValues(alpha: 0.10)
-                      : const Color(0xFF10B981).withValues(alpha: 0.10),
+                      ? context.themed(
+                          const Color(0xFFBA1A1A).withValues(alpha: 0.10),
+                          AppDarkColors.errorBg,
+                        )
+                      : context.themed(
+                          const Color(0xFF10B981).withValues(alpha: 0.10),
+                          AppDarkColors.successBg,
+                        ),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Center(
@@ -943,8 +1029,14 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                         ? Icons.assignment_outlined
                         : Icons.assignment_turned_in_outlined,
                     color: pendingCount > 0
-                        ? const Color(0xFFBA1A1A)
-                        : const Color(0xFF10B981),
+                        ? context.themed(
+                            const Color(0xFFBA1A1A),
+                            AppDarkColors.error,
+                          )
+                        : context.themed(
+                            const Color(0xFF10B981),
+                            AppDarkColors.success,
+                          ),
                     size: 22,
                   ),
                 ),
@@ -956,8 +1048,14 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 ),
                 decoration: BoxDecoration(
                   color: pendingCount > 0
-                      ? const Color(0xFFFFDAD6).withValues(alpha: 0.30)
-                      : const Color(0xFFD1FAE5).withValues(alpha: 0.50),
+                      ? context.themed(
+                          const Color(0xFFFFDAD6).withValues(alpha: 0.30),
+                          AppDarkColors.errorBg,
+                        )
+                      : context.themed(
+                          const Color(0xFFD1FAE5).withValues(alpha: 0.50),
+                          AppDarkColors.successBg,
+                        ),
                   borderRadius: BorderRadius.circular(9999),
                 ),
                 child: Text(
@@ -966,8 +1064,14 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: pendingCount > 0
-                        ? const Color(0xFFBA1A1A)
-                        : const Color(0xFF059669),
+                        ? context.themed(
+                            const Color(0xFFBA1A1A),
+                            AppDarkColors.error,
+                          )
+                        : context.themed(
+                            const Color(0xFF059669),
+                            AppDarkColors.success,
+                          ),
                     height: 24 / 16,
                   ),
                 ),
@@ -981,7 +1085,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
               height: 24 / 16,
             ),
           ),
@@ -1003,7 +1110,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
               key: const Key('view_all_tasks_button'),
               onPressed: () => context.go('/parent/assignments'),
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Color(0xFFE2E1ED), width: 2),
+                side: BorderSide(
+                  color: context.themed(
+                    const Color(0xFFE2E1ED),
+                    AppDarkColors.borderMedium,
+                  ),
+                  width: 2,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -1017,7 +1130,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w400,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                   height: 24 / 16,
                 ),
               ),
@@ -1038,7 +1154,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F2FE),
+        color: context.themed(
+          const Color(0xFFF3F2FE),
+          AppDarkColors.surfaceSecondary,
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
@@ -1047,8 +1166,11 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             Icons.insert_drive_file_outlined,
             size: 20,
             color: isOverdue
-                ? const Color(0xFFBA1A1A)
-                : const Color(0xFF0037B1),
+                ? context.themed(const Color(0xFFBA1A1A), AppDarkColors.error)
+                : context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primaryForeground,
+                  ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1062,7 +1184,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 17,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF1A1B23),
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                     height: 24 / 16,
                   ),
                 ),
@@ -1074,8 +1199,14 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                       color: isOverdue || isPending
-                          ? const Color(0xFFBA1A1A)
-                          : const Color(0xFF94A3B8),
+                          ? context.themed(
+                              const Color(0xFFBA1A1A),
+                              AppDarkColors.error,
+                            )
+                          : context.themed(
+                              const Color(0xFF94A3B8),
+                              AppDarkColors.textMuted,
+                            ),
                       height: 15 / 10,
                     ),
                   ),
@@ -1083,10 +1214,13 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
               ],
             ),
           ),
-          const Icon(
+          Icon(
             Icons.chevron_right_rounded,
             size: 18,
-            color: Color(0xFF434655),
+            color: context.themed(
+              const Color(0xFF434655),
+              AppDarkColors.textMuted,
+            ),
           ),
         ],
       ),
@@ -1097,15 +1231,21 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F2FE),
+        color: context.themed(
+          const Color(0xFFF3F2FE),
+          AppDarkColors.surfaceSecondary,
+        ),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle_outline_rounded,
             size: 20,
-            color: Color(0xFF10B981),
+            color: context.themed(
+              const Color(0xFF10B981),
+              AppDarkColors.success,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -1114,7 +1254,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 17,
                 fontWeight: FontWeight.w400,
-                color: const Color(0xFF434655),
+                color: context.themed(
+                  const Color(0xFF434655),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
           ),
@@ -1132,17 +1275,23 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF0F0),
+        color: context.themed(
+          const Color(0xFFFFF0F0),
+          AppDarkColors.errorBg,
+        ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFBA1A1A).withValues(alpha: 0.15),
+          color: context.themed(
+            const Color(0xFFBA1A1A).withValues(alpha: 0.15),
+            AppDarkColors.error.withValues(alpha: 0.3),
+          ),
         ),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.cloud_off_rounded,
-            color: Color(0xFFBA1A1A),
+            color: context.themed(const Color(0xFFBA1A1A), AppDarkColors.error),
             size: 28,
           ),
           const SizedBox(height: 8),
@@ -1151,7 +1300,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
-              color: const Color(0xFFBA1A1A),
+              color: context.themed(
+                const Color(0xFFBA1A1A),
+                AppDarkColors.error,
+              ),
             ),
           ),
           const SizedBox(height: 12),
@@ -1162,7 +1314,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
               ),
             ),
           ),
@@ -1175,14 +1330,20 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3F2FE),
+        color: context.themed(
+          const Color(0xFFF3F2FE),
+          AppDarkColors.surfaceSecondary,
+        ),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.person_off_outlined,
-            color: Color(0xFF434655),
+            color: context.themed(
+              const Color(0xFF434655),
+              AppDarkColors.textMuted,
+            ),
             size: 28,
           ),
           const SizedBox(height: 8),
@@ -1191,7 +1352,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
         ],
@@ -1219,7 +1383,7 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       height: 150,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
@@ -1249,7 +1413,7 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
     return Container(
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
@@ -1290,7 +1454,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(0xFFE8E7F3),
+        color: context.themed(
+          const Color(0xFFE8E7F3),
+          AppDarkColors.surfaceSecondary,
+        ),
         borderRadius: BorderRadius.circular(radius),
       ),
     );
@@ -1311,7 +1478,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
               height: 24 / 16,
             ),
           ),
@@ -1358,8 +1528,11 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
       height: 108,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.05),
@@ -1389,7 +1562,10 @@ class _CurrentProgramScreenState extends ConsumerState<CurrentProgramScreen> {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
               height: 20 / 16,
             ),
           ),

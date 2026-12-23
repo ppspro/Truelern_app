@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:local_auth/local_auth.dart';
 
+import '../../../../core/constants/storage_keys.dart';
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../widgets/parent_hamburger_drawer.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 
@@ -41,10 +46,10 @@ class ParentSecurityPrivacyScreen extends StatefulWidget {
 class _ParentSecurityPrivacyScreenState
     extends State<ParentSecurityPrivacyScreen> {
   // Local state for the Biometric switch shown in Figma (Node 104:361)
-  bool _biometricEnabled = true;
+  bool _biometricEnabled = false;
+  bool _biometricBusy = false;
 
   // Icon assets downloaded directly from Figma MCP asset server
-  static const _svgBackArrow = 'assets/icons/sec_back_arrow.svg';
   static const _svgChevronRight = 'assets/icons/sec_chevron_right.svg';
   static const _svgLoginMethods = 'assets/icons/sec_login_methods.svg';
   static const _svgBiometric = 'assets/icons/sec_biometric.svg';
@@ -57,186 +62,298 @@ class _ParentSecurityPrivacyScreenState
   static const _svgPrivacyPolicy = 'assets/icons/sec_privacy_policy.svg';
   static const _svgTerms = 'assets/icons/sec_terms.svg';
 
+  final LocalAuthentication _localAuthentication = LocalAuthentication();
+  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
+
+  @override
+  void initState() {
+    super.initState();
+    _loadBiometricPreference();
+  }
+
+  Future<void> _loadBiometricPreference() async {
+    final value = await _secureStorage.read(key: StorageKeys.biometricEnabled);
+    if (mounted) setState(() => _biometricEnabled = value == 'true');
+  }
+
+  Future<void> _toggleBiometric() async {
+    if (_biometricBusy) return;
+    if (_biometricEnabled) {
+      await _secureStorage.write(
+        key: StorageKeys.biometricEnabled,
+        value: 'false',
+      );
+      if (mounted) setState(() => _biometricEnabled = false);
+      return;
+    }
+    setState(() => _biometricBusy = true);
+    try {
+      final supported = await _localAuthentication.isDeviceSupported();
+      if (!supported) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'This device has no secure biometric or device-lock method configured.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
+      final authenticated = await _localAuthentication.authenticate(
+        localizedReason:
+            'Verify your identity with biometrics or your device PIN/password',
+        options: const AuthenticationOptions(
+          // false intentionally allows Android device PIN/password and iOS
+          // passcode fallback on phones without a fingerprint sensor.
+          biometricOnly: false,
+          stickyAuth: true,
+          useErrorDialogs: true,
+        ),
+      );
+      if (authenticated) {
+        await _secureStorage.write(
+          key: StorageKeys.biometricEnabled,
+          value: 'true',
+        );
+        if (mounted) setState(() => _biometricEnabled = true);
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Biometric login was not enabled because verification was not completed.',
+            ),
+          ),
+        );
+      }
+    } on PlatformException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              error.message?.trim().isNotEmpty == true
+                  ? error.message!
+                  : 'Unable to verify device biometrics or screen lock.',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Biometric login could not be enabled on this device.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _biometricBusy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('parent_security_privacy_screen'),
       drawer: const ParentHamburgerDrawer(),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF3E8FF), // rgb(243, 232, 255)
-              Color(0xFFE0F2FE), // rgb(224, 242, 254)
-              Color(0xFFFFFFFF), // rgb(255, 255, 255)
-            ],
-            stops: [0.0, 0.5, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: Column(
-            children: [
-              // Header - Top Navigation (Node 104:315)
-              _buildTopHeader(context),
+      body: Builder(
+        builder: (scaffoldContext) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            final scaffoldState = Scaffold.maybeOf(scaffoldContext);
+            if (scaffoldState?.isDrawerOpen ?? false) {
+              scaffoldState!.closeDrawer();
+              return;
+            }
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutePaths.parentDashboard);
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: context.themedColors(const [
+                  Color(0xFFF3E8FF), // rgb(243, 232, 255)
+                  Color(0xFFE0F2FE), // rgb(224, 242, 254)
+                  Color(0xFFFFFFFF), // rgb(255, 255, 255)
+                ], AppDarkColors.canvasGradient),
+                stops: const [0.0, 0.5, 1.0],
+              ),
+            ),
+            child: SafeArea(
+              child: Column(
+                children: [
+                  // Header - Top Navigation (Node 104:315)
+                  _buildTopHeader(context),
 
-              // Main Content ScrollView (Node 104:322)
-              Expanded(
-                child: AppRefreshIndicator(
-                  onRefresh: () async {
-                    await Future.delayed(const Duration(milliseconds: 300));
-                  },
-                  child: SingleChildScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 24,
-                    ),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 720),
-                        child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // ── SECURITY SECTION (Node 104:323) ──
-                        _buildSectionTitle('SECURITY'),
-                        const SizedBox(height: 12),
-                        _buildCardGroup([
-                          _buildSettingRow(
-                            iconPath: _svgLoginMethods,
-                            title: 'Login Methods',
-                            subtitle: 'WhatsApp, Email, PIN, Biometric',
-                            showDivider: true,
-                            onTap: () {
-                              context.push(AppRoutePaths.parentLoginMethods);
-                            },
-                          ),
-                          _buildBiometricRow(),
-                          _buildSettingRow(
-                            iconPath: _svgLoginDevices,
-                            title: 'Login & Devices',
-                            subtitle: 'Manage active sessions',
-                            showDivider: true,
-                            onTap: () {
-                              context.push(AppRoutePaths.parentLoginDevices);
-                            },
-                          ),
-                          _buildSettingRow(
-                            iconPath: _svgSecurityActivity,
-                            title: 'Recent Security Activity',
-                            subtitle: 'View login history',
-                            showDivider: false,
-                            onTap: () {
-                              context.push(
-                                AppRoutePaths.parentRecentSecurityActivity,
-                              );
-                            },
-                          ),
-                        ]),
+                  // Main Content ScrollView (Node 104:322)
+                  Expanded(
+                    child: AppRefreshIndicator(
+                      onRefresh: _loadBiometricPreference,
+                      child: SingleChildScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 24,
+                        ),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 600),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // ── SECURITY SECTION (Node 104:323) ──
+                                _buildSectionTitle('SECURITY'),
+                                const SizedBox(height: 12),
+                                _buildCardGroup([
+                                  _buildSettingRow(
+                                    iconPath: _svgLoginMethods,
+                                    title: 'Login Methods',
+                                    subtitle: 'WhatsApp, Email, PIN, Biometric',
+                                    showDivider: true,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths.parentLoginMethods,
+                                      );
+                                    },
+                                  ),
+                                  _buildBiometricRow(),
+                                  _buildSettingRow(
+                                    iconPath: _svgLoginDevices,
+                                    title: 'Login & Devices',
+                                    subtitle: 'Manage active sessions',
+                                    showDivider: true,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths.parentLoginDevices,
+                                      );
+                                    },
+                                  ),
+                                  _buildSettingRow(
+                                    iconPath: _svgSecurityActivity,
+                                    title: 'Recent Security Activity',
+                                    subtitle: 'View login history',
+                                    showDivider: false,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths
+                                            .parentRecentSecurityActivity,
+                                      );
+                                    },
+                                  ),
+                                ]),
 
-                        const SizedBox(height: 24),
+                                const SizedBox(height: 24),
 
-                        // ── PRIVACY SECTION (Node 104:388) ──
-                        _buildSectionTitle('PRIVACY'),
-                        const SizedBox(height: 12),
-                        _buildCardGroup([
-                          _buildSettingRow(
-                            iconPath: _svgPersonalInfo,
-                            title: 'Personal Information',
-                            subtitle: 'Name, Email, WhatsApp',
-                            showDivider: true,
-                            onTap: () {
-                              context.push(AppRoutePaths.parentPersonalInfo);
-                            },
-                          ),
-                          _buildSettingRow(
-                            iconPath: _svgPrivacyPref,
-                            title: 'Privacy Preferences',
-                            subtitle: 'Data sharing & visibility',
-                            showDivider: true,
-                            onTap: () {
-                              context.push(
-                                AppRoutePaths.parentPrivacyPreferences,
-                              );
-                            },
-                          ),
-                          _buildSettingRow(
-                            iconPath: _svgCommPref,
-                            title: 'Communication Preferences',
-                            subtitle: 'Notifications & alerts',
-                            showDivider: true,
-                            onTap: () {
-                              context.push(
-                                AppRoutePaths.parentCommunicationPreferences,
-                              );
-                            },
-                          ),
-                          _buildSettingRow(
-                            iconPath: _svgDataPrivacy,
-                            title: 'Data & Privacy',
-                            subtitle: 'Download data or delete account',
-                            showDivider: false,
-                            onTap: () {
-                              context.push(AppRoutePaths.parentDataPrivacy);
-                            },
-                          ),
-                        ]),
+                                // ── PRIVACY SECTION (Node 104:388) ──
+                                _buildSectionTitle('PRIVACY'),
+                                const SizedBox(height: 12),
+                                _buildCardGroup([
+                                  _buildSettingRow(
+                                    iconPath: _svgPersonalInfo,
+                                    title: 'Personal Information',
+                                    subtitle: 'Name, Email, WhatsApp',
+                                    showDivider: true,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths.parentPersonalInfo,
+                                      );
+                                    },
+                                  ),
+                                  _buildSettingRow(
+                                    iconPath: _svgPrivacyPref,
+                                    title: 'Privacy Preferences',
+                                    subtitle: 'Data sharing & visibility',
+                                    showDivider: true,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths.parentPrivacyPreferences,
+                                      );
+                                    },
+                                  ),
+                                  _buildSettingRow(
+                                    iconPath: _svgCommPref,
+                                    title: 'Communication Preferences',
+                                    subtitle: 'Notifications & alerts',
+                                    showDivider: true,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths
+                                            .parentCommunicationPreferences,
+                                      );
+                                    },
+                                  ),
+                                  _buildSettingRow(
+                                    iconPath: _svgDataPrivacy,
+                                    title: 'Data & Privacy',
+                                    subtitle: 'Download data or delete account',
+                                    showDivider: false,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths.parentDataPrivacy,
+                                      );
+                                    },
+                                  ),
+                                ]),
 
-                        const SizedBox(height: 8),
+                                const SizedBox(height: 8),
 
-                        // ── Legal Documents Group (Node 104:441) ──
-                        _buildCardGroup([
-                          _buildSettingRow(
-                            iconPath: _svgPrivacyPolicy,
-                            title: 'Privacy Policy',
-                            subtitle: null,
-                            showDivider: true,
-                            onTap: () {
-                              context.push(AppRoutePaths.parentPrivacyPolicy);
-                            },
-                          ),
-                          _buildSettingRow(
-                            iconPath: _svgTerms,
-                            title: 'Terms & Conditions',
-                            subtitle: null,
-                            showDivider: false,
-                            onTap: () {
-                              context.push(AppRoutePaths.parentTermsConditions);
-                            },
-                          ),
-                        ]),
+                                // ── Legal Documents Group (Node 104:441) ──
+                                _buildCardGroup([
+                                  _buildSettingRow(
+                                    iconPath: _svgPrivacyPolicy,
+                                    title: 'Privacy Policy',
+                                    subtitle: null,
+                                    showDivider: true,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths.parentPrivacyPolicy,
+                                      );
+                                    },
+                                  ),
+                                  _buildSettingRow(
+                                    iconPath: _svgTerms,
+                                    title: 'Terms & Conditions',
+                                    subtitle: null,
+                                    showDivider: false,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutePaths.parentTermsConditions,
+                                      );
+                                    },
+                                  ),
+                                ]),
 
-                        const SizedBox(height: 32),
-                        ],
+                                const SizedBox(height: 32),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                    ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  /// Header Top Navigation matching Figma Node 104:315
+  /// Header Top Navigation matching transparent Home Screen AppBar geometry
   Widget _buildTopHeader(BuildContext context) {
     return Container(
-      height: 64,
-      padding: const EdgeInsets.only(left: 16, right: 40, top: 16, bottom: 16),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.8),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000), // rgba(0, 0, 0, 0.05)
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      height: 59,
+      padding: const EdgeInsets.only(left: 16, right: 40),
       child: Row(
         children: [
           // Back button (Node 104:316)
@@ -251,13 +368,12 @@ class _ParentSecurityPrivacyScreenState
             },
             child: Container(
               padding: const EdgeInsets.all(8),
-              child: SvgPicture.asset(
-                _svgBackArrow,
-                width: 14,
-                height: 14,
-                colorFilter: const ColorFilter.mode(
-                  Color(0xFF0037B1),
-                  BlendMode.srcIn,
+              child: Icon(
+                Icons.arrow_back_ios_new,
+                size: 20,
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
                 ),
               ),
             ),
@@ -272,7 +388,10 @@ class _ParentSecurityPrivacyScreenState
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,
                   height: 32 / 24,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -293,7 +412,10 @@ class _ParentSecurityPrivacyScreenState
           fontWeight: FontWeight.w600,
           height: 24 / 16,
           letterSpacing: 0.8,
-          color: const Color(0xFF434655),
+          color: context.themed(
+            const Color(0xFF434655),
+            AppDarkColors.textMuted,
+          ),
         ),
       ),
     );
@@ -304,8 +426,11 @@ class _ParentSecurityPrivacyScreenState
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12),
+        border: context.isDarkMode
+            ? Border.all(color: AppDarkColors.border)
+            : null,
         boxShadow: const [
           BoxShadow(
             color: Color(0x0A000000), // rgba(0, 0, 0, 0.04)
@@ -335,8 +460,14 @@ class _ParentSecurityPrivacyScreenState
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
         decoration: BoxDecoration(
           border: showDivider
-              ? const Border(
-                  bottom: BorderSide(color: Color(0xFFE2E1ED), width: 1),
+              ? Border(
+                  bottom: BorderSide(
+                    color: context.themed(
+                      const Color(0xFFE2E1ED),
+                      AppDarkColors.border,
+                    ),
+                    width: 1,
+                  ),
                 )
               : null,
         ),
@@ -347,7 +478,10 @@ class _ParentSecurityPrivacyScreenState
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: const Color(0xFFEDEDF9),
+                color: context.themed(
+                  const Color(0xFFEDEDF9),
+                  AppDarkColors.primaryTonal,
+                ),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Center(
@@ -355,8 +489,11 @@ class _ParentSecurityPrivacyScreenState
                   iconPath,
                   width: 20,
                   height: 20,
-                  colorFilter: const ColorFilter.mode(
-                    Color(0xFF0037B1),
+                  colorFilter: ColorFilter.mode(
+                    context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
                     BlendMode.srcIn,
                   ),
                 ),
@@ -377,7 +514,10 @@ class _ParentSecurityPrivacyScreenState
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
                       height: 24 / 16,
-                      color: const Color(0xFF1A1B23),
+                      color: context.themed(
+                        const Color(0xFF1A1B23),
+                        AppDarkColors.textPrimary,
+                      ),
                     ),
                   ),
                   if (subtitle != null) ...[
@@ -387,7 +527,10 @@ class _ParentSecurityPrivacyScreenState
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
                         height: 20 / 14,
-                        color: const Color(0xFF747686),
+                        color: context.themed(
+                          const Color(0xFF747686),
+                          AppDarkColors.textMuted,
+                        ),
                       ),
                     ),
                   ],
@@ -400,8 +543,11 @@ class _ParentSecurityPrivacyScreenState
               _svgChevronRight,
               width: 7.4,
               height: 12,
-              colorFilter: const ColorFilter.mode(
-                Color(0xFF747686),
+              colorFilter: ColorFilter.mode(
+                context.themed(
+                  const Color(0xFF747686),
+                  AppDarkColors.textMuted,
+                ),
                 BlendMode.srcIn,
               ),
             ),
@@ -415,8 +561,16 @@ class _ParentSecurityPrivacyScreenState
   Widget _buildBiometricRow() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      decoration: const BoxDecoration(
-        border: Border(bottom: BorderSide(color: Color(0xFFE2E1ED), width: 1)),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: context.themed(
+              const Color(0xFFE2E1ED),
+              AppDarkColors.border,
+            ),
+            width: 1,
+          ),
+        ),
       ),
       child: Row(
         children: [
@@ -425,7 +579,10 @@ class _ParentSecurityPrivacyScreenState
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: const Color(0xFFEDEDF9),
+              color: context.themed(
+                const Color(0xFFEDEDF9),
+                AppDarkColors.primaryTonal,
+              ),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Center(
@@ -433,8 +590,11 @@ class _ParentSecurityPrivacyScreenState
                 _svgBiometric,
                 width: 20,
                 height: 20,
-                colorFilter: const ColorFilter.mode(
-                  Color(0xFF0037B1),
+                colorFilter: ColorFilter.mode(
+                  context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primaryForeground,
+                  ),
                   BlendMode.srcIn,
                 ),
               ),
@@ -455,7 +615,10 @@ class _ParentSecurityPrivacyScreenState
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
                     height: 24 / 16,
-                    color: const Color(0xFF1A1B23),
+                    color: context.themed(
+                      const Color(0xFF1A1B23),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 Text(
@@ -464,7 +627,10 @@ class _ParentSecurityPrivacyScreenState
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                     height: 20 / 14,
-                    color: const Color(0xFF747686),
+                    color: context.themed(
+                      const Color(0xFF747686),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ),
               ],
@@ -473,11 +639,7 @@ class _ParentSecurityPrivacyScreenState
 
           // Switch toggle matching Figma Node 104:361 (44x24 pill)
           GestureDetector(
-            onTap: () {
-              setState(() {
-                _biometricEnabled = !_biometricEnabled;
-              });
-            },
+            onTap: _toggleBiometric,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               width: 44,
@@ -486,8 +648,14 @@ class _ParentSecurityPrivacyScreenState
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(9999),
                 color: _biometricEnabled
-                    ? const Color(0xFF1E4ED8)
-                    : const Color(0xFFC4C5D7),
+                    ? context.themed(
+                        const Color(0xFF1E4ED8),
+                        AppDarkColors.primary,
+                      )
+                    : context.themed(
+                        const Color(0xFFC4C5D7),
+                        AppDarkColors.borderMedium,
+                      ),
               ),
               child: AnimatedAlign(
                 duration: const Duration(milliseconds: 200),

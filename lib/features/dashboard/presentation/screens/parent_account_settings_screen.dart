@@ -5,10 +5,16 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/controllers/auth_state.dart';
 import '../controllers/parent_profile_controller.dart';
 import '../controllers/parent_profile_state.dart';
+import '../controllers/notification_preferences_controller.dart';
+import '../controllers/parent_preferences_controller.dart';
+import '../controllers/parent_preferences_state.dart';
+import '../controllers/notification_preferences_state.dart';
 import '../widgets/parent_hamburger_drawer.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 
@@ -34,15 +40,13 @@ class _ParentAccountSettingsScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(parentProfileControllerProvider.notifier).loadProfile();
+      ref.read(notificationPreferencesControllerProvider.notifier).loadPreferences();
+      ref.read(parentPreferencesControllerProvider.notifier).loadPreferences();
     });
   }
 
-  // Local state for Notifications toggle switch (Node 76:1556)
-  bool _notificationsEnabled = true;
-
   // Assets extracted directly from Figma Node 76:1485
   static const _avatarImg = 'assets/images/account_avatar.png';
-  static const _svgBack = 'assets/icons/account_back.svg';
   static const _svgEditPencil = 'assets/icons/account_edit_pencil.svg';
   static const _svgNameUser = 'assets/icons/account_name_user.svg';
   static const _svgChevronRight = 'assets/icons/account_chevron_right.svg';
@@ -71,131 +75,138 @@ class _ParentAccountSettingsScreenState
           ? profileState.profile.phone
           : (profileState.profile.alternatePhone.isNotEmpty
                 ? profileState.profile.alternatePhone
-                : '+1 (555) 123-4567');
+                : 'Not provided');
     } else if (authState is Authenticated && authState.user != null) {
       displayName =
           (authState.user!.name != null && authState.user!.name!.isNotEmpty)
           ? authState.user!.name!
           : 'Parent';
       displayEmail = authState.user!.email ?? '';
-      displayPhone = '+1 (555) 123-4567';
+      displayPhone = 'Not provided';
     } else {
       displayName = 'Parent';
       displayEmail = '';
-      displayPhone = '+1 (555) 123-4567';
+      displayPhone = 'Not provided';
     }
 
     return Scaffold(
       key: const Key('parent_account_settings_screen'),
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       drawer: const ParentHamburgerDrawer(),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment(-0.8, -0.8),
-            end: Alignment(0.8, 0.8),
-            colors: [
-              Color(0xFFF3E8FF), // rgb(243, 232, 255) - lavender
-              Color(0xFFE0F2FE), // rgb(224, 242, 254) - light sky blue
-              Color(0xFFFFFFFF), // rgb(255, 255, 255) - white
-            ],
-            stops: [0.0, 0.5, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              // ── Top App Bar (Node 76:1486) ─────────────────────────
-              _buildTopAppBar(context),
+      body: Builder(
+        builder: (scaffoldContext) => PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            final scaffoldState = Scaffold.maybeOf(scaffoldContext);
+            if (scaffoldState?.isDrawerOpen ?? false) {
+              scaffoldState!.closeDrawer();
+              return;
+            }
+            if (context.canPop()) {
+              context.pop();
+            } else {
+              context.go(AppRoutePaths.parentDashboard);
+            }
+          },
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: const Alignment(-0.8, -0.8),
+                end: const Alignment(0.8, 0.8),
+                colors: context.themedColors(const [
+                  Color(0xFFF3E8FF), // rgb(243, 232, 255) - lavender
+                  Color(0xFFE0F2FE), // rgb(224, 242, 254) - light sky blue
+                  Color(0xFFFFFFFF), // rgb(255, 255, 255) - white
+                ], AppDarkColors.canvasGradient),
+                stops: const [0.0, 0.5, 1.0],
+              ),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Column(
+                children: [
+                  // ── Top App Bar (Node 76:1486) ─────────────────────────
+                  _buildTopAppBar(context),
 
-              // ── Scrollable Body ─────────────────────────────────────
-              Expanded(
-                child: AppRefreshIndicator(
-                  onRefresh: () async {
-                    await ref
-                        .read(parentProfileControllerProvider.notifier)
-                        .loadProfile(refresh: true);
-                  },
-                  child: SingleChildScrollView(
-                    key: const Key('account_settings_scroll_view'),
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 48),
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 896),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // ── Profile Header (Node 76:1493) ───────────────
-                            _buildProfileHeader(context, name: displayName),
+                  // ── Scrollable Body ─────────────────────────────────────
+                  Expanded(
+                    child: AppRefreshIndicator(
+                      onRefresh: () async {
+                        await ref
+                            .read(parentProfileControllerProvider.notifier)
+                            .loadProfile(refresh: true);
+                      },
+                      child: SingleChildScrollView(
+                        key: const Key('account_settings_scroll_view'),
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.only(bottom: 48),
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 896),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // ── Profile Header (Node 76:1493) ───────────────
+                                _buildProfileHeader(context, name: displayName),
 
-                            const SizedBox(height: 24),
+                                const SizedBox(height: 24),
 
-                            // ── PERSONAL Section (Node 76:1505) ──────────────
-                            _buildSectionHeader('PERSONAL'),
-                            const SizedBox(height: 12),
-                            _buildPersonalCard(
-                              context,
-                              name: displayName,
-                              email: displayEmail,
-                              phone: displayPhone,
+                                // ── PERSONAL Section (Node 76:1505) ──────────────
+                                _buildSectionHeader('PERSONAL'),
+                                const SizedBox(height: 12),
+                                _buildPersonalCard(
+                                  context,
+                                  name: displayName,
+                                  email: displayEmail,
+                                  phone: displayPhone,
+                                ),
+
+                                const SizedBox(height: 24),
+
+                                // ── PREFERENCES Section (Node 76:1545) ───────────
+                                _buildSectionHeader('PREFERENCES'),
+                                const SizedBox(height: 12),
+                                _buildPreferencesCard(),
+
+                                const SizedBox(height: 24),
+
+                                // ── SECURITY Section (Node 76:1583) ──────────────
+                                _buildSectionHeader('SECURITY'),
+                                const SizedBox(height: 12),
+                                _buildSecurityCard(context),
+
+                                const SizedBox(height: 24),
+
+                                // ── ACCOUNT Section (Node 76:1599) ───────────────
+                                _buildSectionHeader('ACCOUNT'),
+                                const SizedBox(height: 12),
+                                _buildAccountCard(context),
+
+                                const SizedBox(height: 12),
+
+                                // ── Destructive Actions (Node 76:1612) ───────────
+                                _buildDestructiveActions(context),
+                              ],
                             ),
-
-                            const SizedBox(height: 24),
-
-                            // ── PREFERENCES Section (Node 76:1545) ───────────
-                            _buildSectionHeader('PREFERENCES'),
-                            const SizedBox(height: 12),
-                            _buildPreferencesCard(),
-
-                            const SizedBox(height: 24),
-
-                            // ── SECURITY Section (Node 76:1583) ──────────────
-                            _buildSectionHeader('SECURITY'),
-                            const SizedBox(height: 12),
-                            _buildSecurityCard(context),
-
-                            const SizedBox(height: 24),
-
-                            // ── ACCOUNT Section (Node 76:1599) ───────────────
-                            _buildSectionHeader('ACCOUNT'),
-                            const SizedBox(height: 12),
-                            _buildAccountCard(context),
-
-                            const SizedBox(height: 12),
-
-                            // ── Destructive Actions (Node 76:1612) ───────────
-                            _buildDestructiveActions(context),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-            ],
+            ),
           ),
         ),
       ),
     );
   }
 
-  /// Top App Bar (Node 76:1486)
-  /// Height 64px, rgba(250,248,255,0.8) with backdrop shadow, back button on left, centered title.
+  /// Top App Bar matching transparent Home Screen AppBar geometry
   Widget _buildTopAppBar(BuildContext context) {
-    return Container(
-      height: 64,
-      decoration: const BoxDecoration(
-        color: Color(0xCCFAF8FF), // rgba(250, 248, 255, 0.8)
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0D000000), // 0px 1px 2px rgba(0,0,0,0.05)
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+    return SizedBox(
+      height: 59,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -206,7 +217,10 @@ class _ParentAccountSettingsScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 25.5,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
                 height: 32 / 24,
               ),
             ),
@@ -229,7 +243,14 @@ class _ParentAccountSettingsScreenState
                 },
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: SvgPicture.asset(_svgBack, width: 16, height: 16),
+                  child: Icon(
+                    Icons.arrow_back_ios_new,
+                    size: 20,
+                    color: context.themed(
+                      const Color(0xFF191C1E),
+                      AppDarkColors.textPrimary,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -258,7 +279,13 @@ class _ParentAccountSettingsScreenState
                 height: 96,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFFAF8FF), width: 4),
+                  border: Border.all(
+                    color: context.themed(
+                      const Color(0xFFFAF8FF),
+                      AppDarkColors.surfaceElevated,
+                    ),
+                    width: 4,
+                  ),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x1A000000), // rgba(0,0,0,0.1)
@@ -294,10 +321,13 @@ class _ParentAccountSettingsScreenState
                   child: Container(
                     width: 28,
                     height: 28,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF0037B1), // Primary brand blue
+                    decoration: BoxDecoration(
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primary,
+                      ), // Primary brand blue
                       shape: BoxShape.circle,
-                      boxShadow: [
+                      boxShadow: const [
                         BoxShadow(
                           color: Color(0x1A000000),
                           blurRadius: 6,
@@ -334,7 +364,10 @@ class _ParentAccountSettingsScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 21.5,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1A1B23),
+              color: context.themed(
+                const Color(0xFF1A1B23),
+                AppDarkColors.textPrimary,
+              ),
               height: 28 / 20,
             ),
           ),
@@ -347,7 +380,10 @@ class _ParentAccountSettingsScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF434655),
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
               height: 20 / 14,
             ),
           ),
@@ -365,7 +401,10 @@ class _ParentAccountSettingsScreenState
         style: GoogleFonts.hankenGrotesk(
           fontSize: 15,
           fontWeight: FontWeight.w500,
-          color: const Color(0xFF434655),
+          color: context.themed(
+            const Color(0xFF434655),
+            AppDarkColors.textMuted,
+          ),
           letterSpacing: 0.7,
           height: 20 / 14,
         ),
@@ -385,10 +424,14 @@ class _ParentAccountSettingsScreenState
       children: [
         // Name Row (Node 76:1509)
         _buildSettingsRow(
-          iconBg: const Color(0x33DCE1FF), // rgba(220, 225, 255, 0.2)
+          iconBg: context.themed(
+            const Color(0x33DCE1FF),
+            AppDarkColors.primaryTonal,
+          ),
           iconSvg: _svgNameUser,
           iconWidth: 16,
           iconHeight: 16,
+          iconDarkTint: AppDarkColors.primaryForeground,
           label: 'Name',
           value: name,
           showChevron: true,
@@ -398,10 +441,14 @@ class _ParentAccountSettingsScreenState
 
         // Email Row (Node 76:1521)
         _buildSettingsRow(
-          iconBg: const Color(0x33DCE1FF), // rgba(220, 225, 255, 0.2)
+          iconBg: context.themed(
+            const Color(0x33DCE1FF),
+            AppDarkColors.primaryTonal,
+          ),
           iconSvg: _svgEmail,
           iconWidth: 20,
           iconHeight: 16,
+          iconDarkTint: AppDarkColors.primaryForeground,
           label: 'Email',
           value: email.isNotEmpty ? email : 'Not set',
           showChevron: true,
@@ -411,7 +458,10 @@ class _ParentAccountSettingsScreenState
 
         // WhatsApp Row (Node 76:1533)
         _buildSettingsRow(
-          iconBg: const Color(0x3322D3EE), // rgba(34, 211, 238, 0.2)
+          iconBg: context.themed(
+            const Color(0x3322D3EE),
+            const Color(0x2622D3EE),
+          ),
           iconSvg: _svgWhatsapp,
           iconWidth: 15,
           iconHeight: 22,
@@ -428,6 +478,13 @@ class _ParentAccountSettingsScreenState
   /// PREFERENCES Section Card (Node 76:1548)
   /// Notifications (toggle), Language, Timezone.
   Widget _buildPreferencesCard() {
+    final preferencesState = ref.watch(
+      notificationPreferencesControllerProvider,
+    );
+    final notificationsEnabled =
+        preferencesState is NotificationPreferencesLoaded
+        ? preferencesState.preferences.pushEnabled
+        : false;
     return _buildCardContainer(
       children: [
         // Notifications Row (Node 76:1549)
@@ -435,9 +492,15 @@ class _ParentAccountSettingsScreenState
           color: Colors.transparent,
           child: InkWell(
             onTap: () {
-              setState(() {
-                _notificationsEnabled = !_notificationsEnabled;
-              });
+              if (preferencesState is NotificationPreferencesLoaded) {
+                ref
+                    .read(notificationPreferencesControllerProvider.notifier)
+                    .updateChannelPreference(push: !notificationsEnabled);
+              } else {
+                ref
+                    .read(notificationPreferencesControllerProvider.notifier)
+                    .loadPreferences();
+              }
             },
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -448,7 +511,10 @@ class _ParentAccountSettingsScreenState
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0x338A4CFC), // rgba(138, 76, 252, 0.2)
+                      color: context.themed(
+                        const Color(0x338A4CFC),
+                        const Color(0x268A4CFC),
+                      ),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Center(
@@ -456,6 +522,12 @@ class _ParentAccountSettingsScreenState
                         _svgNotifications,
                         width: 16,
                         height: 20,
+                        colorFilter: context.isDarkMode
+                            ? const ColorFilter.mode(
+                                Color(0xFFA78BFA),
+                                BlendMode.srcIn,
+                              )
+                            : null,
                       ),
                     ),
                   ),
@@ -469,7 +541,10 @@ class _ParentAccountSettingsScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1A1B23),
+                        color: context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                         height: 24 / 16,
                       ),
                     ),
@@ -482,13 +557,19 @@ class _ParentAccountSettingsScreenState
                     height: 24,
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
-                      color: _notificationsEnabled
-                          ? const Color(0xFF0037B1) // Figma blue
-                          : const Color(0xFFC4C5D7),
+                      color: notificationsEnabled
+                          ? context.themed(
+                              const Color(0xFF0037B1),
+                              AppDarkColors.primary,
+                            ) // Figma blue
+                          : context.themed(
+                              const Color(0xFFC4C5D7),
+                              AppDarkColors.borderMedium,
+                            ),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Align(
-                      alignment: _notificationsEnabled
+                      alignment: notificationsEnabled
                           ? Alignment.centerRight
                           : Alignment.centerLeft,
                       child: Container(
@@ -507,28 +588,59 @@ class _ParentAccountSettingsScreenState
           ),
         ),
 
-        const Divider(height: 1, thickness: 1, color: Color(0xFFE8E7F3)),
+        Divider(
+          height: 1,
+          thickness: 1,
+          color: context.themed(const Color(0xFFE8E7F3), AppDarkColors.border),
+        ),
 
         // Language Row (Node 76:1559)
         _buildActionRow(
-          iconBg: const Color(0xFFE8E7F3),
+          iconBg: context.themed(
+            const Color(0xFFE8E7F3),
+            AppDarkColors.surfaceSecondary,
+          ),
           iconSvg: _svgLanguage,
           iconWidth: 20,
           iconHeight: 20,
+          iconDarkTint: AppDarkColors.textPrimary,
           title: 'Language',
-          trailingText: 'English',
+          trailingText: _resolvedLanguage(ref),
           showDivider: true,
         ),
 
         // Timezone Row (Node 76:1571)
         _buildActionRow(
-          iconBg: const Color(0x334F46E5), // rgba(79, 70, 229, 0.2)
+          iconBg: context.themed(
+            const Color(0x334F46E5),
+            AppDarkColors.primaryTonal,
+          ),
           iconSvg: _svgTimezone,
           iconWidth: 20,
           iconHeight: 20,
+          iconDarkTint: AppDarkColors.primaryForeground,
           title: 'Timezone',
-          trailingText: 'GMT-5',
+          trailingText: _resolvedTimezone(ref),
+          showDivider: true,
+        ),
+
+        _buildActionRow(
+          iconBg: context.themed(
+            const Color(0xFFE8E7F3),
+            AppDarkColors.surfaceSecondary,
+          ),
+          iconSvg: _svgLanguage,
+          iconWidth: 20,
+          iconHeight: 20,
+          iconDarkTint: AppDarkColors.textPrimary,
+          title: 'App Theme',
+          trailingText: switch (ref.watch(themeModeProvider)) {
+            ThemeMode.dark => 'Dark',
+            ThemeMode.light => 'Light',
+            _ => 'System',
+          },
           showDivider: false,
+          onTap: () => _showThemePicker(context),
         ),
       ],
     );
@@ -539,12 +651,16 @@ class _ParentAccountSettingsScreenState
     return _buildCardContainer(
       children: [
         _buildSettingsRow(
-          iconBg: const Color(0xFFE8E7F3),
+          iconBg: context.themed(
+            const Color(0xFFE8E7F3),
+            AppDarkColors.surfaceSecondary,
+          ),
           iconSvg: _svgLoginMethods,
           iconWidth: 23,
           iconHeight: 12,
+          iconDarkTint: AppDarkColors.textPrimary,
           label: 'Login Methods',
-          value: 'WhatsApp, Email',
+          value: 'WhatsApp, Email, Device security',
           showChevron: true,
           showDivider: false,
           onTap: () => context.push(AppRoutePaths.parentLoginMethods),
@@ -558,13 +674,17 @@ class _ParentAccountSettingsScreenState
     return _buildCardContainer(
       children: [
         _buildActionRow(
-          iconBg: const Color(0xFFE8E7F3),
+          iconBg: context.themed(
+            const Color(0xFFE8E7F3),
+            AppDarkColors.surfaceSecondary,
+          ),
           iconSvg: _svgPrivacy,
           iconWidth: 16,
           iconHeight: 20,
+          iconDarkTint: AppDarkColors.textPrimary,
           title: 'Privacy Policy',
           showDivider: false,
-          onTap: () => context.push(AppRoutePaths.parentSecurityPrivacy),
+          onTap: () => context.push(AppRoutePaths.parentPrivacyPolicy),
         ),
       ],
     );
@@ -579,7 +699,7 @@ class _ParentAccountSettingsScreenState
         children: [
           // Sign Out Button (Node 76:1613)
           Material(
-            color: Colors.white,
+            color: context.themed(Colors.white, AppDarkColors.surface),
             borderRadius: BorderRadius.circular(12),
             child: InkWell(
               key: const Key('account_settings_sign_out_button'),
@@ -590,7 +710,13 @@ class _ParentAccountSettingsScreenState
                 height: 56,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFFFDAD6), width: 1),
+                  border: Border.all(
+                    color: context.themed(
+                      const Color(0xFFFFDAD6),
+                      AppDarkColors.error.withValues(alpha: 0.4),
+                    ),
+                    width: 1,
+                  ),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x0D000000), // 0px 1px 1px rgba(0,0,0,0.05)
@@ -602,14 +728,27 @@ class _ParentAccountSettingsScreenState
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SvgPicture.asset(_svgSignOut, width: 18, height: 18),
+                    SvgPicture.asset(
+                      _svgSignOut,
+                      width: 18,
+                      height: 18,
+                      colorFilter: context.isDarkMode
+                          ? const ColorFilter.mode(
+                              AppDarkColors.error,
+                              BlendMode.srcIn,
+                            )
+                          : null,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Sign Out',
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFFBA1A1A),
+                        color: context.themed(
+                          const Color(0xFFBA1A1A),
+                          AppDarkColors.error,
+                        ),
                         height: 24 / 16,
                       ),
                     ),
@@ -627,7 +766,7 @@ class _ParentAccountSettingsScreenState
             child: InkWell(
               key: const Key('account_settings_delete_account_button'),
               borderRadius: BorderRadius.circular(12),
-              onTap: () => context.push(AppRoutePaths.parentDataPrivacy),
+              onTap: () => _showDeleteAccountDialog(context),
               child: Container(
                 width: double.infinity,
                 height: 50,
@@ -635,16 +774,27 @@ class _ParentAccountSettingsScreenState
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SvgPicture.asset(_svgDelete, width: 16, height: 18),
+                    SvgPicture.asset(
+                      _svgDelete,
+                      width: 16,
+                      height: 18,
+                      colorFilter: context.isDarkMode
+                          ? ColorFilter.mode(
+                              AppDarkColors.error.withValues(alpha: 0.85),
+                              BlendMode.srcIn,
+                            )
+                          : null,
+                    ),
                     const SizedBox(width: 8),
                     Text(
                       'Delete Account',
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: const Color(
-                          0xB3BA1A1A,
-                        ), // rgba(186, 26, 26, 0.7)
+                        color: context.themed(
+                          const Color(0xB3BA1A1A), // rgba(186, 26, 26, 0.7)
+                          AppDarkColors.error.withValues(alpha: 0.85),
+                        ),
                         height: 24 / 16,
                       ),
                     ),
@@ -664,10 +814,16 @@ class _ParentAccountSettingsScreenState
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
-        color: const Color(0xE6FFFFFF), // rgba(255, 255, 255, 0.9)
+        color: context.themed(
+          const Color(0xE6FFFFFF), // rgba(255, 255, 255, 0.9)
+          AppDarkColors.surfaceGlass,
+        ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0x80FFFFFF), // rgba(255, 255, 255, 0.5)
+          color: context.themed(
+            const Color(0x80FFFFFF), // rgba(255, 255, 255, 0.5)
+            AppDarkColors.surfaceGlassBorder,
+          ),
           width: 1,
         ),
         boxShadow: const [
@@ -691,6 +847,7 @@ class _ParentAccountSettingsScreenState
     required String iconSvg,
     required double iconWidth,
     required double iconHeight,
+    Color? iconDarkTint,
     required String label,
     required String value,
     required bool showChevron,
@@ -720,6 +877,9 @@ class _ParentAccountSettingsScreenState
                         iconSvg,
                         width: iconWidth,
                         height: iconHeight,
+                        colorFilter: context.isDarkMode && iconDarkTint != null
+                            ? ColorFilter.mode(iconDarkTint, BlendMode.srcIn)
+                            : null,
                       ),
                     ),
                   ),
@@ -736,7 +896,10 @@ class _ParentAccountSettingsScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 15,
                             fontWeight: FontWeight.w400,
-                            color: const Color(0xFF434655),
+                            color: context.themed(
+                              const Color(0xFF434655),
+                              AppDarkColors.textSecondary,
+                            ),
                             height: 20 / 14,
                           ),
                         ),
@@ -745,7 +908,10 @@ class _ParentAccountSettingsScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 17,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF1A1B23),
+                            color: context.themed(
+                              const Color(0xFF1A1B23),
+                              AppDarkColors.textPrimary,
+                            ),
                             height: 24 / 16,
                           ),
                         ),
@@ -755,14 +921,31 @@ class _ParentAccountSettingsScreenState
 
                   // Chevron Right (Node 76:1519)
                   if (showChevron)
-                    SvgPicture.asset(_svgChevronRight, width: 7.4, height: 12),
+                    SvgPicture.asset(
+                      _svgChevronRight,
+                      width: 7.4,
+                      height: 12,
+                      colorFilter: context.isDarkMode
+                          ? const ColorFilter.mode(
+                              AppDarkColors.textMuted,
+                              BlendMode.srcIn,
+                            )
+                          : null,
+                    ),
                 ],
               ),
             ),
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE8E7F3)),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: context.themed(
+              const Color(0xFFE8E7F3),
+              AppDarkColors.border,
+            ),
+          ),
       ],
     );
   }
@@ -773,6 +956,7 @@ class _ParentAccountSettingsScreenState
     required String iconSvg,
     required double iconWidth,
     required double iconHeight,
+    Color? iconDarkTint,
     required String title,
     String? trailingText,
     required bool showDivider,
@@ -801,6 +985,9 @@ class _ParentAccountSettingsScreenState
                         iconSvg,
                         width: iconWidth,
                         height: iconHeight,
+                        colorFilter: context.isDarkMode && iconDarkTint != null
+                            ? ColorFilter.mode(iconDarkTint, BlendMode.srcIn)
+                            : null,
                       ),
                     ),
                   ),
@@ -814,7 +1001,10 @@ class _ParentAccountSettingsScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1A1B23),
+                        color: context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                         height: 24 / 16,
                       ),
                     ),
@@ -827,7 +1017,10 @@ class _ParentAccountSettingsScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                         height: 20 / 14,
                       ),
                     ),
@@ -835,14 +1028,31 @@ class _ParentAccountSettingsScreenState
                   ],
 
                   // Chevron Right
-                  SvgPicture.asset(_svgChevronRight, width: 7.4, height: 12),
+                  SvgPicture.asset(
+                    _svgChevronRight,
+                    width: 7.4,
+                    height: 12,
+                    colorFilter: context.isDarkMode
+                        ? const ColorFilter.mode(
+                            AppDarkColors.textMuted,
+                            BlendMode.srcIn,
+                          )
+                        : null,
+                  ),
                 ],
               ),
             ),
           ),
         ),
         if (showDivider)
-          const Divider(height: 1, thickness: 1, color: Color(0xFFE8E7F3)),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: context.themed(
+              const Color(0xFFE8E7F3),
+              AppDarkColors.border,
+            ),
+          ),
       ],
     );
   }
@@ -885,7 +1095,10 @@ class _ParentAccountSettingsScreenState
             child: Text(
               'Cancel',
               style: GoogleFonts.hankenGrotesk(
-                color: const Color(0xFF747686),
+                color: ctx.themed(
+                  const Color(0xFF747686),
+                  AppDarkColors.textMuted,
+                ),
                 fontWeight: FontWeight.w500,
                 fontSize: 15,
               ),
@@ -926,5 +1139,112 @@ class _ParentAccountSettingsScreenState
     if (mounted) {
       context.go(AppRoutePaths.login);
     }
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(
+          'Delete Account',
+          style: GoogleFonts.hankenGrotesk(
+            fontWeight: FontWeight.w700,
+            color: ctx.themed(const Color(0xFFBA1A1A), AppDarkColors.error),
+          ),
+        ),
+        content: Text(
+          'This action is irreversible. All your data and account information will be permanently removed.',
+          style: GoogleFonts.hankenGrotesk(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(
+              'Cancel',
+              style: GoogleFonts.hankenGrotesk(
+                color: ctx.themed(
+                  const Color(0xFF747686),
+                  AppDarkColors.textMuted,
+                ),
+              ),
+            ),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFBA1A1A),
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              Navigator.of(ctx).pop();
+              context.push(AppRoutePaths.parentDataPrivacy);
+            },
+            child: Text(
+              'Delete',
+              style: GoogleFonts.hankenGrotesk(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _resolvedTimezone(WidgetRef ref) {
+    final prefsState = ref.watch(parentPreferencesControllerProvider);
+    if (prefsState is ParentPreferencesLoaded && prefsState.preferences.timezone.trim().isNotEmpty) {
+      return prefsState.preferences.timezone.trim();
+    }
+    return DateTime.now().timeZoneName;
+  }
+
+  String _resolvedLanguage(WidgetRef ref) {
+    final prefsState = ref.watch(parentPreferencesControllerProvider);
+    if (prefsState is ParentPreferencesLoaded && prefsState.preferences.language.trim().isNotEmpty) {
+      return prefsState.preferences.language.trim().toUpperCase();
+    }
+    return 'English';
+  }
+
+  Future<void> _showThemePicker(BuildContext context) async {
+    final selected = await showModalBottomSheet<ThemeMode>(
+      context: context,
+      backgroundColor: context.appColors.surface,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final current = ref.read(themeModeProvider);
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ListTile(
+                title: Text('App Theme'),
+                subtitle: Text('Choose how TrueLern follows your device theme.'),
+              ),
+              RadioGroup<ThemeMode>(
+                groupValue: current,
+                onChanged: (value) => Navigator.pop(sheetContext, value),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final option in const <(ThemeMode, String, String)>[
+                      (ThemeMode.system, 'Default', 'Follow device settings'),
+                      (ThemeMode.light, 'Light', 'Always use light theme'),
+                      (ThemeMode.dark, 'Dark', 'Always use dark theme'),
+                    ])
+                      RadioListTile<ThemeMode>(
+                        value: option.$1,
+                        title: Text(option.$2),
+                        subtitle: Text(option.$3),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    );
+    if (!mounted || selected == null) return;
+    await ref.read(themeModeProvider.notifier).setThemeMode(selected);
   }
 }

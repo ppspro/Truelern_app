@@ -24,12 +24,14 @@ class AssignmentSummaryCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: hasPending ? AppColors.warningBg : AppColors.surface,
+        color: hasPending
+            ? context.themed(AppColors.warningBg, AppDarkColors.warningBg)
+            : context.appColors.surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
           color: hasPending
               ? AppColors.warning.withValues(alpha: 0.4)
-              : AppColors.border,
+              : context.appColors.border,
         ),
         boxShadow: [
           BoxShadow(
@@ -47,15 +49,15 @@ class AssignmentSummaryCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: hasPending
                   ? AppColors.warning.withValues(alpha: 0.15)
-                  : AppColors.surfaceSecondary,
+                  : context.appColors.surfaceSecondary,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               Icons.assignment_outlined,
               size: 24,
               color: hasPending
-                  ? AppColors.warningDark
-                  : AppColors.textSecondary,
+                  ? context.themed(AppColors.warningDark, AppDarkColors.warning)
+                  : context.appColors.textSecondary,
             ),
           ),
           const SizedBox(width: 14),
@@ -66,7 +68,7 @@ class AssignmentSummaryCard extends StatelessWidget {
                 Text(
                   'Assignments',
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.appColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -78,8 +80,11 @@ class AssignmentSummaryCard extends StatelessWidget {
                       : 'Not available',
                   style: AppTypography.titleSmall.copyWith(
                     color: hasPending
-                        ? AppColors.warningDark
-                        : AppColors.textPrimary,
+                        ? context.themed(
+                            AppColors.warningDark,
+                            AppDarkColors.warning,
+                          )
+                        : context.appColors.textPrimary,
                   ),
                 ),
               ],

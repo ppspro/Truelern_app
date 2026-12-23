@@ -253,13 +253,14 @@ class _AssessmentRunnerScreenState
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: context.themed(Colors.white, AppDarkColors.surface),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text(
           'Submit Assessment?',
           style: GoogleFonts.hankenGrotesk(
             fontSize: 19,
             fontWeight: FontWeight.w700,
-            color: AppColors.textPrimary,
+            color: context.appColors.textPrimary,
           ),
         ),
         content: Column(
@@ -270,16 +271,24 @@ class _AssessmentRunnerScreenState
               'Are you sure you want to finish and submit your exam?',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
               ),
             ),
             const SizedBox(height: 16),
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
+                color: context.themed(
+                  const Color(0xFFF8FAFC),
+                  AppDarkColors.surfaceSecondary,
+                ),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(
+                  color: context.themed(
+                    const Color(0xFFE2E8F0),
+                    AppDarkColors.border,
+                  ),
+                ),
               ),
               child: Row(
                 children: [
@@ -292,7 +301,7 @@ class _AssessmentRunnerScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.textSecondary,
+                            color: context.appColors.textSecondary,
                           ),
                         ),
                         Text(
@@ -300,7 +309,10 @@ class _AssessmentRunnerScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF059669),
+                            color: context.themed(
+                              const Color(0xFF059669),
+                              AppDarkColors.success,
+                            ),
                           ),
                         ),
                       ],
@@ -316,7 +328,7 @@ class _AssessmentRunnerScreenState
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 12,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.textSecondary,
+                              color: context.appColors.textSecondary,
                             ),
                           ),
                           Text(
@@ -324,7 +336,10 @@ class _AssessmentRunnerScreenState
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFFD97706),
+                              color: context.themed(
+                                const Color(0xFFD97706),
+                                AppDarkColors.warning,
+                              ),
                             ),
                           ),
                         ],
@@ -338,10 +353,13 @@ class _AssessmentRunnerScreenState
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.info_outline_rounded,
                     size: 16,
-                    color: Color(0xFFD97706),
+                    color: context.themed(
+                      const Color(0xFFD97706),
+                      AppDarkColors.warning,
+                    ),
                   ),
                   const SizedBox(width: 6),
                   Expanded(
@@ -349,7 +367,10 @@ class _AssessmentRunnerScreenState
                       'Unanswered questions will receive 0 marks.',
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 12,
-                        color: const Color(0xFFB45309),
+                        color: context.themed(
+                          const Color(0xFFB45309),
+                          AppDarkColors.warning,
+                        ),
                       ),
                     ),
                   ),
@@ -365,7 +386,7 @@ class _AssessmentRunnerScreenState
               'Review',
               style: GoogleFonts.hankenGrotesk(
                 fontWeight: FontWeight.w600,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
               ),
             ),
           ),
@@ -396,17 +417,22 @@ class _AssessmentRunnerScreenState
     final shouldExit = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: context.themed(Colors.white, AppDarkColors.surface),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
           'Leave Exam Attempt?',
           style: GoogleFonts.hankenGrotesk(
             fontSize: 18,
             fontWeight: FontWeight.w700,
+            color: context.appColors.textPrimary,
           ),
         ),
         content: Text(
           'Your answers are saved on this device, but the exam countdown timer will continue running. Are you sure you want to return to the assessments dashboard?',
-          style: GoogleFonts.hankenGrotesk(fontSize: 14),
+          style: GoogleFonts.hankenGrotesk(
+            fontSize: 14,
+            color: context.appColors.textSecondary,
+          ),
         ),
         actions: [
           TextButton(
@@ -415,7 +441,7 @@ class _AssessmentRunnerScreenState
               'Stay in Exam',
               style: GoogleFonts.hankenGrotesk(
                 fontWeight: FontWeight.w600,
-                color: AppColors.primary,
+                color: context.appColors.brandForeground,
               ),
             ),
           ),
@@ -476,7 +502,10 @@ class _AssessmentRunnerScreenState
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: context.themed(
+          const Color(0xFFF8FAFC),
+          AppDarkColors.background,
+        ),
         body: SafeArea(child: _buildBody()),
       ),
     );
@@ -550,9 +579,17 @@ class _AssessmentRunnerScreenState
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.surface),
+        border: Border(
+          bottom: BorderSide(
+            color: context.themed(
+              const Color(0xFFE2E8F0),
+              AppDarkColors.border,
+            ),
+            width: 1,
+          ),
+        ),
       ),
       child: Row(
         children: [
@@ -568,17 +605,15 @@ class _AssessmentRunnerScreenState
                   Navigator.of(context).pop();
                 }
               },
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
-                ),
-                child: const Icon(
-                  Icons.arrow_back_rounded,
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Icon(
+                  Icons.arrow_back_ios_new,
                   size: 20,
-                  color: AppColors.textPrimary,
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ),
@@ -598,7 +633,7 @@ class _AssessmentRunnerScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.appColors.textPrimary,
                   ),
                 ),
                 Text(
@@ -608,7 +643,7 @@ class _AssessmentRunnerScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.textSecondary,
+                    color: context.appColors.textSecondary,
                   ),
                 ),
               ],
@@ -620,13 +655,25 @@ class _AssessmentRunnerScreenState
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: isLowTime
-                  ? const Color(0xFFFEF2F2)
-                  : const Color(0xFFEFF6FF),
+                  ? context.themed(
+                      const Color(0xFFFEF2F2),
+                      AppDarkColors.errorBg,
+                    )
+                  : context.themed(
+                      const Color(0xFFEFF6FF),
+                      AppDarkColors.infoBg,
+                    ),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isLowTime
-                    ? const Color(0xFFFCA5A5)
-                    : const Color(0xFFBFDBFE),
+                    ? context.themed(
+                        const Color(0xFFFCA5A5),
+                        AppDarkColors.error.withValues(alpha: 0.4),
+                      )
+                    : context.themed(
+                        const Color(0xFFBFDBFE),
+                        AppDarkColors.primary.withValues(alpha: 0.4),
+                      ),
               ),
             ),
             child: Row(
@@ -636,8 +683,14 @@ class _AssessmentRunnerScreenState
                   Icons.timer_outlined,
                   size: 15,
                   color: isLowTime
-                      ? const Color(0xFFDC2626)
-                      : const Color(0xFF1E40AF),
+                      ? context.themed(
+                          const Color(0xFFDC2626),
+                          AppDarkColors.error,
+                        )
+                      : context.themed(
+                          const Color(0xFF1E40AF),
+                          AppDarkColors.primaryForeground,
+                        ),
                 ),
                 const SizedBox(width: 5),
                 Text(
@@ -646,8 +699,14 @@ class _AssessmentRunnerScreenState
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                     color: isLowTime
-                        ? const Color(0xFFDC2626)
-                        : const Color(0xFF1E40AF),
+                        ? context.themed(
+                            const Color(0xFFDC2626),
+                            AppDarkColors.error,
+                          )
+                        : context.themed(
+                            const Color(0xFF1E40AF),
+                            AppDarkColors.primaryForeground,
+                          ),
                   ),
                 ),
               ],
@@ -704,9 +763,11 @@ class _AssessmentRunnerScreenState
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x080F172A),
@@ -728,7 +789,10 @@ class _AssessmentRunnerScreenState
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2FF),
+                  color: context.themed(
+                    const Color(0xFFEEF2FF),
+                    AppDarkColors.infoBg,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -736,7 +800,10 @@ class _AssessmentRunnerScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF4F46E5),
+                    color: context.themed(
+                      const Color(0xFF4F46E5),
+                      AppDarkColors.primaryForeground,
+                    ),
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -745,7 +812,10 @@ class _AssessmentRunnerScreenState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: context.themed(
+                    const Color(0xFFF1F5F9),
+                    AppDarkColors.surfaceSecondary,
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -753,7 +823,10 @@ class _AssessmentRunnerScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 11,
                     fontWeight: FontWeight.w600,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ),
               ),
@@ -761,16 +834,24 @@ class _AssessmentRunnerScreenState
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: context.themed(
+                    const Color(0xFFF8FAFC),
+                    AppDarkColors.surfaceSecondary,
+                  ),
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: context.themed(
+                      const Color(0xFFE2E8F0),
+                      AppDarkColors.border,
+                    ),
+                  ),
                 ),
                 child: Text(
                   'Marks: $marks',
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.appColors.textPrimary,
                   ),
                 ),
               ),
@@ -784,7 +865,7 @@ class _AssessmentRunnerScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: AppColors.textPrimary,
+              color: context.appColors.textPrimary,
               height: 1.35,
             ),
           ),
@@ -821,7 +902,7 @@ class _AssessmentRunnerScreenState
         'No choices provided for this question.',
         style: GoogleFonts.hankenGrotesk(
           fontSize: 13,
-          color: AppColors.textSecondary,
+          color: context.appColors.textSecondary,
         ),
       );
     }
@@ -853,13 +934,25 @@ class _AssessmentRunnerScreenState
                 ),
                 decoration: BoxDecoration(
                   color: isSelected
-                      ? const Color(0xFFEFF6FF)
-                      : const Color(0xFFF8FAFC),
+                      ? context.themed(
+                          const Color(0xFFEFF6FF),
+                          AppDarkColors.infoBg,
+                        )
+                      : context.themed(
+                          const Color(0xFFF8FAFC),
+                          AppDarkColors.surfaceSecondary,
+                        ),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
                     color: isSelected
-                        ? const Color(0xFF2563EB)
-                        : const Color(0xFFE2E8F0),
+                        ? context.themed(
+                            const Color(0xFF2563EB),
+                            AppDarkColors.primaryForeground,
+                          )
+                        : context.themed(
+                            const Color(0xFFE2E8F0),
+                            AppDarkColors.border,
+                          ),
                     width: isSelected ? 2 : 1,
                   ),
                 ),
@@ -871,12 +964,21 @@ class _AssessmentRunnerScreenState
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: isSelected
-                            ? const Color(0xFF2563EB)
+                            ? context.themed(
+                                const Color(0xFF2563EB),
+                                AppDarkColors.primary,
+                              )
                             : Colors.transparent,
                         border: Border.all(
                           color: isSelected
-                              ? const Color(0xFF2563EB)
-                              : const Color(0xFF94A3B8),
+                              ? context.themed(
+                                  const Color(0xFF2563EB),
+                                  AppDarkColors.primaryForeground,
+                                )
+                              : context.themed(
+                                  const Color(0xFF94A3B8),
+                                  AppDarkColors.textMuted,
+                                ),
                           width: 1.5,
                         ),
                       ),
@@ -898,8 +1000,11 @@ class _AssessmentRunnerScreenState
                               ? FontWeight.w600
                               : FontWeight.w500,
                           color: isSelected
-                              ? const Color(0xFF1E3A8A)
-                              : AppColors.textPrimary,
+                              ? context.themed(
+                                  const Color(0xFF1E3A8A),
+                                  AppDarkColors.primaryForeground,
+                                )
+                              : context.appColors.textPrimary,
                         ),
                       ),
                     ),
@@ -919,25 +1024,51 @@ class _AssessmentRunnerScreenState
     return TextFormField(
       initialValue: currentText,
       maxLines: 5,
+      style: GoogleFonts.hankenGrotesk(
+        color: context.appColors.textPrimary,
+        fontSize: 14,
+      ),
       decoration: InputDecoration(
         hintText: 'Type your answer here...',
         hintStyle: GoogleFonts.hankenGrotesk(
-          color: const Color(0xFF94A3B8),
+          color: context.themed(
+            const Color(0xFF94A3B8),
+            AppDarkColors.textMuted,
+          ),
           fontSize: 14,
         ),
         filled: true,
-        fillColor: const Color(0xFFF8FAFC),
+        fillColor: context.themed(
+          const Color(0xFFF8FAFC),
+          AppDarkColors.surfaceSecondary,
+        ),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: BorderSide(
+            color: context.themed(
+              const Color(0xFFE2E8F0),
+              AppDarkColors.border,
+            ),
+          ),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+          borderSide: BorderSide(
+            color: context.themed(
+              const Color(0xFFE2E8F0),
+              AppDarkColors.border,
+            ),
+          ),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF2563EB), width: 1.5),
+          borderSide: BorderSide(
+            color: context.themed(
+              const Color(0xFF2563EB),
+              AppDarkColors.primaryForeground,
+            ),
+            width: 1.5,
+          ),
         ),
       ),
       onChanged: (val) {
@@ -958,8 +1089,13 @@ class _AssessmentRunnerScreenState
             key: const Key('btn_prev_question'),
             style: OutlinedButton.styleFrom(
               padding: const EdgeInsets.symmetric(vertical: 14),
-              foregroundColor: AppColors.textPrimary,
-              side: const BorderSide(color: Color(0xFFCBD5E1)),
+              foregroundColor: context.appColors.textPrimary,
+              side: BorderSide(
+                color: context.themed(
+                  const Color(0xFFCBD5E1),
+                  AppDarkColors.borderMedium,
+                ),
+              ),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -1030,9 +1166,11 @@ class _AssessmentRunnerScreenState
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFE2E8F0), AppDarkColors.border),
+        ),
       ),
       padding: const EdgeInsets.all(18),
       child: Column(
@@ -1045,7 +1183,7 @@ class _AssessmentRunnerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.textPrimary,
+                  color: context.appColors.textPrimary,
                   letterSpacing: 0.5,
                 ),
               ),
@@ -1055,7 +1193,10 @@ class _AssessmentRunnerScreenState
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF059669),
+                  color: context.themed(
+                    const Color(0xFF059669),
+                    AppDarkColors.success,
+                  ),
                 ),
               ),
             ],
@@ -1065,7 +1206,10 @@ class _AssessmentRunnerScreenState
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: totalCount > 0 ? answeredCount / totalCount : 0.0,
-              backgroundColor: const Color(0xFFF1F5F9),
+              backgroundColor: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.surfaceSecondary,
+              ),
               color: const Color(0xFF059669),
               minHeight: 6,
             ),
@@ -1081,18 +1225,33 @@ class _AssessmentRunnerScreenState
               final isCurrent = index == _currentIndex;
               final isAnswered = _isQuestionAnswered(q);
 
-              Color bg = Colors.white;
-              Color border = const Color(0xFFCBD5E1);
-              Color textColor = AppColors.textPrimary;
+              Color bg = context.themed(
+                Colors.white,
+                AppDarkColors.surfaceSecondary,
+              );
+              Color border = context.themed(
+                const Color(0xFFCBD5E1),
+                AppDarkColors.borderMedium,
+              );
+              Color textColor = context.appColors.textPrimary;
 
               if (isCurrent) {
                 bg = const Color(0xFF4F46E5);
                 border = const Color(0xFF4F46E5);
                 textColor = Colors.white;
               } else if (isAnswered) {
-                bg = const Color(0xFFECFDF5);
-                border = const Color(0xFF10B981);
-                textColor = const Color(0xFF065F46);
+                bg = context.themed(
+                  const Color(0xFFECFDF5),
+                  AppDarkColors.successBg,
+                );
+                border = context.themed(
+                  const Color(0xFF10B981),
+                  AppDarkColors.success,
+                );
+                textColor = context.themed(
+                  const Color(0xFF065F46),
+                  AppDarkColors.success,
+                );
               }
 
               return InkWell(
@@ -1154,7 +1313,10 @@ class _AssessmentRunnerScreenState
           label,
           style: GoogleFonts.hankenGrotesk(
             fontSize: 11,
-            color: const Color(0xFF64748B),
+            color: context.themed(
+              const Color(0xFF64748B),
+              AppDarkColors.textMuted,
+            ),
           ),
         ),
       ],
@@ -1210,9 +1372,14 @@ class _AssessmentRunnerScreenState
           constraints: const BoxConstraints(maxWidth: 480),
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.themed(Colors.white, AppDarkColors.surface),
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFFE2E8F0)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.border,
+                ),
+              ),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x0A0F172A),
@@ -1232,10 +1399,19 @@ class _AssessmentRunnerScreenState
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: isPending
-                        ? const Color(0xFFFEF3C7)
+                        ? context.themed(
+                            const Color(0xFFFEF3C7),
+                            AppDarkColors.warningBg,
+                          )
                         : (isPassed
-                              ? const Color(0xFFD1FAE5)
-                              : const Color(0xFFFEE2E2)),
+                              ? context.themed(
+                                  const Color(0xFFD1FAE5),
+                                  AppDarkColors.successBg,
+                                )
+                              : context.themed(
+                                  const Color(0xFFFEE2E2),
+                                  AppDarkColors.errorBg,
+                                )),
                   ),
                   child: Icon(
                     isPending
@@ -1245,10 +1421,19 @@ class _AssessmentRunnerScreenState
                               : Icons.replay_rounded),
                     size: 38,
                     color: isPending
-                        ? const Color(0xFFD97706)
+                        ? context.themed(
+                            const Color(0xFFD97706),
+                            AppDarkColors.warning,
+                          )
                         : (isPassed
-                              ? const Color(0xFF059669)
-                              : const Color(0xFFDC2626)),
+                              ? context.themed(
+                                  const Color(0xFF059669),
+                                  AppDarkColors.success,
+                                )
+                              : context.themed(
+                                  const Color(0xFFDC2626),
+                                  AppDarkColors.error,
+                                )),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -1261,7 +1446,7 @@ class _AssessmentRunnerScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textPrimary,
+                    color: context.appColors.textPrimary,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -1270,7 +1455,7 @@ class _AssessmentRunnerScreenState
                   textAlign: TextAlign.center,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 14,
-                    color: AppColors.textSecondary,
+                    color: context.appColors.textSecondary,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -1280,9 +1465,17 @@ class _AssessmentRunnerScreenState
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: context.themed(
+                        const Color(0xFFF8FAFC),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -1290,19 +1483,28 @@ class _AssessmentRunnerScreenState
                         _buildResultMetric(
                           'Score',
                           '${res.finalScore}/${res.maximumMarks ?? _attemptDetails?.maximumMarks ?? 10}',
-                          const Color(0xFF059669),
+                          context.themed(
+                            const Color(0xFF059669),
+                            AppDarkColors.success,
+                          ),
                         ),
                         if (res.percentage != null)
                           _buildResultMetric(
                             'Grade %',
                             '${res.percentage!.toInt()}%',
-                            const Color(0xFF4F46E5),
+                            context.themed(
+                              const Color(0xFF4F46E5),
+                              AppDarkColors.primaryForeground,
+                            ),
                           ),
                         if (res.grade != null && res.grade!.isNotEmpty)
                           _buildResultMetric(
                             'Grade',
                             res.grade!,
-                            const Color(0xFFD97706),
+                            context.themed(
+                              const Color(0xFFD97706),
+                              AppDarkColors.warning,
+                            ),
                           ),
                       ],
                     ),
@@ -1313,7 +1515,10 @@ class _AssessmentRunnerScreenState
                     textAlign: TextAlign.center,
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 13,
-                      color: const Color(0xFF64748B),
+                      color: context.themed(
+                        const Color(0xFF64748B),
+                        AppDarkColors.textMuted,
+                      ),
                       height: 1.4,
                     ),
                   ),
@@ -1327,7 +1532,10 @@ class _AssessmentRunnerScreenState
                     key: const Key('btn_done_return_assessments'),
                     style: ElevatedButton.styleFrom(
                       elevation: 0,
-                      backgroundColor: const Color(0xFF0037B1),
+                      backgroundColor: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primary,
+                      ),
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(
@@ -1371,7 +1579,10 @@ class _AssessmentRunnerScreenState
           style: GoogleFonts.hankenGrotesk(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF64748B),
+            color: context.themed(
+              const Color(0xFF64748B),
+              AppDarkColors.textMuted,
+            ),
           ),
         ),
       ],
@@ -1385,14 +1596,16 @@ class _AssessmentRunnerScreenState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const CircularProgressIndicator(color: AppColors.primary),
+            CircularProgressIndicator(
+              color: context.appColors.brandForeground,
+            ),
             const SizedBox(height: 20),
             Text(
               'Preparing Assessment Attempt...',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
               ),
             ),
             const SizedBox(height: 6),
@@ -1400,7 +1613,7 @@ class _AssessmentRunnerScreenState
               'Connecting to secure testing environment',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
               ),
             ),
           ],
@@ -1419,13 +1632,19 @@ class _AssessmentRunnerScreenState
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFEE2E2),
+              decoration: BoxDecoration(
+                color: context.themed(
+                  const Color(0xFFFEE2E2),
+                  AppDarkColors.errorBg,
+                ),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline_rounded,
-                color: Color(0xFFDC2626),
+                color: context.themed(
+                  const Color(0xFFDC2626),
+                  AppDarkColors.error,
+                ),
                 size: 28,
               ),
             ),
@@ -1436,7 +1655,7 @@ class _AssessmentRunnerScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
-                color: AppColors.textPrimary,
+                color: context.appColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -1445,13 +1664,16 @@ class _AssessmentRunnerScreenState
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
               ),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: context.themed(
+                  AppColors.primary,
+                  AppDarkColors.primary,
+                ),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -1478,13 +1700,21 @@ class _AssessmentRunnerScreenState
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.quiz_outlined, size: 48, color: Color(0xFF94A3B8)),
+            Icon(
+              Icons.quiz_outlined,
+              size: 48,
+              color: context.themed(
+                const Color(0xFF94A3B8),
+                AppDarkColors.textMuted,
+              ),
+            ),
             const SizedBox(height: 16),
             Text(
               'No Questions Available',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
+                color: context.appColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -1493,7 +1723,7 @@ class _AssessmentRunnerScreenState
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
               ),
             ),
             const SizedBox(height: 20),

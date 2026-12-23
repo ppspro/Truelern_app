@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 
 /// Reusable top navigation header for TrueLern Parent Security & Privacy sub-screens.
 /// Follows the exact design pattern of [ParentLoginMethodsScreen] and [ParentLoginDevicesScreen].
@@ -19,24 +20,8 @@ class SecurityPrivacySubAppBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 64,
-      padding: const EdgeInsets.only(left: 16, right: 16, top: 12, bottom: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
-        border: const Border(
-          bottom: BorderSide(
-            color: Color(0x1A000000), // rgba(0,0,0,0.1)
-            width: 0.5,
-          ),
-        ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000), // rgba(0, 0, 0, 0.04)
-            blurRadius: 3,
-            offset: Offset(0, 1),
-          ),
-        ],
-      ),
+      height: 59,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(
         children: [
           // Back button
@@ -56,10 +41,13 @@ class SecurityPrivacySubAppBar extends StatelessWidget {
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              child: const Icon(
+              child: Icon(
                 Icons.arrow_back_ios_new_rounded,
                 size: 20,
-                color: Color(0xFF0F172A),
+                color: context.themed(
+                  const Color(0xFF0F172A),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -71,7 +59,10 @@ class SecurityPrivacySubAppBar extends StatelessWidget {
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
                 letterSpacing: -0.2,
-                color: const Color(0xFF0F172A),
+                color: context.themed(
+                  const Color(0xFF0F172A),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
           ),

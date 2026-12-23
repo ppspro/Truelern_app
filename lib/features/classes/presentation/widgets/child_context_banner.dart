@@ -25,9 +25,9 @@ class ChildContextBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.surface,
+        color: context.appColors.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: context.appColors.border),
         boxShadow: [
           BoxShadow(
             color: AppColors.textPrimary.withValues(alpha: 0.02),
@@ -41,7 +41,9 @@ class ChildContextBanner extends StatelessWidget {
           // Child avatar
           CircleAvatar(
             radius: 18,
-            backgroundColor: AppColors.primary.withValues(alpha: 0.12),
+            backgroundColor: context.appColors.brandForeground.withValues(
+              alpha: 0.14,
+            ),
             backgroundImage: activeChild.avatar != null
                 ? NetworkImage(activeChild.avatar!)
                 : null,
@@ -51,7 +53,7 @@ class ChildContextBanner extends StatelessWidget {
                         ? activeChild.firstName[0].toUpperCase()
                         : 'C',
                     style: AppTypography.titleSmall.copyWith(
-                      color: AppColors.primary,
+                      color: context.appColors.brandForeground,
                       fontWeight: FontWeight.w700,
                     ),
                   )
@@ -71,7 +73,7 @@ class ChildContextBanner extends StatelessWidget {
                       child: Text(
                         activeChild.displayName,
                         style: AppTypography.bodyMediumEmphasis.copyWith(
-                          color: AppColors.textPrimary,
+                          color: context.appColors.textPrimary,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -85,13 +87,15 @@ class ChildContextBanner extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primary.withValues(alpha: 0.08),
+                          color: context.appColors.brandForeground.withValues(
+                            alpha: 0.12,
+                          ),
                           borderRadius: BorderRadius.circular(6),
                         ),
                         child: Text(
                           '${children.length} wards',
                           style: AppTypography.labelSmall.copyWith(
-                            color: AppColors.primary,
+                            color: context.appColors.brandForeground,
                             fontSize: 11,
                           ),
                         ),
@@ -105,7 +109,7 @@ class ChildContextBanner extends StatelessWidget {
                       ? activeChild.grade!
                       : 'Live Classes Schedule',
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.appColors.textSecondary,
                   ),
                 ),
               ],
@@ -117,9 +121,10 @@ class ChildContextBanner extends StatelessWidget {
             PopupMenuButton<String>(
               key: const Key('switch_child_menu_button'),
               tooltip: 'Switch Child',
-              icon: const Icon(
+              color: context.themed(Colors.white, AppDarkColors.surfaceElevated),
+              icon: Icon(
                 Icons.unfold_more_rounded,
-                color: AppColors.textSecondary,
+                color: context.appColors.textSecondary,
                 size: 20,
               ),
               onSelected: onChildSelected,
@@ -136,8 +141,8 @@ class ChildContextBanner extends StatelessWidget {
                               : Icons.radio_button_off_rounded,
                           size: 18,
                           color: isCurrent
-                              ? AppColors.primary
-                              : AppColors.textMuted,
+                              ? context.appColors.brandForeground
+                              : context.appColors.textMuted,
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -148,8 +153,8 @@ class ChildContextBanner extends StatelessWidget {
                                   ? FontWeight.w600
                                   : FontWeight.w400,
                               color: isCurrent
-                                  ? AppColors.primary
-                                  : AppColors.textPrimary,
+                                  ? context.appColors.brandForeground
+                                  : context.appColors.textPrimary,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

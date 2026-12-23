@@ -6,6 +6,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/widgets/glass_child_selector.dart';
+import '../../../classes/presentation/screens/parent_classes_screen.dart'
+    show currentDeviceDateProvider;
+import '../../../classes/presentation/widgets/classes_date_navigator.dart';
 import '../../../courses/domain/entities/course_entity.dart';
 import '../../domain/entities/child_entity.dart';
 import '../../domain/entities/demo_booking_entity.dart';
@@ -31,20 +35,48 @@ class DemoBookingDashboardScreen extends ConsumerStatefulWidget {
 }
 
 class _DemoBookingDashboardScreenState
-    extends ConsumerState<DemoBookingDashboardScreen> {
+    extends ConsumerState<DemoBookingDashboardScreen>
+    with WidgetsBindingObserver {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   final ScrollController _scrollController = ScrollController();
   bool _isNavigating = false;
+  late DateTime _selectedDate;
+  bool _showAllDaySlots = false;
+
+  DateTime _normalizeDate(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
+
+  bool _isSameDay(DateTime a, DateTime b) =>
+      a.year == b.year && a.month == b.month && a.day == b.day;
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     super.dispose();
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      final today = _normalizeDate(
+        ref.read(currentDeviceDateProvider).toLocal(),
+      );
+      if (_selectedDate.isBefore(today)) {
+        setState(() {
+          _selectedDate = today;
+          _showAllDaySlots = false;
+        });
+      }
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _selectedDate = _normalizeDate(
+      ref.read(currentDeviceDateProvider).toLocal(),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final onboardingState = ref.read(onboardingControllerProvider);
       if (onboardingState.availableCourses.isEmpty) {
@@ -91,6 +123,11 @@ class _DemoBookingDashboardScreenState
       if (next is ChildrenLoaded && next.activeChildId != null) {
         final prevId = prev is ChildrenLoaded ? prev.activeChildId : null;
         if (prevId != next.activeChildId) {
+          if (mounted) {
+            setState(() {
+              _showAllDaySlots = false;
+            });
+          }
           ref.read(childDemoStatusControllerProvider.notifier).reset();
           ref
               .read(childDemoStatusControllerProvider.notifier)
@@ -161,14 +198,17 @@ class _DemoBookingDashboardScreenState
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF0E6FF), // rgb(240, 230, 255)
-              Color(0xFFE6F0FF), // rgb(230, 240, 255)
-            ],
+            colors: context.themedColors(
+              const [
+                Color(0xFFF0E6FF), // rgb(240, 230, 255)
+                Color(0xFFE6F0FF), // rgb(230, 240, 255)
+              ],
+              AppDarkColors.softCanvasGradient,
+            ),
           ),
         ),
         child: SafeArea(
@@ -256,16 +296,27 @@ class _DemoBookingDashboardScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(16.0),
       decoration: BoxDecoration(
-        color: const Color(0xFFECFDF5),
+        color: context.themed(
+          const Color(0xFFECFDF5),
+          AppDarkColors.successBg,
+        ),
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: const Color(0xFFA7F3D0)),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFA7F3D0),
+            const Color(0x4D10B981),
+          ),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.check_circle_rounded,
-            color: Color(0xFF059669),
+            color: context.themed(
+              const Color(0xFF059669),
+              AppDarkColors.success,
+            ),
             size: 22.0,
           ),
           const SizedBox(width: 12.0),
@@ -278,7 +329,10 @@ class _DemoBookingDashboardScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15.0,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF065F46),
+                    color: context.themed(
+                      const Color(0xFF065F46),
+                      AppDarkColors.success,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 4.0),
@@ -299,29 +353,56 @@ class _DemoBookingDashboardScreenState
   }
 
   Widget _buildTopAppBar(BuildContext context) {
+    final canPop = Navigator.of(context).canPop();
+
     return Container(
-      height: 56.0,
+      height: 59,
       padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Left menu button (Node 72:502)
-          InkWell(
-            key: const Key('demo_dashboard_hamburger_button'),
-            onTap: () {
-              _scaffoldKey.currentState?.openDrawer();
-            },
-            borderRadius: BorderRadius.circular(9999.0),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: SvgPicture.asset(
-                'assets/icons/demo_menu.svg',
-                width: 18.0,
-                height: 12.0,
+          // Left button: Back arrow when pushed from Dashboard/Parent stack, else Drawer hamburger
+          if (canPop)
+            IconButton(
+              key: const Key('demo_dashboard_back_button'),
+              icon: Icon(
+                Icons.arrow_back_ios_new,
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
+                size: 20.0,
+              ),
+              onPressed: () {
+                if (Navigator.of(context).canPop()) {
+                  Navigator.of(context).pop();
+                }
+              },
+              tooltip: 'Back',
+            )
+          else
+            InkWell(
+              key: const Key('demo_dashboard_hamburger_button'),
+              onTap: () {
+                _scaffoldKey.currentState?.openDrawer();
+              },
+              borderRadius: BorderRadius.circular(9999.0),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: SvgPicture.asset(
+                  'assets/icons/demo_menu.svg',
+                  width: 18.0,
+                  height: 12.0,
+                  colorFilter: context.isDarkMode
+                      ? const ColorFilter.mode(
+                          AppDarkColors.textPrimary,
+                          BlendMode.srcIn,
+                        )
+                      : null,
+                ),
               ),
             ),
-          ),
 
           // Heading 1 - "Dashboard" (Node 72:505)
           Text(
@@ -329,40 +410,27 @@ class _DemoBookingDashboardScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 25.5,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF191C1E),
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
+              ),
               height: 32 / 24,
             ),
           ),
 
-          // Right notification button (Node 72:507)
-          InkWell(
-            onTap: () {},
-            borderRadius: BorderRadius.circular(9999.0),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/demo_bell.svg',
-                    width: 16.0,
-                    height: 20.0,
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Container(
-                      width: 8.0,
-                      height: 8.0,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFEF4444),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ),
-                ],
+          // Notification Bell (matched to Home Dashboard)
+          IconButton(
+            key: const Key('demo_dashboard_notifications_button'),
+            icon: Icon(
+              Icons.notifications_none_rounded,
+              color: context.themed(
+                const Color(0xFF1E4ED8),
+                AppDarkColors.primaryForeground,
               ),
+              size: 24,
             ),
+            onPressed: () => context.push(AppRoutePaths.notifications),
+            tooltip: 'Notifications',
           ),
         ],
       ),
@@ -399,7 +467,7 @@ class _DemoBookingDashboardScreenState
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12.0),
         boxShadow: const [
           BoxShadow(
@@ -470,7 +538,10 @@ class _DemoBookingDashboardScreenState
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 21.5,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF1F2937),
+                          color: context.themed(
+                            const Color(0xFF1F2937),
+                            AppDarkColors.textPrimary,
+                          ),
                           height: 28 / 20,
                         ),
                       ),
@@ -488,9 +559,17 @@ class _DemoBookingDashboardScreenState
                             vertical: 5.0,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEFF6FF),
+                            color: context.themed(
+                              const Color(0xFFEFF6FF),
+                              AppDarkColors.infoBg,
+                            ),
                             borderRadius: BorderRadius.circular(8.0),
-                            border: Border.all(color: const Color(0xFFBFDBFE)),
+                            border: Border.all(
+                              color: context.themed(
+                                const Color(0xFFBFDBFE),
+                                AppDarkColors.border,
+                              ),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -500,14 +579,20 @@ class _DemoBookingDashboardScreenState
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 12.0,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF1D4ED8),
+                                  color: context.themed(
+                                    const Color(0xFF1D4ED8),
+                                    AppDarkColors.primaryForeground,
+                                  ),
                                 ),
                               ),
                               const SizedBox(width: 4.0),
-                              const Icon(
+                              Icon(
                                 Icons.swap_horiz_rounded,
                                 size: 14.0,
-                                color: Color(0xFF1D4ED8),
+                                color: context.themed(
+                                  const Color(0xFF1D4ED8),
+                                  AppDarkColors.primaryForeground,
+                                ),
                               ),
                             ],
                           ),
@@ -522,7 +607,10 @@ class _DemoBookingDashboardScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15.0,
                     fontWeight: FontWeight.w400,
-                    color: const Color(0xFF475569),
+                    color: context.themed(
+                      const Color(0xFF475569),
+                      AppDarkColors.textSecondary,
+                    ),
                     height: 20 / 14,
                   ),
                 ),
@@ -546,7 +634,7 @@ class _DemoBookingDashboardScreenState
 
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: context.appColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
       ),
@@ -566,7 +654,10 @@ class _DemoBookingDashboardScreenState
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCBD5E1),
+                      color: sheetContext.themed(
+                        const Color(0xFFCBD5E1),
+                        AppDarkColors.borderMedium,
+                      ),
                       borderRadius: BorderRadius.circular(2.0),
                     ),
                   ),
@@ -577,7 +668,10 @@ class _DemoBookingDashboardScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 18.0,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1E293B),
+                    color: sheetContext.themed(
+                      const Color(0xFF1E293B),
+                      AppDarkColors.textPrimary,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12.0),
@@ -605,21 +699,27 @@ class _DemoBookingDashboardScreenState
                                 ? FontWeight.w700
                                 : FontWeight.w500,
                             color: isSelected
-                                ? AppColors.primary
-                                : const Color(0xFF1E293B),
+                                ? ctx.appColors.brandForeground
+                                : ctx.themed(
+                                    const Color(0xFF1E293B),
+                                    AppDarkColors.textPrimary,
+                                  ),
                           ),
                         ),
                         subtitle: Text(
                           '${course.courseCode}${course.formattedDuration.isNotEmpty ? " • ${course.formattedDuration}" : ""}',
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 12.0,
-                            color: const Color(0xFF64748B),
+                            color: ctx.themed(
+                              const Color(0xFF64748B),
+                              AppDarkColors.textMuted,
+                            ),
                           ),
                         ),
                         trailing: isSelected
-                            ? const Icon(
+                            ? Icon(
                                 Icons.check_circle_rounded,
-                                color: AppColors.primary,
+                                color: ctx.appColors.brandForeground,
                                 size: 20.0,
                               )
                             : null,
@@ -667,6 +767,30 @@ class _DemoBookingDashboardScreenState
             : null);
     final effectiveCourseId = widget.courseId ?? activeCourse?.id;
 
+    final now = ref.watch(currentDeviceDateProvider).toLocal();
+    final today = _normalizeDate(now);
+    final effectiveSelectedDate = _selectedDate.isBefore(today)
+        ? today
+        : _selectedDate;
+
+    final upcomingSlots = slotsState is DemoSlotsLoaded
+        ? slotsState.slots
+              .where((slot) => !slot.startDateTime.toLocal().isBefore(now))
+              .toList()
+        : const <DemoSlotEntity>[];
+    final daySlots = upcomingSlots
+        .where(
+          (slot) =>
+              _isSameDay(slot.startDateTime.toLocal(), effectiveSelectedDate),
+        )
+        .toList();
+
+    const int maxInitialSlots = 3;
+    final hasMoreSlots = daySlots.length > maxInitialSlots;
+    final visibleSlots = (hasMoreSlots && !_showAllDaySlots)
+        ? daySlots.take(maxInitialSlots).toList()
+        : daySlots;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -680,7 +804,10 @@ class _DemoBookingDashboardScreenState
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 21.5,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
                 height: 28 / 20,
               ),
             ),
@@ -688,7 +815,24 @@ class _DemoBookingDashboardScreenState
           ],
         ),
 
-        const SizedBox(height: 16.0),
+        const SizedBox(height: 12.0),
+
+        // Date Selector matching My Classes strip (Today onwards only)
+        ClassesDateNavigator(
+          key: const Key('demo_slots_date_navigator'),
+          selectedDate: effectiveSelectedDate,
+          initialAnchorDate: today,
+          pastDays: 0,
+          futureDays: 90,
+          onDateSelected: (date) {
+            setState(() {
+              _selectedDate = _normalizeDate(date);
+              _showAllDaySlots = false;
+            });
+          },
+        ),
+
+        const SizedBox(height: 12.0),
 
         if (slotsState is DemoSlotsLoading)
           _buildSlotsLoadingCard()
@@ -699,10 +843,16 @@ class _DemoBookingDashboardScreenState
             childrenState,
           )
         else if (slotsState is DemoSlotsLoaded)
-          if (slotsState.slots.isEmpty)
+          if (slotsState.slots.isEmpty || upcomingSlots.isEmpty)
             _buildSlotsEmptyCard(effectiveCourseId, childrenState)
-          else
-            for (final slot in slotsState.slots) ...[
+          else if (daySlots.isEmpty)
+            _buildSelectedDateEmptyCard(
+              selectedDate: effectiveSelectedDate,
+              today: today,
+              nextAvailableSlot: upcomingSlots.first,
+            )
+          else ...[
+            for (final slot in visibleSlots) ...[
               _buildRealSlotCard(
                 context,
                 slot,
@@ -711,7 +861,18 @@ class _DemoBookingDashboardScreenState
                 slotsState,
               ),
               const SizedBox(height: 16.0),
-            ]
+            ],
+            if (hasMoreSlots)
+              _buildSlotsSeeMoreButton(
+                remainingCount: daySlots.length - maxInitialSlots,
+                isExpanded: _showAllDaySlots,
+                onTap: () {
+                  setState(() {
+                    _showAllDaySlots = !_showAllDaySlots;
+                  });
+                },
+              ),
+          ]
         else
           _buildSlotsLoadingCard(),
       ],
@@ -760,210 +921,81 @@ class _DemoBookingDashboardScreenState
       childInitial = '!';
     }
 
-    return InkWell(
-      key: const Key('demo_dashboard_child_selector'),
-      onTap: () => _showChildSelectionSheet(context),
-      borderRadius: BorderRadius.circular(9999.0),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17.0, vertical: 9.0),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(9999.0),
-          border: Border.all(color: const Color.fromRGBO(196, 197, 215, 0.3)),
-          boxShadow: const [
-            BoxShadow(
-              color: Color.fromRGBO(0, 0, 0, 0.05),
-              blurRadius: 1.0,
-              offset: Offset(0, 1),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 24.0,
-              height: 24.0,
-              decoration: BoxDecoration(
-                color: const Color(0xFFF2F4F7),
-                shape: BoxShape.circle,
-                border: Border.all(color: const Color(0xFF747686)),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                childInitial,
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.5,
-                  color: const Color(0xFF0037B1),
-                  height: 16 / 11,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8.0),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 120.0),
-              child: Text(
-                childName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 13.0,
-                  fontWeight: FontWeight.w500,
-                  letterSpacing: 0.5,
-                  color: const Color(0xFF191C1E),
-                  height: 16 / 12,
-                ),
-              ),
-            ),
-            const SizedBox(width: 8.0),
-            SvgPicture.asset(
-              'assets/icons/demo_chevron_down.svg',
-              width: 9.0,
-              height: 5.55,
-            ),
-          ],
-        ),
-      ),
+    return Builder(
+      builder: (pillContext) {
+        return GlassChildSelectorPill(
+          pillKey: const Key('demo_dashboard_child_selector'),
+          label: childName,
+          initialText: childInitial,
+          maxLabelWidth: 120.0,
+          onTap: () => _showChildSelectionSheet(pillContext),
+        );
+      },
     );
   }
 
-  void _showChildSelectionSheet(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) {
+  void _showChildSelectionSheet(BuildContext anchorContext) {
+    showGlassChildPopoverMenu(
+      anchorContext: anchorContext,
+      title: 'Select Child',
+      showCloseButton: true,
+      preferredWidth: 344.0,
+      contentBuilder: (sheetContext) {
         return Consumer(
           builder: (context, ref, child) {
             final childrenState = ref.watch(childrenControllerProvider);
-
-            return Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.75,
+            return _buildChildSheetBody(sheetContext, childrenState);
+          },
+        );
+      },
+      footerBuilder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: SizedBox(
+            width: double.infinity,
+            height: 44.0,
+            child: OutlinedButton(
+              key: const Key('demo_dashboard_add_child_button'),
+              onPressed: () async {
+                Navigator.of(sheetContext).pop();
+                // Navigate to existing child onboarding flow honestly
+                await context.push(AppRoutePaths.onboardingChild);
+                // Refresh linked children after returning
+                ref
+                    .read(childrenControllerProvider.notifier)
+                    .loadChildren(isRefresh: true);
+              },
+              style: OutlinedButton.styleFrom(
+                backgroundColor: const Color(0xFF0037B1).withValues(alpha: 0.08),
+                side: BorderSide(
+                  color: const Color(0xFF0037B1).withValues(alpha: 0.45),
+                  width: 1.3,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.0),
+                ),
               ),
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(20.0)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.1),
-                    blurRadius: 20.0,
-                    offset: Offset(0, -4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.add_rounded,
+                    size: 19.0,
+                    color: Color(0xFF0037B1),
+                  ),
+                  const SizedBox(width: 6.0),
+                  Text(
+                    'Add Child',
+                    style: GoogleFonts.hankenGrotesk(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF0037B1),
+                    ),
                   ),
                 ],
               ),
-              child: SafeArea(
-                top: false,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Handle pill
-                    const SizedBox(height: 12.0),
-                    Container(
-                      width: 36.0,
-                      height: 4.0,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
-                        borderRadius: BorderRadius.circular(2.0),
-                      ),
-                    ),
-                    const SizedBox(height: 16.0),
-
-                    // Header row
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'Select Child',
-                            style: GoogleFonts.hankenGrotesk(
-                              fontSize: 18.0,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF191C1E),
-                            ),
-                          ),
-                          IconButton(
-                            icon: const Icon(
-                              Icons.close,
-                              size: 20.0,
-                              color: Color(0xFF64748B),
-                            ),
-                            onPressed: () => Navigator.of(sheetContext).pop(),
-                            splashRadius: 20.0,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const Divider(height: 1.0, color: Color(0xFFF1F5F9)),
-
-                    // Body according to state
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: _buildChildSheetBody(
-                          sheetContext,
-                          childrenState,
-                        ),
-                      ),
-                    ),
-
-                    const Divider(height: 1.0, color: Color(0xFFF1F5F9)),
-
-                    // Add Child action at the bottom
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 48.0,
-                        child: OutlinedButton(
-                          key: const Key('demo_dashboard_add_child_button'),
-                          onPressed: () async {
-                            Navigator.of(sheetContext).pop();
-                            // Navigate to existing child onboarding flow honestly
-                            await context.push(AppRoutePaths.onboardingChild);
-                            // Refresh linked children after returning
-                            ref
-                                .read(childrenControllerProvider.notifier)
-                                .loadChildren(isRefresh: true);
-                          },
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(
-                              color: Color(0xFF0037B1),
-                              width: 1.5,
-                            ),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(10.0),
-                            ),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.add_rounded,
-                                size: 20.0,
-                                color: Color(0xFF0037B1),
-                              ),
-                              const SizedBox(width: 8.0),
-                              Text(
-                                'Add Child',
-                                style: GoogleFonts.hankenGrotesk(
-                                  fontSize: 15.0,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF0037B1),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
+            ),
+          ),
         );
       },
     );
@@ -971,16 +1003,19 @@ class _DemoBookingDashboardScreenState
 
   Widget _buildChildSheetBody(BuildContext context, ChildrenState state) {
     if (state is ChildrenLoading) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 36.0),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 36.0),
         child: Center(
           child: Column(
             children: [
-              CircularProgressIndicator(color: Color(0xFF0037B1)),
-              SizedBox(height: 12.0),
+              const CircularProgressIndicator(color: Color(0xFF0037B1)),
+              const SizedBox(height: 12.0),
               Text(
                 'Loading linked children...',
-                style: TextStyle(color: Color(0xFF64748B), fontSize: 13.0),
+                style: GoogleFonts.hankenGrotesk(
+                  color: const Color(0xFF64748B),
+                  fontSize: 13.0,
+                ),
               ),
             ],
           ),
@@ -1060,14 +1095,12 @@ class _DemoBookingDashboardScreenState
 
       return Column(
         children: [
-          for (final child in state.children) ...[
+          for (final child in state.children)
             _buildChildTile(
               context,
               child,
               child.studentId == state.activeChildId,
             ),
-            const Divider(height: 1.0, indent: 64.0, color: Color(0xFFF1F5F9)),
-          ],
         ],
       );
     }
@@ -1098,8 +1131,13 @@ class _DemoBookingDashboardScreenState
     }
     final subtitle = details.join(' • ');
 
-    return InkWell(
-      key: Key('child_option_${child.studentId}'),
+    return GlassChildOptionTile(
+      tileKey: Key('child_option_${child.studentId}'),
+      title: child.displayName,
+      subtitle: subtitle,
+      initialText: initials,
+      avatarUrl: child.avatar,
+      isSelected: isSelected,
       onTap: () {
         final onboardingState = ref.read(onboardingControllerProvider);
         final activeCourse =
@@ -1124,71 +1162,6 @@ class _DemoBookingDashboardScreenState
             );
         Navigator.of(context).pop();
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 12.0),
-        child: Row(
-          children: [
-            Container(
-              width: 40.0,
-              height: 40.0,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? const Color(0xFFE0E7FF)
-                    : const Color(0xFFF1F5F9),
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initials,
-                style: GoogleFonts.hankenGrotesk(
-                  fontSize: 14.0,
-                  fontWeight: FontWeight.w700,
-                  color: isSelected
-                      ? const Color(0xFF0037B1)
-                      : const Color(0xFF475569),
-                ),
-              ),
-            ),
-            const SizedBox(width: 12.0),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    child.displayName,
-                    style: GoogleFonts.hankenGrotesk(
-                      fontSize: 15.0,
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: const Color(0xFF1E293B),
-                    ),
-                  ),
-                  if (subtitle.isNotEmpty) ...[
-                    const SizedBox(height: 2.0),
-                    Text(
-                      subtitle,
-                      style: GoogleFonts.hankenGrotesk(
-                        fontSize: 12.0,
-                        color: const Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            Icon(
-              isSelected
-                  ? Icons.check_circle_rounded
-                  : Icons.radio_button_unchecked_rounded,
-              color: isSelected
-                  ? const Color(0xFF0037B1)
-                  : const Color(0xFFCBD5E1),
-              size: 22.0,
-            ),
-          ],
-        ),
-      ),
     );
   }
 
@@ -1197,18 +1170,34 @@ class _DemoBookingDashboardScreenState
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 36.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: const Color.fromRGBO(196, 197, 215, 0.1)),
+        border: Border.all(
+          color: context.themed(
+            const Color.fromRGBO(196, 197, 215, 0.1),
+            AppDarkColors.border,
+          ),
+        ),
       ),
-      child: const Center(
+      child: Center(
         child: Column(
           children: [
-            CircularProgressIndicator(color: Color(0xFF0037B1)),
-            SizedBox(height: 12.0),
+            CircularProgressIndicator(
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
+            ),
+            const SizedBox(height: 12.0),
             Text(
               'Checking available demo slots...',
-              style: TextStyle(color: Color(0xFF64748B), fontSize: 13.0),
+              style: GoogleFonts.hankenGrotesk(
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textMuted,
+                ),
+                fontSize: 13.0,
+              ),
             ),
           ],
         ),
@@ -1229,15 +1218,17 @@ class _DemoBookingDashboardScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(20.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: const Color(0xFFFCA5A5)),
+        border: Border.all(
+          color: context.themed(const Color(0xFFFCA5A5), AppDarkColors.error),
+        ),
       ),
       child: Column(
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
-            color: Color(0xFFEF4444),
+            color: context.themed(const Color(0xFFEF4444), AppDarkColors.error),
             size: 32.0,
           ),
           const SizedBox(height: 8.0),
@@ -1246,7 +1237,10 @@ class _DemoBookingDashboardScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15.0,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFFB91C1C),
+              color: context.themed(
+                const Color(0xFFB91C1C),
+                AppDarkColors.error,
+              ),
             ),
           ),
           const SizedBox(height: 4.0),
@@ -1255,7 +1249,10 @@ class _DemoBookingDashboardScreenState
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 13.0,
-              color: const Color(0xFF64748B),
+              color: context.themed(
+                const Color(0xFF64748B),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
           const SizedBox(height: 12.0),
@@ -1282,9 +1279,14 @@ class _DemoBookingDashboardScreenState
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 24.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: const Color.fromRGBO(196, 197, 215, 0.2)),
+        border: Border.all(
+          color: context.themed(
+            const Color.fromRGBO(196, 197, 215, 0.2),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.05),
@@ -1300,14 +1302,20 @@ class _DemoBookingDashboardScreenState
           Container(
             width: 52.0,
             height: 52.0,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF1F5F9),
+            decoration: BoxDecoration(
+              color: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.surfaceSecondary,
+              ),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: const Icon(
+            child: Icon(
               Icons.event_busy_rounded,
-              color: Color(0xFF64748B),
+              color: context.themed(
+                const Color(0xFF64748B),
+                AppDarkColors.textMuted,
+              ),
               size: 26.0,
             ),
           ),
@@ -1317,7 +1325,10 @@ class _DemoBookingDashboardScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17.0,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF1E293B),
+              color: context.themed(
+                const Color(0xFF1E293B),
+                AppDarkColors.textPrimary,
+              ),
             ),
           ),
           const SizedBox(height: 6.0),
@@ -1327,7 +1338,10 @@ class _DemoBookingDashboardScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 13.0,
               height: 1.4,
-              color: const Color(0xFF64748B),
+              color: context.themed(
+                const Color(0xFF64748B),
+                AppDarkColors.textSecondary,
+              ),
             ),
           ),
           const SizedBox(height: 16.0),
@@ -1374,6 +1388,207 @@ class _DemoBookingDashboardScreenState
     );
   }
 
+  String _formatSelectedDateLabel(DateTime date, DateTime today) {
+    final diff = _normalizeDate(date).difference(today).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Tomorrow';
+    const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
+    return '${weekdays[date.weekday - 1]}, ${date.day} ${months[date.month - 1]}';
+  }
+
+  Widget _buildSelectedDateEmptyCard({
+    required DateTime selectedDate,
+    required DateTime today,
+    required DemoSlotEntity nextAvailableSlot,
+  }) {
+    final selectedLabel = _formatSelectedDateLabel(selectedDate, today);
+    final nextLocalDate = _normalizeDate(
+      nextAvailableSlot.startDateTime.toLocal(),
+    );
+    final nextDateLabel = _formatSelectedDateLabel(nextLocalDate, today);
+
+    return Container(
+      key: const Key('demo_slots_selected_day_empty_card'),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 22.0),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.surface),
+        borderRadius: BorderRadius.circular(12.0),
+        border: Border.all(
+          color: context.themed(
+            const Color.fromRGBO(196, 197, 215, 0.2),
+            AppDarkColors.border,
+          ),
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color.fromRGBO(0, 0, 0, 0.05),
+            blurRadius: 2.0,
+            offset: Offset(0, 1),
+          ),
+        ],
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 48.0,
+            height: 48.0,
+            decoration: BoxDecoration(
+              color: context.themed(
+                const Color(0xFFF1F5F9),
+                AppDarkColors.surfaceSecondary,
+              ),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.event_available_rounded,
+              color: context.themed(
+                const Color(0xFF64748B),
+                AppDarkColors.textMuted,
+              ),
+              size: 24.0,
+            ),
+          ),
+          const SizedBox(height: 12.0),
+          Text(
+            'No slots available for $selectedLabel',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 16.0,
+              fontWeight: FontWeight.w600,
+              color: context.themed(
+                const Color(0xFF1E293B),
+                AppDarkColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 6.0),
+          Text(
+            'Select another date above or view the next available demo slots.',
+            textAlign: TextAlign.center,
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 13.0,
+              height: 1.4,
+              color: context.themed(
+                const Color(0xFF64748B),
+                AppDarkColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14.0),
+          InkWell(
+            key: const Key('jump_next_available_demo_date_button'),
+            onTap: () {
+              setState(() {
+                _selectedDate = nextLocalDate;
+                _showAllDaySlots = false;
+              });
+            },
+            borderRadius: BorderRadius.circular(8.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(
+                horizontal: 16.0,
+                vertical: 10.0,
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFF0037B1),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+              child: Text(
+                'View $nextDateLabel Slots',
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSlotsSeeMoreButton({
+    required int remainingCount,
+    required bool isExpanded,
+    required VoidCallback onTap,
+  }) {
+    return SizedBox(
+      width: double.infinity,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const Key('demo_slots_see_more_button'),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12.0),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16.0,
+              vertical: 13.0,
+            ),
+            decoration: BoxDecoration(
+              color: context.themed(
+                const Color(0xFFEFF6FF),
+                AppDarkColors.infoBg,
+              ),
+              borderRadius: BorderRadius.circular(12.0),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFBFDBFE),
+                  AppDarkColors.border,
+                ),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  isExpanded ? 'Show Less' : 'See More ($remainingCount)',
+                  style: GoogleFonts.hankenGrotesk(
+                    fontSize: 14.0,
+                    fontWeight: FontWeight.w600,
+                    color: context.themed(
+                      const Color(0xFF0037B1),
+                      AppDarkColors.primaryForeground,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6.0),
+                Icon(
+                  isExpanded
+                      ? Icons.keyboard_arrow_up_rounded
+                      : Icons.keyboard_arrow_down_rounded,
+                  color: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primaryForeground,
+                  ),
+                  size: 20.0,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildRealSlotCard(
     BuildContext context,
     DemoSlotEntity slot,
@@ -1400,9 +1615,14 @@ class _DemoBookingDashboardScreenState
       width: double.infinity,
       padding: const EdgeInsets.all(17.0),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: const Color.fromRGBO(196, 197, 215, 0.1)),
+        border: Border.all(
+          color: context.themed(
+            const Color.fromRGBO(196, 197, 215, 0.1),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color.fromRGBO(0, 0, 0, 0.05),
@@ -1424,7 +1644,10 @@ class _DemoBookingDashboardScreenState
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.55,
-                  color: const Color(0xFF0037B1),
+                  color: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primaryForeground,
+                  ),
                   height: 16 / 11,
                 ),
               ),
@@ -1435,7 +1658,10 @@ class _DemoBookingDashboardScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 12.0,
                     fontWeight: FontWeight.w500,
-                    color: const Color(0xFF64748B),
+                    color: context.themed(
+                      const Color(0xFF64748B),
+                      AppDarkColors.textMuted,
+                    ),
                   ),
                 ),
             ],
@@ -1456,7 +1682,10 @@ class _DemoBookingDashboardScreenState
                     fontSize: 48.0,
                     fontWeight: FontWeight.w700,
                     letterSpacing: -0.96,
-                    color: const Color(0xFF191C1E),
+                    color: context.themed(
+                      const Color(0xFF191C1E),
+                      AppDarkColors.textPrimary,
+                    ),
                     height: 56 / 48,
                   ),
                 ),
@@ -1466,7 +1695,10 @@ class _DemoBookingDashboardScreenState
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 17.0,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textSecondary,
+                    ),
                     height: 24 / 16,
                   ),
                 ),
@@ -1618,9 +1850,18 @@ class _DemoBookingDashboardScreenState
         else
           // 1. Free live demo (Node 72:579)
           _buildBenefitCard(
-            bgColor: const Color(0x336CF8BB), // rgba(108, 248, 187, 0.2)
-            borderColor: const Color(0x4D6CF8BB), // rgba(108, 248, 187, 0.3)
-            circleBgColor: const Color(0x666CF8BB), // rgba(108, 248, 187, 0.4)
+            bgColor: context.themed(
+              const Color(0x336CF8BB), // rgba(108, 248, 187, 0.2)
+              const Color(0x2410B981),
+            ),
+            borderColor: context.themed(
+              const Color(0x4D6CF8BB), // rgba(108, 248, 187, 0.3)
+              const Color(0x4D10B981),
+            ),
+            circleBgColor: context.themed(
+              const Color(0x666CF8BB), // rgba(108, 248, 187, 0.4)
+              const Color(0x3310B981),
+            ),
             iconAsset: 'assets/icons/demo_video.svg',
             iconWidth: 20.0,
             iconHeight: 16.0,
@@ -1631,7 +1872,10 @@ class _DemoBookingDashboardScreenState
 
         // 2. Expert faculty (Node 72:585)
         _buildBenefitCard(
-          bgColor: const Color(0x1AF59E0B), // rgba(245, 158, 11, 0.1)
+          bgColor: context.themed(
+            const Color(0x1AF59E0B), // rgba(245, 158, 11, 0.1)
+            const Color(0x24F59E0B),
+          ),
           borderColor: const Color(0x33F59E0B), // rgba(245, 158, 11, 0.2)
           circleBgColor: const Color(0x33F59E0B), // rgba(245, 158, 11, 0.2)
           iconAsset: 'assets/icons/demo_graduation.svg',
@@ -1644,9 +1888,18 @@ class _DemoBookingDashboardScreenState
 
         // 3. 45-minute session (Node 72:591)
         _buildBenefitCard(
-          bgColor: const Color(0x0D0037B1), // rgba(0, 55, 177, 0.05)
-          borderColor: const Color(0x1A0037B1), // rgba(0, 55, 177, 0.1)
-          circleBgColor: const Color(0x1A0037B1), // rgba(0, 55, 177, 0.1)
+          bgColor: context.themed(
+            const Color(0x0D0037B1), // rgba(0, 55, 177, 0.05)
+            AppDarkColors.infoBg,
+          ),
+          borderColor: context.themed(
+            const Color(0x1A0037B1), // rgba(0, 55, 177, 0.1)
+            const Color(0x4D3B82F6),
+          ),
+          circleBgColor: context.themed(
+            const Color(0x1A0037B1), // rgba(0, 55, 177, 0.1)
+            const Color(0x333B82F6),
+          ),
           iconAsset: 'assets/icons/demo_clock.svg',
           iconWidth: 20.0,
           iconHeight: 20.0,
@@ -1677,9 +1930,9 @@ class _DemoBookingDashboardScreenState
           color: const Color(0xFF10B981),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: const Text(
+        child: Text(
           'LIVE NOW',
-          style: TextStyle(
+          style: GoogleFonts.hankenGrotesk(
             color: Colors.white,
             fontSize: 10,
             fontWeight: FontWeight.w800,
@@ -1698,9 +1951,9 @@ class _DemoBookingDashboardScreenState
           color: const Color(0xFF0037B1),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: const Text(
+        child: Text(
           'SCHEDULED',
-          style: TextStyle(
+          style: GoogleFonts.hankenGrotesk(
             color: Colors.white,
             fontSize: 10,
             fontWeight: FontWeight.w700,
@@ -1718,9 +1971,9 @@ class _DemoBookingDashboardScreenState
           color: const Color(0xFFD97706),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: const Text(
+        child: Text(
           'PENDING',
-          style: TextStyle(
+          style: GoogleFonts.hankenGrotesk(
             color: Colors.white,
             fontSize: 10,
             fontWeight: FontWeight.w700,
@@ -1789,7 +2042,10 @@ class _DemoBookingDashboardScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 17.0,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF191C1E),
+                            color: context.themed(
+                              const Color(0xFF191C1E),
+                              AppDarkColors.textPrimary,
+                            ),
                             height: 24 / 16,
                           ),
                         ),
@@ -1807,17 +2063,23 @@ class _DemoBookingDashboardScreenState
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF475569),
+                        color: context.themed(
+                          const Color(0xFF475569),
+                          AppDarkColors.textSecondary,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 8.0),
-              const Icon(
+              Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 16.0,
-                color: Color(0xFF0037B1),
+                color: context.themed(
+                  const Color(0xFF0037B1),
+                  AppDarkColors.primaryForeground,
+                ),
               ),
             ],
           ),
@@ -1975,10 +2237,13 @@ class _DemoBookingDashboardScreenState
                 child: const Icon(Icons.hourglass_top_rounded, color: Color(0xFF059669), size: 20),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Application Submitted',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  style: GoogleFonts.hankenGrotesk(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ],
@@ -1989,7 +2254,11 @@ class _DemoBookingDashboardScreenState
             children: [
               Text(
                 'Your demo class request for ${status.courseName ?? "your selected course"} has been submitted and is currently awaiting academic counselor scheduling and confirmation.',
-                style: const TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF334155)),
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 14,
+                  height: 1.4,
+                  color: const Color(0xFF334155),
+                ),
               ),
               if (status.leadId != null && status.leadId!.isNotEmpty) ...[
                 const SizedBox(height: 12),
@@ -2011,16 +2280,22 @@ class _DemoBookingDashboardScreenState
                 ),
               ],
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Our counselors will contact you to confirm batch timings and teacher assignment before the session.',
-                style: TextStyle(fontSize: 13, color: Color(0xFF64748B)),
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 13,
+                  color: const Color(0xFF64748B),
+                ),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogCtx).pop(),
-              child: const Text('Understood', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                'Understood',
+                style: GoogleFonts.hankenGrotesk(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -2040,13 +2315,20 @@ class _DemoBookingDashboardScreenState
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
             isCancelled ? 'Demo Class Cancelled' : 'Demo Class Concluded',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
           ),
           content: Text(
             isCancelled
                 ? 'This demo session was cancelled. You can select another available slot below to apply for a new demo class.'
                 : 'This demo class has ended. Thank you for attending! If you would like to book another demo, please select a new slot below.',
-            style: const TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF334155)),
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 14,
+              height: 1.4,
+              color: const Color(0xFF334155),
+            ),
           ),
           actions: [
             TextButton(
@@ -2076,13 +2358,20 @@ class _DemoBookingDashboardScreenState
       builder: (dialogCtx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: const Text(
+          title: Text(
             'No Demo Scheduled',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+            ),
           ),
-          content: const Text(
+          content: Text(
             'No demo class has been scheduled for this child yet. Tap "Apply for Demo Class" to book a free live demo session.',
-            style: TextStyle(fontSize: 14, height: 1.4, color: Color(0xFF334155)),
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 14,
+              height: 1.4,
+              color: const Color(0xFF334155),
+            ),
           ),
           actions: [
             TextButton(
@@ -2145,7 +2434,10 @@ class _DemoBookingDashboardScreenState
             style: GoogleFonts.hankenGrotesk(
               fontSize: 17.0,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF191C1E),
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
+              ),
               height: 24 / 16,
             ),
           ),
@@ -2163,7 +2455,10 @@ class _DemoBookingDashboardScreenState
           fontSize: 11.5,
           fontWeight: FontWeight.w500,
           letterSpacing: 1.1,
-          color: const Color(0xFF475569),
+          color: context.themed(
+            const Color(0xFF475569),
+            AppDarkColors.textMuted,
+          ),
           height: 22 / 11,
         ),
       ),

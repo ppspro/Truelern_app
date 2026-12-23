@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/child_entity.dart';
 import '../../domain/entities/demo_booking_entity.dart';
 import '../../domain/entities/demo_session_eligibility.dart';
@@ -227,22 +228,28 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       key: const Key('demo_class_waiting_screen'),
-      backgroundColor: const Color(0xFFFAF8FF),
+      backgroundColor: context.themed(
+        const Color(0xFFFAF8FF),
+        AppDarkColors.background,
+      ),
       body: Stack(
         children: [
           // 1. Atmospheric Gradient Background
           Positioned.fill(
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment(-0.37, -0.93),
-                  end: Alignment(0.37, 0.93),
-                  colors: [
-                    Color(0x99F3E8FF),
-                    Color(0x99E0F2FE),
-                    Color(0x99FFFFFF),
-                  ],
-                  stops: [0.0, 0.5, 1.0],
+                  begin: const Alignment(-0.37, -0.93),
+                  end: const Alignment(0.37, 0.93),
+                  colors: context.themedColors(
+                    const [
+                      Color(0x99F3E8FF),
+                      Color(0x99E0F2FE),
+                      Color(0x99FFFFFF),
+                    ],
+                    AppDarkColors.canvasGradient,
+                  ),
+                  stops: const [0.0, 0.5, 1.0],
                 ),
               ),
             ),
@@ -309,41 +316,29 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
   }
 
   Widget _buildTopAppBar(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+    return Container(
+      height: 59.0,
+      padding: const EdgeInsets.symmetric(horizontal: 16.0),
       child: Row(
         children: [
-          Container(
-            width: 40.0,
-            height: 40.0,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 4.0,
-                  offset: const Offset(0, 1),
-                ),
-              ],
-            ),
-            child: IconButton(
-              key: const Key('demo_waiting_back_button'),
-              padding: EdgeInsets.zero,
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                color: Color(0xFF191C1E),
-                size: 20.0,
+          IconButton(
+            key: const Key('demo_waiting_back_button'),
+            icon: Icon(
+              Icons.arrow_back_ios_new,
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
               ),
-              onPressed: () {
-                if (Navigator.of(context).canPop()) {
-                  Navigator.of(context).pop();
-                } else {
-                  context.go(AppRoutePaths.demoSessionBooked, extra: _booking);
-                }
-              },
-              tooltip: 'Back',
+              size: 20.0,
             ),
+            onPressed: () {
+              if (Navigator.of(context).canPop()) {
+                Navigator.of(context).pop();
+              } else {
+                context.go(AppRoutePaths.demoSessionBooked, extra: _booking);
+              }
+            },
+            tooltip: 'Back',
           ),
           const SizedBox(width: 12.0),
           Expanded(
@@ -352,7 +347,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18.0,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
           ),
@@ -367,7 +365,7 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
         width: double.infinity,
         padding: const EdgeInsets.all(40.0),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16.0),
           boxShadow: const [
             BoxShadow(
@@ -380,8 +378,11 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const CircularProgressIndicator(
-              color: Color(0xFF0037B1),
+            CircularProgressIndicator(
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
               strokeWidth: 2.5,
             ),
             const SizedBox(height: 16.0),
@@ -389,7 +390,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
               'Verifying demo session schedule...',
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14.0,
-                color: const Color(0xFF475569),
+                color: context.themed(
+                  const Color(0xFF475569),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
           ],
@@ -402,7 +406,7 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
         width: double.infinity,
         padding: const EdgeInsets.all(28.0),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(16.0),
           boxShadow: const [
             BoxShadow(
@@ -418,13 +422,19 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
             Container(
               width: 56.0,
               height: 56.0,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFEE2E2),
+              decoration: BoxDecoration(
+                color: context.themed(
+                  const Color(0xFFFEE2E2),
+                  AppDarkColors.errorBg,
+                ),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.error_outline_rounded,
-                color: Color(0xFFEF4444),
+                color: context.themed(
+                  const Color(0xFFEF4444),
+                  AppDarkColors.error,
+                ),
                 size: 28.0,
               ),
             ),
@@ -434,7 +444,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 20.0,
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF191C1E),
+                color: context.themed(
+                  const Color(0xFF191C1E),
+                  AppDarkColors.textPrimary,
+                ),
               ),
             ),
             const SizedBox(height: 8.0),
@@ -443,7 +456,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14.0,
-                color: const Color(0xFF64748B),
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
             const SizedBox(height: 20.0),
@@ -479,9 +495,14 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(20.0),
-        border: Border.all(color: const Color(0x1AC4C5D7)),
+        border: Border.all(
+          color: context.themed(
+            const Color(0x1AC4C5D7),
+            AppDarkColors.border,
+          ),
+        ),
         boxShadow: const [
           BoxShadow(
             color: Color(0x0D000000),
@@ -502,17 +523,35 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
             height: 76.0,
             decoration: BoxDecoration(
               color: status == DemoSessionTimeGateStatus.cancelled
-                  ? const Color(0xFFFEE2E2)
+                  ? context.themed(
+                      const Color(0xFFFEE2E2),
+                      AppDarkColors.errorBg,
+                    )
                   : (status == DemoSessionTimeGateStatus.expired
-                      ? const Color(0xFFF1F5F9)
-                      : const Color(0xFFEFF6FF)),
+                      ? context.themed(
+                          const Color(0xFFF1F5F9),
+                          AppDarkColors.surfaceSecondary,
+                        )
+                      : context.themed(
+                          const Color(0xFFEFF6FF),
+                          AppDarkColors.infoBg,
+                        )),
               shape: BoxShape.circle,
               border: Border.all(
                 color: status == DemoSessionTimeGateStatus.cancelled
-                    ? const Color(0xFFFCA5A5)
+                    ? context.themed(
+                        const Color(0xFFFCA5A5),
+                        AppDarkColors.error,
+                      )
                     : (status == DemoSessionTimeGateStatus.expired
-                        ? const Color(0xFFCBD5E1)
-                        : const Color(0xFFBFDBFE)),
+                        ? context.themed(
+                            const Color(0xFFCBD5E1),
+                            AppDarkColors.borderMedium,
+                          )
+                        : context.themed(
+                            const Color(0xFFBFDBFE),
+                            const Color(0x4D3B82F6),
+                          )),
                 width: 2.0,
               ),
             ),
@@ -524,10 +563,19 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
                       : Icons.hourglass_top_rounded),
               size: 36.0,
               color: status == DemoSessionTimeGateStatus.cancelled
-                  ? const Color(0xFFDC2626)
+                  ? context.themed(
+                      const Color(0xFFDC2626),
+                      AppDarkColors.error,
+                    )
                   : (status == DemoSessionTimeGateStatus.expired
-                      ? const Color(0xFF64748B)
-                      : const Color(0xFF0037B1)),
+                      ? context.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.textMuted,
+                        )
+                      : context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primaryForeground,
+                        )),
             ),
           ),
 
@@ -545,7 +593,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
             style: GoogleFonts.hankenGrotesk(
               fontSize: 22.0,
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF191C1E),
+              color: context.themed(
+                const Color(0xFF191C1E),
+                AppDarkColors.textPrimary,
+              ),
               height: 28 / 22,
             ),
           ),
@@ -564,7 +615,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14.0,
               fontWeight: FontWeight.w400,
-              color: const Color(0xFF475569),
+              color: context.themed(
+                const Color(0xFF475569),
+                AppDarkColors.textSecondary,
+              ),
               height: 20 / 14,
             ),
           ),
@@ -580,10 +634,16 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
                 vertical: 14.0,
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFF0037B1).withValues(alpha: 0.06),
+                color: context.themed(
+                  const Color(0xFF0037B1).withValues(alpha: 0.06),
+                  AppDarkColors.infoBg,
+                ),
                 borderRadius: BorderRadius.circular(14.0),
                 border: Border.all(
-                  color: const Color(0xFF0037B1).withValues(alpha: 0.2),
+                  color: context.themed(
+                    const Color(0xFF0037B1).withValues(alpha: 0.2),
+                    const Color(0x4D3B82F6),
+                  ),
                 ),
               ),
               child: Column(
@@ -591,10 +651,13 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.access_time_rounded,
                         size: 16.0,
-                        color: Color(0xFF0037B1),
+                        color: context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.primaryForeground,
+                        ),
                       ),
                       const SizedBox(width: 6.0),
                       Text(
@@ -602,7 +665,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 13.0,
                           fontWeight: FontWeight.w600,
-                          color: const Color(0xFF0037B1),
+                          color: context.themed(
+                            const Color(0xFF0037B1),
+                            AppDarkColors.primaryForeground,
+                          ),
                         ),
                       ),
                     ],
@@ -614,7 +680,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 32.0,
                       fontWeight: FontWeight.w800,
-                      color: const Color(0xFF0037B1),
+                      color: context.themed(
+                        const Color(0xFF0037B1),
+                        AppDarkColors.primaryForeground,
+                      ),
                       letterSpacing: 1.0,
                     ),
                   ),
@@ -629,9 +698,17 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
             width: double.infinity,
             padding: const EdgeInsets.all(16.0),
             decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
+              color: context.themed(
+                const Color(0xFFF8FAFC),
+                AppDarkColors.surfaceSecondary,
+              ),
               borderRadius: BorderRadius.circular(12.0),
-              border: Border.all(color: const Color(0x33C4C5D7)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0x33C4C5D7),
+                  AppDarkColors.border,
+                ),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -695,8 +772,14 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0037B1),
-                disabledBackgroundColor: const Color(0xFFE2E8F0),
-                disabledForegroundColor: const Color(0xFF94A3B8),
+                disabledBackgroundColor: context.themed(
+                  const Color(0xFFE2E8F0),
+                  AppDarkColors.surfaceSecondary,
+                ),
+                disabledForegroundColor: context.themed(
+                  const Color(0xFF94A3B8),
+                  AppDarkColors.textMuted,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12.0),
                 ),
@@ -722,7 +805,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14.0,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF64748B),
+                color: context.themed(
+                  const Color(0xFF64748B),
+                  AppDarkColors.textSecondary,
+                ),
               ),
             ),
           ),
@@ -744,10 +830,20 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
           width: 28.0,
           height: 28.0,
           decoration: BoxDecoration(
-            color: const Color(0xFFEEF2F6),
+            color: context.themed(
+              const Color(0xFFEEF2F6),
+              AppDarkColors.surfaceElevated,
+            ),
             borderRadius: BorderRadius.circular(6.0),
           ),
-          child: Icon(icon, size: 14.0, color: const Color(0xFF0037B1)),
+          child: Icon(
+            icon,
+            size: 14.0,
+            color: context.themed(
+              const Color(0xFF0037B1),
+              AppDarkColors.primaryForeground,
+            ),
+          ),
         ),
         const SizedBox(width: 10.0),
         Expanded(
@@ -760,7 +856,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
                   fontSize: 11.0,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 0.5,
-                  color: const Color(0xFF64748B),
+                  color: context.themed(
+                    const Color(0xFF64748B),
+                    AppDarkColors.textMuted,
+                  ),
                 ),
               ),
               const SizedBox(height: 2.0),
@@ -769,7 +868,10 @@ class _DemoClassWaitingScreenState extends ConsumerState<DemoClassWaitingScreen>
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14.0,
                   fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-                  color: const Color(0xFF191C1E),
+                  color: context.themed(
+                    const Color(0xFF191C1E),
+                    AppDarkColors.textPrimary,
+                  ),
                 ),
               ),
             ],

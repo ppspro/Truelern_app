@@ -119,7 +119,7 @@ class _OnboardingInterestsScreenState
         : (uniqueCourses.isNotEmpty ? uniqueCourses.first.id : null);
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: context.themed(Colors.white, AppDarkColors.background),
       body: Stack(
         children: [
           // Background decorative gradient blob (Node 382:606)
@@ -152,9 +152,17 @@ class _OnboardingInterestsScreenState
                   child: Container(
                     padding: const EdgeInsets.all(28.0),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.themed(
+                        Colors.white,
+                        AppDarkColors.surface,
+                      ),
                       borderRadius: BorderRadius.circular(24.0),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
+                      ),
                       boxShadow: const [
                         BoxShadow(
                           color: Color.fromRGBO(0, 0, 0, 0.06),
@@ -181,13 +189,19 @@ class _OnboardingInterestsScreenState
                               child: Container(
                                 padding: const EdgeInsets.all(6.0),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFF1F5F9),
+                                  color: context.themed(
+                                    const Color(0xFFF1F5F9),
+                                    AppDarkColors.surfaceSecondary,
+                                  ),
                                   borderRadius: BorderRadius.circular(8.0),
                                 ),
-                                child: const Icon(
+                                child: Icon(
                                   Icons.arrow_back_ios_new_rounded,
                                   size: 16.0,
-                                  color: Color(0xFF475569),
+                                  color: context.themed(
+                                    const Color(0xFF475569),
+                                    AppDarkColors.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -196,6 +210,9 @@ class _OnboardingInterestsScreenState
                             Image.asset(
                               'assets/images/truelern_brand_logo.png',
                               height: 38.0,
+                              color: context.isDarkMode
+                                  ? AppDarkColors.textPrimary
+                                  : null,
                               fit: BoxFit.contain,
                               errorBuilder: (context, error, stackTrace) =>
                                   Text(
@@ -203,7 +220,7 @@ class _OnboardingInterestsScreenState
                                     style: GoogleFonts.hankenGrotesk(
                                       fontSize: 22,
                                       fontWeight: FontWeight.w800,
-                                      color: AppColors.primary,
+                                      color: context.appColors.brandForeground,
                                     ),
                                   ),
                             ),
@@ -222,7 +239,10 @@ class _OnboardingInterestsScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 24.0,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF191C1E),
+                            color: context.themed(
+                              const Color(0xFF191C1E),
+                              AppDarkColors.textPrimary,
+                            ),
                           ),
                         ),
 
@@ -234,7 +254,10 @@ class _OnboardingInterestsScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 14.0,
                             height: 1.45,
-                            color: const Color(0xFF64748B),
+                            color: context.themed(
+                              const Color(0xFF64748B),
+                              AppDarkColors.textSecondary,
+                            ),
                           ),
                         ),
 
@@ -311,7 +334,10 @@ class _OnboardingInterestsScreenState
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 14.0,
                                   fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF334155),
+                                  color: context.themed(
+                                    const Color(0xFF334155),
+                                    AppDarkColors.textSecondary,
+                                  ),
                                 ),
                               ),
                             ),
@@ -335,10 +361,16 @@ class _OnboardingInterestsScreenState
                             height: 52,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: context.themed(
+                                const Color(0xFFF8FAFC),
+                                AppDarkColors.surfaceSubtle,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0xFFCBD5E1),
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             alignment: Alignment.centerLeft,
@@ -356,7 +388,10 @@ class _OnboardingInterestsScreenState
                                 Text(
                                   'Loading courses from TrueLern catalog...',
                                   style: GoogleFonts.hankenGrotesk(
-                                    color: const Color(0xFF64748B),
+                                    color: context.themed(
+                                      const Color(0xFF64748B),
+                                      AppDarkColors.textMuted,
+                                    ),
                                     fontSize: 13,
                                   ),
                                 ),
@@ -368,10 +403,16 @@ class _OnboardingInterestsScreenState
                             height: 52,
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF8FAFC),
+                              color: context.themed(
+                                const Color(0xFFF8FAFC),
+                                AppDarkColors.surfaceSubtle,
+                              ),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                color: const Color(0xFFCBD5E1),
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             alignment: Alignment.centerLeft,
@@ -388,23 +429,33 @@ class _OnboardingInterestsScreenState
                             key: ValueKey(effectiveCourseId),
                             initialValue: effectiveCourseId,
                             isExpanded: true,
+                            dropdownColor: context.appColors.surface,
                             decoration: InputDecoration(
                               filled: true,
-                              fillColor: const Color(0xFFF8FAFC),
+                              fillColor: context.themed(
+                                const Color(0xFFF8FAFC),
+                                AppDarkColors.surfaceSubtle,
+                              ),
                               contentPadding: const EdgeInsets.symmetric(
                                 horizontal: 16.0,
                                 vertical: 14.0,
                               ),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCBD5E1),
+                                borderSide: BorderSide(
+                                  color: context.themed(
+                                    const Color(0xFFCBD5E1),
+                                    AppDarkColors.border,
+                                  ),
                                 ),
                               ),
                               enabledBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12.0),
-                                borderSide: const BorderSide(
-                                  color: Color(0xFFCBD5E1),
+                                borderSide: BorderSide(
+                                  color: context.themed(
+                                    const Color(0xFFCBD5E1),
+                                    AppDarkColors.border,
+                                  ),
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
@@ -415,9 +466,12 @@ class _OnboardingInterestsScreenState
                                 ),
                               ),
                             ),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.keyboard_arrow_down_rounded,
-                              color: Color(0xFF64748B),
+                              color: context.themed(
+                                const Color(0xFF64748B),
+                                AppDarkColors.textMuted,
+                              ),
                             ),
                             items: uniqueCourses.map((c) {
                               return DropdownMenuItem<String>(
@@ -426,7 +480,10 @@ class _OnboardingInterestsScreenState
                                   c.courseName,
                                   style: GoogleFonts.hankenGrotesk(
                                     fontSize: 14.0,
-                                    color: const Color(0xFF1E293B),
+                                    color: context.themed(
+                                      const Color(0xFF1E293B),
+                                      AppDarkColors.textPrimary,
+                                    ),
                                   ),
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -460,7 +517,10 @@ class _OnboardingInterestsScreenState
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 14.0,
                             fontWeight: FontWeight.w600,
-                            color: const Color(0xFF334155),
+                            color: context.themed(
+                              const Color(0xFF334155),
+                              AppDarkColors.textSecondary,
+                            ),
                           ),
                         ),
                         const SizedBox(height: 8.0),
@@ -468,23 +528,33 @@ class _OnboardingInterestsScreenState
                         DropdownButtonFormField<String>(
                           initialValue: _selectedTimeZone,
                           isExpanded: true,
+                          dropdownColor: context.appColors.surface,
                           decoration: InputDecoration(
                             filled: true,
-                            fillColor: const Color(0xFFF8FAFC),
+                            fillColor: context.themed(
+                              const Color(0xFFF8FAFC),
+                              AppDarkColors.surfaceSubtle,
+                            ),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16.0,
                               vertical: 14.0,
                             ),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
+                              borderSide: BorderSide(
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12.0),
-                              borderSide: const BorderSide(
-                                color: Color(0xFFCBD5E1),
+                              borderSide: BorderSide(
+                                color: context.themed(
+                                  const Color(0xFFCBD5E1),
+                                  AppDarkColors.border,
+                                ),
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
@@ -495,9 +565,12 @@ class _OnboardingInterestsScreenState
                               ),
                             ),
                           ),
-                          icon: const Icon(
+                          icon: Icon(
                             Icons.keyboard_arrow_down_rounded,
-                            color: Color(0xFF64748B),
+                            color: context.themed(
+                              const Color(0xFF64748B),
+                              AppDarkColors.textMuted,
+                            ),
                           ),
                           items: _kTimeZones.map((tz) {
                             return DropdownMenuItem<String>(
@@ -506,7 +579,10 @@ class _OnboardingInterestsScreenState
                                 tz,
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 14.0,
-                                  color: const Color(0xFF1E293B),
+                                  color: context.themed(
+                                    const Color(0xFF1E293B),
+                                    AppDarkColors.textPrimary,
+                                  ),
                                 ),
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -529,7 +605,10 @@ class _OnboardingInterestsScreenState
                             vertical: 4.0,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEEF2F6),
+                            color: context.themed(
+                              const Color(0xFFEEF2F6),
+                              AppDarkColors.surfaceSecondary,
+                            ),
                             borderRadius: BorderRadius.circular(6.0),
                           ),
                           child: Text(
@@ -538,7 +617,10 @@ class _OnboardingInterestsScreenState
                               fontSize: 11.0,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
-                              color: const Color(0xFF64748B),
+                              color: context.themed(
+                                const Color(0xFF64748B),
+                                AppDarkColors.textSecondary,
+                              ),
                             ),
                           ),
                         ),

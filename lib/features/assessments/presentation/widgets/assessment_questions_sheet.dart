@@ -43,9 +43,9 @@ class AssessmentQuestionsSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.surface),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -56,7 +56,10 @@ class AssessmentQuestionsSheet extends StatelessWidget {
             width: 44,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
+              color: context.themed(
+                const Color(0xFFE2E8F0),
+                AppDarkColors.borderMedium,
+              ),
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -75,7 +78,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimary,
+                          color: context.appColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -86,7 +89,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
-                          color: AppColors.textSecondary,
+                          color: context.appColors.textSecondary,
                         ),
                       ),
                     ],
@@ -94,19 +97,27 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                 ),
                 IconButton(
                   icon: const Icon(Icons.close_rounded, size: 22),
-                  color: AppColors.textSecondary,
+                  color: context.appColors.textSecondary,
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFF1F5F9)),
+          Divider(
+            height: 1,
+            color: context.themed(
+              const Color(0xFFF1F5F9),
+              AppDarkColors.border,
+            ),
+          ),
 
           // Body
           Expanded(
             child: isLoading
-                ? const Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
+                ? Center(
+                    child: CircularProgressIndicator(
+                      color: context.appColors.brandForeground,
+                    ),
                   )
                 : questions.isEmpty
                 ? Center(
@@ -115,10 +126,10 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.help_outline_rounded,
                             size: 48,
-                            color: AppColors.textMuted,
+                            color: context.appColors.textMuted,
                           ),
                           const SizedBox(height: 12),
                           Text(
@@ -126,7 +137,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 16,
                               fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimary,
+                              color: context.appColors.textPrimary,
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -135,7 +146,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                             textAlign: TextAlign.center,
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 13,
-                              color: AppColors.textSecondary,
+                              color: context.appColors.textSecondary,
                             ),
                           ),
                         ],
@@ -149,7 +160,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                         const SizedBox(height: 16),
                     itemBuilder: (context, index) {
                       final q = questions[index];
-                      return _buildQuestionCard(index + 1, q);
+                      return _buildQuestionCard(context, index + 1, q);
                     },
                   ),
           ),
@@ -158,13 +169,26 @@ class AssessmentQuestionsSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildQuestionCard(int index, AssessmentQuestionEntity question) {
+  Widget _buildQuestionCard(
+    BuildContext context,
+    int index,
+    AssessmentQuestionEntity question,
+  ) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFAF8FF),
+        color: context.themed(
+          const Color(0xFFFAF8FF),
+          AppDarkColors.surfaceSecondary,
+        ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFEDEDF9), width: 1),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFEDEDF9),
+            AppDarkColors.border,
+          ),
+          width: 1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -174,7 +198,10 @@ class AssessmentQuestionsSheet extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.themed(
+                    AppColors.primary,
+                    AppDarkColors.primary,
+                  ),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -194,7 +221,10 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0E7FF),
+                    color: context.themed(
+                      const Color(0xFFE0E7FF),
+                      AppDarkColors.infoBg,
+                    ),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -202,7 +232,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 11,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      color: context.appColors.brandForeground,
                     ),
                   ),
                 ),
@@ -215,7 +245,10 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
+                    color: context.themed(
+                      const Color(0xFFF1F5F9),
+                      AppDarkColors.surfaceElevated,
+                    ),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -223,7 +256,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.textSecondary,
+                      color: context.appColors.textSecondary,
                     ),
                   ),
                 ),
@@ -235,7 +268,10 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primaryLight,
+                    color: context.themed(
+                      AppColors.primaryLight,
+                      AppDarkColors.primaryForeground,
+                    ),
                   ),
                 ),
             ],
@@ -246,7 +282,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
             style: GoogleFonts.hankenGrotesk(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: AppColors.textPrimary,
+              color: context.appColors.textPrimary,
               height: 1.4,
             ),
           ),
@@ -265,10 +301,16 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                       vertical: 10,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.themed(
+                        Colors.white,
+                        AppDarkColors.surface,
+                      ),
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(
-                        color: const Color(0xFFE2E8F0),
+                        color: context.themed(
+                          const Color(0xFFE2E8F0),
+                          AppDarkColors.border,
+                        ),
                         width: 1,
                       ),
                     ),
@@ -280,7 +322,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: context.appColors.brandForeground,
                           ),
                         ),
                         Expanded(
@@ -289,7 +331,7 @@ class AssessmentQuestionsSheet extends StatelessWidget {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.textPrimary,
+                              color: context.appColors.textPrimary,
                             ),
                           ),
                         ),

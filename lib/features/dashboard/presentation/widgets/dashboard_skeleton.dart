@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/theme/app_colors.dart';
+
 /// Shimmer box for skeleton placeholders.
 class ShimmerBox extends StatelessWidget {
   const ShimmerBox({
@@ -28,7 +30,12 @@ class ShimmerBox extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           shape: shape,
-          color: color ?? const Color(0xFFE2E1ED),
+          color:
+              color ??
+              context.themed(
+                const Color(0xFFE2E1ED),
+                AppDarkColors.surfaceSecondary,
+              ),
           borderRadius: shape == BoxShape.rectangle
               ? BorderRadius.circular(borderRadius)
               : null,
@@ -106,12 +113,21 @@ class _ChildSelectorSkeletonState extends State<ChildSelectorSkeleton>
                 ),
                 decoration: BoxDecoration(
                   color: index == 0
-                      ? Colors.white.withValues(alpha: 0.9)
-                      : const Color(0xFFF3F2FE).withValues(alpha: 0.6),
+                      ? context.themed(
+                          Colors.white.withValues(alpha: 0.9),
+                          AppDarkColors.surface,
+                        )
+                      : context.themed(
+                          const Color(0xFFF3F2FE).withValues(alpha: 0.6),
+                          AppDarkColors.surfaceSecondary.withValues(alpha: 0.6),
+                        ),
                   borderRadius: BorderRadius.circular(9999),
                   border: Border.all(
                     color: index == 0
-                        ? const Color(0xFFDCE1FF)
+                        ? context.themed(
+                            const Color(0xFFDCE1FF),
+                            AppDarkColors.border,
+                          )
                         : Colors.transparent,
                     width: 1.0,
                   ),
@@ -251,7 +267,7 @@ class _ParentDashboardSkeletonState extends State<ParentDashboardSkeleton>
                 width: double.infinity,
                 padding: const EdgeInsets.fromLTRB(24, 20, 20, 20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.themed(Colors.white, AppDarkColors.surface),
                   borderRadius: BorderRadius.circular(16),
                   border: const Border(
                     left: BorderSide(
@@ -338,9 +354,15 @@ class _ParentDashboardSkeletonState extends State<ParentDashboardSkeleton>
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.themed(Colors.white, AppDarkColors.surface),
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0x80E2E1ED), width: 1),
+                  border: Border.all(
+                    color: context.themed(
+                      const Color(0x80E2E1ED),
+                      AppDarkColors.border,
+                    ),
+                    width: 1,
+                  ),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x0A000000),
@@ -413,9 +435,17 @@ class _ParentDashboardSkeletonState extends State<ParentDashboardSkeleton>
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.themed(
+                          Colors.white,
+                          AppDarkColors.surface,
+                        ),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E1ED)),
+                        border: Border.all(
+                          color: context.themed(
+                            const Color(0xFFE2E1ED),
+                            AppDarkColors.border,
+                          ),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -457,9 +487,17 @@ class _ParentDashboardSkeletonState extends State<ParentDashboardSkeleton>
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.themed(
+                          Colors.white,
+                          AppDarkColors.surface,
+                        ),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: const Color(0xFFE2E1ED)),
+                        border: Border.all(
+                          color: context.themed(
+                            const Color(0xFFE2E1ED),
+                            AppDarkColors.border,
+                          ),
+                        ),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -506,7 +544,10 @@ class _ParentDashboardSkeletonState extends State<ParentDashboardSkeleton>
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3E8FF).withValues(alpha: 0.7),
+                        color: context.themed(
+                          const Color(0xFFF3E8FF).withValues(alpha: 0.7),
+                          const Color(0x248A4CFC),
+                        ),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(
@@ -542,7 +583,10 @@ class _ParentDashboardSkeletonState extends State<ParentDashboardSkeleton>
                     child: Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE0F2FE).withValues(alpha: 0.7),
+                        color: context.themed(
+                          const Color(0xFFE0F2FE).withValues(alpha: 0.7),
+                          const Color(0x2022D3EE),
+                        ),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Column(

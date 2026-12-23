@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/error/failures.dart';
+import '../../../../core/theme/app_colors.dart';
 import '../../../dashboard/presentation/controllers/children_controller.dart';
 import '../../../dashboard/presentation/controllers/children_state.dart';
 import '../../data/repositories/classes_repository_impl.dart';
@@ -253,7 +254,7 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
     );
 
     try {
-      context.go(
+      context.pushReplacement(
         '/parent/classes/${widget.classId}/live',
         extra: {
           'session': resolvedSession,
@@ -283,30 +284,107 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
       body: Container(
         width: double.infinity,
         height: double.infinity,
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment(-0.8, -0.6),
-            end: Alignment(0.8, 0.6),
-            colors: [
-              Color(0xFFF3E8FF), // rgb(243, 232, 255)
-              Color(0xFFE0F2FE), // rgb(224, 242, 254)
-              Color(0xFFFFFFFF), // rgb(255, 255, 255)
-            ],
-            stops: [0.0, 0.5, 1.0],
+            begin: const Alignment(-0.8, -0.6),
+            end: const Alignment(0.8, 0.6),
+            colors: context.themedColors(
+              const [
+                Color(0xFFF3E8FF), // rgb(243, 232, 255)
+                Color(0xFFE0F2FE), // rgb(224, 242, 254)
+                Color(0xFFFFFFFF), // rgb(255, 255, 255)
+              ],
+              AppDarkColors.canvasGradient,
+            ),
+            stops: const [0.0, 0.5, 1.0],
           ),
         ),
         child: SafeArea(
           child: Stack(
             children: [
+              // Main Centered Content (Figma Frame 76:3264)
+              Positioned.fill(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(vertical: 24),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minHeight: (constraints.maxHeight - 48)
+                              .clamp(0.0, double.infinity),
+                        ),
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 35),
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 400),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  // Large 3D Icon Container (Figma Nodes 76:3276 -> 76:3282)
+                                  _buildClayMicIcon(),
+                                  const SizedBox(height: 32),
+
+                                  // Heading 1 (Figma Nodes 76:3266, 76:3267)
+                                  Text(
+                                    _errorMessage != null
+                                        ? 'Unable to Join'
+                                        : 'Joining your class...',
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.hankenGrotesk(
+                                      fontSize: 30,
+                                      fontWeight: FontWeight.w700,
+                                      color: context.themed(
+                                        const Color(0xFF1A1B23),
+                                        AppDarkColors.textPrimary,
+                                      ),
+                                      height: 36 / 28,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 8),
+
+                                  // Subtitle - Class Title (Figma Nodes 76:3269, 76:3270)
+                                  Text(
+                                    title,
+                                    textAlign: TextAlign.center,
+                                    style: GoogleFonts.hankenGrotesk(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.w400,
+                                      color: context.themed(
+                                        const Color(0xFF434655),
+                                        AppDarkColors.textSecondary,
+                                      ),
+                                      height: 24 / 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 48),
+
+                                  // Progress Indicator (Figma Nodes 76:3271 -> 76:3275)
+                                  _buildProgressIndicator(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
               // Subtle back/close button in top corner for parent convenience
               Positioned(
                 top: 12,
                 left: 16,
                 child: IconButton(
                   key: const Key('joining_class_back_button'),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.arrow_back_ios_new_rounded,
-                    color: Color(0xFF434655),
+                    color: context.themed(
+                      const Color(0xFF434655),
+                      AppDarkColors.textPrimary,
+                    ),
                     size: 20,
                   ),
                   tooltip: 'Cancel & Return',
@@ -319,56 +397,6 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
                       } catch (_) {}
                     }
                   },
-                ),
-              ),
-
-              // Main Centered Content (Figma Frame 76:3264)
-              Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 35),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 400),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        // Large 3D Icon Container (Figma Nodes 76:3276 -> 76:3282)
-                        _buildClayMicIcon(),
-                        const SizedBox(height: 32),
-
-                        // Heading 1 (Figma Nodes 76:3266, 76:3267)
-                        Text(
-                          _errorMessage != null
-                              ? 'Unable to Join'
-                              : 'Joining your class...',
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.hankenGrotesk(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1A1B23),
-                            height: 36 / 28,
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-
-                        // Subtitle - Class Title (Figma Nodes 76:3269, 76:3270)
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: GoogleFonts.hankenGrotesk(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w400,
-                            color: const Color(0xFF434655),
-                            height: 24 / 16,
-                          ),
-                        ),
-                        const SizedBox(height: 48),
-
-                        // Progress Indicator (Figma Nodes 76:3271 -> 76:3275)
-                        _buildProgressIndicator(),
-                      ],
-                    ),
-                  ),
                 ),
               ),
             ],
@@ -392,10 +420,13 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
         width: 128,
         height: 128,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.themed(Colors.white, AppDarkColors.surface),
           borderRadius: BorderRadius.circular(24),
           border: Border.all(
-            color: Colors.white.withValues(alpha: 0.5),
+            color: context.themed(
+              Colors.white.withValues(alpha: 0.5),
+              AppDarkColors.border,
+            ),
             width: 1,
           ),
           boxShadow: const [
@@ -489,9 +520,17 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFEE2E2),
+              color: context.themed(
+                const Color(0xFFFEE2E2),
+                AppDarkColors.errorBg,
+              ),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: const Color(0xFFFCA5A5)),
+              border: Border.all(
+                color: context.themed(
+                  const Color(0xFFFCA5A5),
+                  AppDarkColors.error.withValues(alpha: 0.4),
+                ),
+              ),
             ),
             child: Text(
               _errorMessage!,
@@ -499,7 +538,10 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 13,
                 fontWeight: FontWeight.w500,
-                color: const Color(0xFFB91C1C),
+                color: context.themed(
+                  const Color(0xFFB91C1C),
+                  AppDarkColors.error,
+                ),
               ),
             ),
           ),
@@ -516,7 +558,16 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
                   }
                 },
                 style: OutlinedButton.styleFrom(
-                  side: const BorderSide(color: Color(0xFFDCE1FF)),
+                  side: BorderSide(
+                    color: context.themed(
+                      const Color(0xFFDCE1FF),
+                      AppDarkColors.borderMedium,
+                    ),
+                  ),
+                  foregroundColor: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.textPrimary,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -527,14 +578,17 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
               ElevatedButton(
                 onPressed: _initiateJoin,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0037B1),
+                  backgroundColor: context.themed(
+                    const Color(0xFF0037B1),
+                    AppDarkColors.primary,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'Retry',
-                  style: TextStyle(color: Colors.white),
+                  style: GoogleFonts.hankenGrotesk(color: Colors.white),
                 ),
               ),
             ],
@@ -552,7 +606,10 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
           width: double.infinity,
           height: 8,
           decoration: BoxDecoration(
-            color: const Color(0xFFE2E1ED),
+            color: context.themed(
+              const Color(0xFFE2E1ED),
+              AppDarkColors.surfaceSecondary,
+            ),
             borderRadius: BorderRadius.circular(9999),
           ),
           clipBehavior: Clip.antiAlias,
@@ -581,7 +638,10 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
           style: GoogleFonts.hankenGrotesk(
             fontSize: 13,
             fontWeight: FontWeight.w500,
-            color: const Color(0xFF434655),
+            color: context.themed(
+              const Color(0xFF434655),
+              AppDarkColors.textSecondary,
+            ),
             height: 16 / 12,
           ),
         ),
@@ -590,17 +650,23 @@ class _JoiningClassScreenState extends ConsumerState<JoiningClassScreen>
         // Enter Virtual Classroom Trigger (SCR Live Classroom New)
         TextButton.icon(
           key: const Key('enter_live_classroom_trigger_button'),
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_forward_rounded,
             size: 16,
-            color: Color(0xFF0037B1),
+            color: context.themed(
+              const Color(0xFF0037B1),
+              AppDarkColors.primaryForeground,
+            ),
           ),
           label: Text(
             'Enter Classroom →',
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF0037B1),
+              color: context.themed(
+                const Color(0xFF0037B1),
+                AppDarkColors.primaryForeground,
+              ),
             ),
           ),
           onPressed: _enterClassroom,

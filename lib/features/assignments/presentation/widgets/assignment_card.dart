@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/assignment_entity.dart';
 
 /// Assignment card component corresponding to Figma Node 76:1987.
@@ -30,7 +31,7 @@ class AssignmentCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -69,7 +70,10 @@ class AssignmentCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFEDEDF9),
+                      color: context.themed(
+                        const Color(0xFFEDEDF9),
+                        AppDarkColors.surfaceSecondary,
+                      ),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Text(
@@ -77,7 +81,10 @@ class AssignmentCard extends StatelessWidget {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                         letterSpacing: 0.3,
                         height: 16 / 12,
                       ),
@@ -90,7 +97,7 @@ class AssignmentCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFA855F7).withValues(alpha: 0.1),
+                      color: const Color(0xFFA855F7).withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Text(
@@ -98,7 +105,10 @@ class AssignmentCard extends StatelessWidget {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFFA855F7),
+                        color: context.themed(
+                          const Color(0xFFA855F7),
+                          const Color(0xFFC084FC),
+                        ),
                         height: 16 / 12,
                       ),
                     ),
@@ -113,7 +123,10 @@ class AssignmentCard extends StatelessWidget {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 21.5,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                   height: 28 / 20,
                 ),
               ),
@@ -127,6 +140,12 @@ class AssignmentCard extends StatelessWidget {
                       'assets/icons/calendar_due.svg',
                       width: 14,
                       height: 15,
+                      colorFilter: context.isDarkMode
+                          ? const ColorFilter.mode(
+                              AppDarkColors.textSecondary,
+                              BlendMode.srcIn,
+                            )
+                          : null,
                     ),
                     const SizedBox(width: 6),
                     Text(
@@ -134,7 +153,10 @@ class AssignmentCard extends StatelessWidget {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFF434655),
+                        color: context.themed(
+                          const Color(0xFF434655),
+                          AppDarkColors.textSecondary,
+                        ),
                         height: 20 / 14,
                       ),
                     ),
@@ -150,7 +172,10 @@ class AssignmentCard extends StatelessWidget {
                   key: const Key('open_assignment_button'),
                   onPressed: onActionTap,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF1E4ED8),
+                    backgroundColor: context.themed(
+                      const Color(0xFF1E4ED8),
+                      AppDarkColors.primary,
+                    ),
                     foregroundColor: Colors.white,
                     elevation: 1,
                     shadowColor: Colors.black.withValues(alpha: 0.05),
@@ -185,7 +210,7 @@ class AssignmentCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -261,7 +286,10 @@ class AssignmentCard extends StatelessWidget {
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w500,
-                                  color: const Color(0xFF10B981),
+                                  color: context.themed(
+                                    const Color(0xFF10B981),
+                                    AppDarkColors.success,
+                                  ),
                                   letterSpacing: 0.3,
                                   height: 16 / 12,
                                 ),
@@ -277,7 +305,7 @@ class AssignmentCard extends StatelessWidget {
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFF22D3EE)
-                                .withValues(alpha: 0.1),
+                                .withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(9999),
                           ),
                           child: Text(
@@ -285,7 +313,10 @@ class AssignmentCard extends StatelessWidget {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF22D3EE),
+                              color: context.themed(
+                                const Color(0xFF22D3EE),
+                                const Color(0xFF67E8F9),
+                              ),
                               height: 16 / 12,
                             ),
                           ),
@@ -300,7 +331,10 @@ class AssignmentCard extends StatelessWidget {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 21.5,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF1A1B23),
+                        color: context.themed(
+                          const Color(0xFF1A1B23),
+                          AppDarkColors.textPrimary,
+                        ),
                         height: 28 / 20,
                       ),
                     ),
@@ -314,7 +348,10 @@ class AssignmentCard extends StatelessWidget {
                         vertical: 8,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF3F2FE),
+                        color: context.themed(
+                          const Color(0xFFF3F2FE),
+                          AppDarkColors.surfaceSecondary,
+                        ),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Row(
@@ -324,7 +361,10 @@ class AssignmentCard extends StatelessWidget {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF434655),
+                              color: context.themed(
+                                const Color(0xFF434655),
+                                AppDarkColors.textSecondary,
+                              ),
                               letterSpacing: 0.1,
                               height: 20 / 14,
                             ),
@@ -340,7 +380,10 @@ class AssignmentCard extends StatelessWidget {
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 21.5,
                               fontWeight: FontWeight.w700,
-                              color: const Color(0xFF0037B1),
+                              color: context.themed(
+                                const Color(0xFF0037B1),
+                                AppDarkColors.primaryForeground,
+                              ),
                               height: 28 / 20,
                             ),
                           ),
@@ -362,7 +405,7 @@ class AssignmentCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.themed(Colors.white, AppDarkColors.surface),
         borderRadius: BorderRadius.circular(16),
         boxShadow: const [
           BoxShadow(
@@ -401,7 +444,10 @@ class AssignmentCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFDAD6),
+                      color: context.themed(
+                        const Color(0xFFFFDAD6),
+                        AppDarkColors.errorBg,
+                      ),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Row(
@@ -418,7 +464,10 @@ class AssignmentCard extends StatelessWidget {
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
-                            color: const Color(0xFF93000A),
+                            color: context.themed(
+                              const Color(0xFF93000A),
+                              AppDarkColors.error,
+                            ),
                             letterSpacing: 0.3,
                             height: 16 / 12,
                           ),
@@ -433,7 +482,7 @@ class AssignmentCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4F46E5).withValues(alpha: 0.1),
+                      color: const Color(0xFF4F46E5).withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(9999),
                     ),
                     child: Text(
@@ -441,7 +490,10 @@ class AssignmentCard extends StatelessWidget {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 13,
                         fontWeight: FontWeight.w500,
-                        color: const Color(0xFF4F46E5),
+                        color: context.themed(
+                          const Color(0xFF4F46E5),
+                          AppDarkColors.primaryForeground,
+                        ),
                         height: 16 / 12,
                       ),
                     ),
@@ -456,7 +508,10 @@ class AssignmentCard extends StatelessWidget {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 21.5,
                   fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1A1B23),
+                  color: context.themed(
+                    const Color(0xFF1A1B23),
+                    AppDarkColors.textPrimary,
+                  ),
                   height: 28 / 20,
                 ),
               ),
@@ -477,7 +532,10 @@ class AssignmentCard extends StatelessWidget {
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 15,
                         fontWeight: FontWeight.w400,
-                        color: const Color(0xFFBA1A1A),
+                        color: context.themed(
+                          const Color(0xFFBA1A1A),
+                          AppDarkColors.error,
+                        ),
                         height: 20 / 14,
                       ),
                     ),
@@ -493,9 +551,21 @@ class AssignmentCard extends StatelessWidget {
                   key: const Key('submit_late_button'),
                   onPressed: onActionTap,
                   style: OutlinedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFFBA1A1A),
-                    side: const BorderSide(color: Color(0xFFBA1A1A), width: 1),
+                    backgroundColor: context.themed(
+                      Colors.white,
+                      AppDarkColors.surfaceSecondary,
+                    ),
+                    foregroundColor: context.themed(
+                      const Color(0xFFBA1A1A),
+                      AppDarkColors.error,
+                    ),
+                    side: BorderSide(
+                      color: context.themed(
+                        const Color(0xFFBA1A1A),
+                        AppDarkColors.error,
+                      ),
+                      width: 1,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
