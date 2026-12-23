@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/router/route_names.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_dimensions.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../controllers/auth_controller.dart';
 import '../controllers/auth_state.dart';
@@ -322,7 +323,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       ],
 
                       // Main Login Card (Node 71:238)
-                      Container(
+                      FadeRiseReveal(
+                        child: Container(
                         padding: const EdgeInsets.all(33.0),
                         decoration: BoxDecoration(
                           color: context.themed(
@@ -376,8 +378,8 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               Text(
                                 'Welcome',
                                 style: AppTypography.displayMedium.copyWith(
-                                  fontSize: 28.0,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 30.0,
+                                  fontWeight: FontWeight.w800,
                                   letterSpacing: -0.26,
                                   color: context.themed(
                                     const Color(0xFF0F172A),
@@ -782,6 +784,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ],
                           ),
                         ),
+                      ),
                       ),
                     ],
                   ),

@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../storage/theme_preference_storage.dart';
 import 'app_colors.dart';
 import 'app_dimensions.dart';
+import 'app_motion.dart';
 import 'app_typography.dart';
 
 /// Centralized application theme configuration wired to Figma exact tokens.
@@ -36,11 +37,11 @@ abstract final class AppTheme {
       extensions: const [AppThemeColors.light],
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: SmoothPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
           TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: SmoothPageTransitionsBuilder(),
+          TargetPlatform.linux: SmoothPageTransitionsBuilder(),
         },
       ),
       appBarTheme: AppBarTheme(
@@ -181,11 +182,11 @@ abstract final class AppTheme {
       extensions: const [AppThemeColors.dark],
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.android: SmoothPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
           TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
-          TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.windows: SmoothPageTransitionsBuilder(),
+          TargetPlatform.linux: SmoothPageTransitionsBuilder(),
         },
       ),
       appBarTheme: AppBarTheme(

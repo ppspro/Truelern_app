@@ -5,10 +5,11 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../widgets/parent_hamburger_drawer.dart';
 
-/// Parent Shell Screen — persistent bottom navigation + drawer affordance.
+/// Parent Shell Screen — persistent bottom navigation with spring-sliding active pill.
 class ParentShellScreen extends ConsumerStatefulWidget {
   const ParentShellScreen({super.key, required this.navigationShell});
 
@@ -109,81 +110,122 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
   }
 
   Widget _buildBottomNav(int currentIndex) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final activePillColor = context.themed(
+      const Color(0x180037B1),
+      AppDarkColors.primary.withValues(alpha: 0.22),
+    );
+    final borderColor = context.themed(
+      const Color(0xFFE2E8F0),
+      AppDarkColors.border,
+    );
+
     return Container(
       decoration: BoxDecoration(
         color: context.themed(
-          const Color(0xCCFAF8FF),
+          const Color(0xEBFAF8FF),
           AppDarkColors.navBackground,
         ),
+        border: Border(top: BorderSide(color: borderColor, width: 0.7)),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(24),
           topRight: Radius.circular(24),
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 20,
-            offset: Offset(0, -4),
-          ),
-        ],
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
-          child: Row(
-            children: List.generate(_tabs.length, (index) {
-              final tab = _tabs[index];
-              final isActive = currentIndex == index;
-              final color = isActive
-                  ? context.themed(
-                      const Color(0xFF0037B1),
-                      AppDarkColors.navActive,
-                    )
-                  : context.themed(
-                      const Color(0xFF747686),
-                      AppDarkColors.navInactive,
-                    );
-
-              return Expanded(
-                child: Semantics(
-                  button: true,
-                  selected: isActive,
-                  label: tab.label,
-                  child: InkWell(
-                    key: Key(tab.key),
-                    onTap: () => _onTabTapped(index),
-                    splashColor:
-                        const Color(0xFF0037B1).withValues(alpha: 0.08),
-                    highlightColor: Colors.transparent,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          isActive ? tab.activeIcon : tab.icon,
-                          size: 22,
-                          color: color,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          tab.label,
-                          style: GoogleFonts.hankenGrotesk(
-                            color: color,
-                            fontSize: 13,
-                            fontWeight: isActive
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                            height: 16 / 13,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+          height: 66,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Stack(
+            children: [
+              // Spring-animated sliding active pill (HAVEN-style indicator)
+              AnimatedAlign(
+                duration: reduce ? Duration.zero : AppMotion.pill,
+                curve: AppMotion.spring,
+                alignment: Alignment(-1.0 + (currentIndex * (2.0 / (_tabs.length - 1))), 0),
+                child: FractionallySizedBox(
+                  widthFactor: 1 / _tabs.length,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 7),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: activePillColor,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
-              );
-            }),
+              ),
+              Row(
+                children: List.generate(_tabs.length, (index) {
+                  final tab = _tabs[index];
+                  final isActive = currentIndex == index;
+                  final color = isActive
+                      ? context.themed(
+                          const Color(0xFF0037B1),
+                          AppDarkColors.navActive,
+                        )
+                      : context.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.navInactive,
+                        );
+
+                  return Expanded(
+                    child: Semantics(
+                      button: true,
+                      selected: isActive,
+                      label: tab.label,
+                      child: InkWell(
+                        key: Key(tab.key),
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => _onTabTapped(index),
+                        splashColor:
+                            const Color(0xFF0037B1).withValues(alpha: 0.08),
+                        highlightColor: Colors.transparent,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            AnimatedScale(
+                              scale: isActive && !reduce ? 1.08 : 1.0,
+                              duration: reduce ? Duration.zero : AppMotion.fast,
+                              curve: AppMotion.spring,
+                              child: Icon(
+                                isActive ? tab.activeIcon : tab.icon,
+                                size: 22,
+                                color: color,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            AnimatedDefaultTextStyle(
+                              duration: reduce ? Duration.zero : AppMotion.fast,
+                              curve: AppMotion.easeOutExpo,
+                              style: GoogleFonts.hankenGrotesk(
+                                color: color,
+                                fontSize: 12,
+                                fontWeight: isActive
+                                    ? FontWeight.w700
+                                    : FontWeight.w500,
+                                letterSpacing: isActive ? -0.1 : 0.0,
+                                height: 1.2,
+                              ),
+                              child: Text(
+                                tab.label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
+            ],
+          ),
           ),
         ),
       ),

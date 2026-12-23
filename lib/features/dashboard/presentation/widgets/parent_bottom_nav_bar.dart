@@ -6,12 +6,10 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 
-/// The single bottom navigation surface used by the authenticated parent app.
-///
-/// The shell passes its [selectedIndex] and branch callback so each tab keeps
-/// its own navigation stack. Standalone parent pages derive the active tab from
-/// their route and use the same destinations, spacing, colors and motion.
+/// Shared bottom navigation bar for standalone parent routes with a
+/// spring-sliding active pill indicator matching [ParentShellScreen].
 class ParentBottomNavBar extends StatelessWidget {
   const ParentBottomNavBar({super.key, this.selectedIndex, this.onTabSelected});
 
@@ -85,6 +83,15 @@ class ParentBottomNavBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currentIndex = _routeIndex(context);
+    final reduce = MediaQuery.disableAnimationsOf(context);
+    final activePillColor = context.themed(
+      const Color(0x180037B1),
+      AppDarkColors.primary.withValues(alpha: 0.22),
+    );
+    final borderColor = context.themed(
+      const Color(0xFFE2E8F0),
+      AppDarkColors.border,
+    );
 
     return ClipRect(
       child: BackdropFilter(
@@ -92,9 +99,10 @@ class ParentBottomNavBar extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: context.themed(
-              const Color(0xCCFAF8FF),
+              const Color(0xEBFAF8FF),
               AppDarkColors.navBackground,
             ),
+            border: Border(top: BorderSide(color: borderColor, width: 0.7)),
             borderRadius: const BorderRadius.only(
               topLeft: Radius.circular(24),
               topRight: Radius.circular(24),
@@ -103,18 +111,49 @@ class ParentBottomNavBar extends StatelessWidget {
           child: SafeArea(
             top: false,
             child: SizedBox(
-              height: 64,
-              child: Row(
-                children: [
-                  for (var index = 0; index < _items.length; index++)
-                    Expanded(
-                      child: _ParentNavButton(
-                        item: _items[index],
-                        selected: currentIndex == index,
-                        onTap: () => _select(context, index),
+              height: 66,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: Stack(
+                  children: [
+                    AnimatedAlign(
+                      duration: reduce ? Duration.zero : AppMotion.pill,
+                      curve: AppMotion.spring,
+                      alignment: Alignment(
+                        -1.0 + (currentIndex * (2.0 / (_items.length - 1))),
+                        0,
+                      ),
+                      child: FractionallySizedBox(
+                        widthFactor: 1 / _items.length,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 7,
+                          ),
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: activePillColor,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: const SizedBox.expand(),
+                          ),
+                        ),
                       ),
                     ),
-                ],
+                    Row(
+                      children: [
+                        for (var index = 0; index < _items.length; index++)
+                          Expanded(
+                            child: _ParentNavButton(
+                              item: _items[index],
+                              selected: currentIndex == index,
+                              onTap: () => _select(context, index),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -151,9 +190,10 @@ class _ParentNavButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final reduce = MediaQuery.disableAnimationsOf(context);
     final color = selected
         ? context.themed(const Color(0xFF0037B1), AppDarkColors.navActive)
-        : context.themed(const Color(0xFF747686), AppDarkColors.navInactive);
+        : context.themed(const Color(0xFF64748B), AppDarkColors.navInactive);
 
     return Semantics(
       button: true,
@@ -161,35 +201,41 @@ class _ParentNavButton extends StatelessWidget {
       label: item.label,
       child: InkWell(
         key: Key('parent_nav_${item.label.toLowerCase().replaceAll(' ', '_')}'),
+        borderRadius: BorderRadius.circular(16),
         onTap: onTap,
         splashColor: const Color(0xFF0037B1).withValues(alpha: 0.08),
         highlightColor: Colors.transparent,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedScale(
+              scale: selected && !reduce ? 1.08 : 1.0,
+              duration: reduce ? Duration.zero : AppMotion.fast,
+              curve: AppMotion.spring,
+              child: Icon(
                 selected ? item.activeIcon : item.icon,
                 size: 22,
                 color: color,
               ),
-              const SizedBox(height: 4),
-              Text(
+            ),
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: reduce ? Duration.zero : AppMotion.fast,
+              curve: AppMotion.easeOutExpo,
+              style: GoogleFonts.hankenGrotesk(
+                color: color,
+                fontSize: 12,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: selected ? -0.1 : 0.0,
+                height: 1.2,
+              ),
+              child: Text(
                 item.label,
-                style: GoogleFonts.hankenGrotesk(
-                  color: color,
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  height: 16 / 13,
-                ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

@@ -285,8 +285,9 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
           name,
           key: const Key('profile_parent_name'),
           style: GoogleFonts.hankenGrotesk(
-            fontSize: 25.5,
-            fontWeight: FontWeight.w600,
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
             color: Colors.white,
             height: 32 / 24,
           ),

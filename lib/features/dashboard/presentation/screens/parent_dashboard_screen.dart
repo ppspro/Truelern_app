@@ -11,6 +11,7 @@ import '../../../../core/services/notification_permission_service.dart';
 import '../../../../core/services/push_notification_service.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../auth/data/repositories/auth_repository_impl.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -347,8 +348,8 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
     }
 
     final greetingText = greetingName.isNotEmpty
-        ? 'Hi, $greetingName! Let\'s go on today\'s adventure!'
-        : 'Welcome! Let\'s go on today\'s adventure!';
+        ? 'Hi, $greetingName'
+        : 'Welcome';
 
     final shouldCheckChildStatus =
         !isStudent &&
@@ -551,38 +552,47 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
                                   Text(
                                     greetingText,
                                     style: AppTypography.displayLarge.copyWith(
-                                      fontSize: 30,
-                                      fontWeight: FontWeight.w700,
+                                      fontSize: 32,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.75,
                                       color: context.themed(
                                         const Color(0xFF1A1B23),
                                         AppDarkColors.textPrimary,
                                       ),
-                                      letterSpacing: -0.5,
-                                      height: 1.28,
+                                      height: 1.2,
                                     ),
                                   ),
                                   const SizedBox(height: 24),
 
                                   // Featured Class Card or Unenrolled Child Status Card
-                                  _buildPrimaryDashboardCard(
+                                  FadeRiseReveal(
+                                    delay: const Duration(milliseconds: 40),
+                                    child: _buildPrimaryDashboardCard(
                                     context,
                                     activeChild: activeChild,
                                     upcomingClass: upcomingClass,
                                     childStatusMap: childStatusMap,
-                                    isStatusLoading: isStatusLoading,
+                                      isStatusLoading: isStatusLoading,
+                                    ),
                                   ),
                                   const SizedBox(height: 24),
 
                                   // My Learning Section — Figma Node 76:3530
-                                  MyLearningSection(
-                                    enrolledBatches: dashboard.enrolledBatches,
+                                  FadeRiseReveal(
+                                    delay: const Duration(milliseconds: 90),
+                                    child: MyLearningSection(
+                                      enrolledBatches: dashboard.enrolledBatches,
+                                    ),
                                   ),
                                   const SizedBox(height: 24),
 
                                   // Bento Snapshot Grid — Figma Node 76:3646
-                                  BentoSnapshotGrid(
-                                    dashboard: dashboard,
-                                    activeTopic: activeTopic,
+                                  FadeRiseReveal(
+                                    delay: const Duration(milliseconds: 140),
+                                    child: BentoSnapshotGrid(
+                                      dashboard: dashboard,
+                                      activeTopic: activeTopic,
+                                    ),
                                   ),
                                   const SizedBox(height: 32),
                                 ],

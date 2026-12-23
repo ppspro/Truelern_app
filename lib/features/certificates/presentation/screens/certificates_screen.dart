@@ -13,6 +13,7 @@ import '../../../../core/config/app_config.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../assignments/presentation/screens/attachment_viewer_screen.dart';
 import '../../../classes/presentation/widgets/classes_student_selector.dart';
@@ -292,7 +293,7 @@ class _ParentCertificatesScreenState
         ),
         const SizedBox(height: 4),
         Text(
-          'Verified certificates of course completion & academic achievements for $name.',
+          'Verified course completion certificates for $name.',
           style: GoogleFonts.hankenGrotesk(
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -334,7 +335,10 @@ class _ParentCertificatesScreenState
         separatorBuilder: (_, _) => const SizedBox(height: 16),
         itemBuilder: (context, index) {
           final cert = state.certificates[index];
-          return _buildCertificateCard(context, cert, activeChild);
+          return FadeRiseReveal(
+            delay: Duration(milliseconds: (index * 45).clamp(0, 220)),
+            child: _buildCertificateCard(context, cert, activeChild),
+          );
         },
       );
     }
