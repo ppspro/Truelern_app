@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/app_router.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
@@ -173,6 +174,7 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
 
   Widget _buildBottomNav(int currentIndex) {
     final reduce = MediaQuery.disableAnimationsOf(context);
+    final lang = ref.watch(appLocaleProvider).languageCode;
     final activePillColor = context.themed(
       const Color(0x180037B1),
       AppDarkColors.primary.withValues(alpha: 0.22),
@@ -224,6 +226,12 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
               Row(
                 children: List.generate(_tabs.length, (index) {
                   final tab = _tabs[index];
+                  final localizedLabel = switch (index) {
+                    0 => AppStrings.tr('home', lang),
+                    1 => AppStrings.tr('my_classes', lang),
+                    2 => AppStrings.tr('assignments', lang),
+                    _ => AppStrings.tr('profile', lang),
+                  };
                   final isActive = currentIndex == index;
                   final color = isActive
                       ? context.themed(
@@ -239,7 +247,7 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
                     child: Semantics(
                       button: true,
                       selected: isActive,
-                      label: tab.label,
+                      label: localizedLabel,
                       child: InkWell(
                         key: Key(tab.key),
                         borderRadius: BorderRadius.circular(16),
@@ -274,7 +282,7 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
                                 height: 1.2,
                               ),
                               child: Text(
-                                tab.label,
+                                localizedLabel,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),

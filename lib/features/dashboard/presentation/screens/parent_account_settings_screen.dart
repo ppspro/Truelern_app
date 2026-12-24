@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/network/api_client.dart';
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -660,7 +661,10 @@ class _ParentAccountSettingsScreenState
           iconWidth: 20,
           iconHeight: 20,
           iconDarkTint: AppDarkColors.textPrimary,
-          title: 'Language',
+          title: AppStrings.tr(
+            'language',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
           trailingText: _resolvedLanguage(ref),
           showDivider: true,
           onTap: () => _showLanguagePicker(context),
@@ -676,7 +680,10 @@ class _ParentAccountSettingsScreenState
           iconWidth: 20,
           iconHeight: 20,
           iconDarkTint: AppDarkColors.primaryForeground,
-          title: 'Timezone',
+          title: AppStrings.tr(
+            'timezone',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
           trailingText: _resolvedTimezone(ref),
           showDivider: true,
           onTap: () => _showTimezonePicker(context),
@@ -691,7 +698,10 @@ class _ParentAccountSettingsScreenState
           iconWidth: 20,
           iconHeight: 20,
           iconDarkTint: AppDarkColors.textPrimary,
-          title: 'App Theme',
+          title: AppStrings.tr(
+            'app_theme',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
           trailingText: switch (ref.watch(themeModeProvider)) {
             ThemeMode.dark => 'Dark',
             ThemeMode.light => 'Light',
@@ -1070,16 +1080,21 @@ class _ParentAccountSettingsScreenState
 
                   // Trailing text if present
                   if (trailingText != null) ...[
-                    Text(
-                      trailingText,
-                      style: GoogleFonts.hankenGrotesk(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w400,
-                        color: context.themed(
-                          const Color(0xFF434655),
-                          AppDarkColors.textSecondary,
+                    Flexible(
+                      child: Text(
+                        trailingText,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.end,
+                        style: GoogleFonts.hankenGrotesk(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          color: context.themed(
+                            const Color(0xFF434655),
+                            AppDarkColors.textSecondary,
+                          ),
+                          height: 20 / 14,
                         ),
-                        height: 20 / 14,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -1247,19 +1262,19 @@ class _ParentAccountSettingsScreenState
   }
 
   String _resolvedTimezone(WidgetRef ref) {
+    final activeTz = ref.watch(appTimezoneProvider);
     final prefsState = ref.watch(parentPreferencesControllerProvider);
-    if (prefsState is ParentPreferencesLoaded && prefsState.preferences.timezone.trim().isNotEmpty) {
-      return prefsState.preferences.timezone.trim();
-    }
-    return DateTime.now().timeZoneName;
+    final tzName =
+        (prefsState is ParentPreferencesLoaded &&
+            prefsState.preferences.timezone.trim().isNotEmpty)
+        ? prefsState.preferences.timezone.trim()
+        : activeTz;
+    return '$tzName · ${formatTimeInAppTimezone(DateTime.now(), tzName)}';
   }
 
   String _resolvedLanguage(WidgetRef ref) {
-    final prefsState = ref.watch(parentPreferencesControllerProvider);
-    if (prefsState is ParentPreferencesLoaded && prefsState.preferences.language.trim().isNotEmpty) {
-      return prefsState.preferences.language.trim().toUpperCase();
-    }
-    return 'English';
+    final activeCode = ref.watch(appLocaleProvider).languageCode;
+    return activeCode.toUpperCase();
   }
 
   Future<void> _showThemePicker(BuildContext context) async {

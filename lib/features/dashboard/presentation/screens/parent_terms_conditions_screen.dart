@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -66,6 +67,15 @@ class ParentTermsConditionsScreen extends StatelessWidget {
                                 ),
                                 fontSize: 14,
                               ),
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton.icon(
+                              onPressed: () async {
+                                final uri = Uri.parse('https://truelern.visital.in/terms');
+                                await launchUrl(uri, mode: LaunchMode.externalApplication);
+                              },
+                              icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                              label: const Text('Open latest web version'),
                             ),
                             const SizedBox(height: 18),
 

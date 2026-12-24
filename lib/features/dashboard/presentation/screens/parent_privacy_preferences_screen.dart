@@ -26,11 +26,11 @@ class ParentPrivacyPreferencesScreen extends ConsumerStatefulWidget {
 
 class _ParentPrivacyPreferencesScreenState
     extends ConsumerState<ParentPrivacyPreferencesScreen> {
-  // Institutional settings managed under school data governance agreement
-  bool _showProfileToTeachers = true;
-  bool _showPhoneNumber = false;
-  bool _shareWithThirdParty = false;
-  bool _helpImproveTrueLern = true;
+  // Institutional preference keys stored inside eventPreferences Map on backend.
+  static const _kShowProfile = 'privacy_show_profile';
+  static const _kShowPhone = 'privacy_show_phone';
+  static const _kThirdParty = 'privacy_third_party';
+  static const _kTelemetry = 'privacy_telemetry';
 
   @override
   void initState() {
@@ -38,21 +38,6 @@ class _ParentPrivacyPreferencesScreenState
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(parentPreferencesControllerProvider.notifier).loadPreferences();
     });
-  }
-
-  void _showPolicyNotice(String settingName) {
-    ScaffoldMessenger.of(context).clearSnackBars();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '$settingName is governed by your school data agreement. Updated locally.',
-          style: GoogleFonts.hankenGrotesk(fontSize: 13),
-        ),
-        backgroundColor: const Color(0xFF334155),
-        duration: const Duration(seconds: 3),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   @override
@@ -229,22 +214,24 @@ class _ParentPrivacyPreferencesScreenState
                     _buildSwitchRow(
                       title: 'Show my profile to teachers',
                       subtitle: 'Allows teachers to see your basic profile information',
-                      value: _showProfileToTeachers,
+                      value: prefs.eventPreferences[_kShowProfile] ?? true,
                       showDivider: true,
-                      onChanged: (val) {
-                        setState(() => _showProfileToTeachers = val);
-                        _showPolicyNotice('Teacher profile visibility');
-                      },
+                      onChanged: (val) => notifier.updatePrivacyFlag(
+                        _kShowProfile,
+                        val,
+                        'Teacher profile visibility',
+                      ),
                     ),
                     _buildSwitchRow(
                       title: 'Show my phone number',
                       subtitle: 'Visible to staff for urgent academic updates',
-                      value: _showPhoneNumber,
+                      value: prefs.eventPreferences[_kShowPhone] ?? false,
                       showDivider: false,
-                      onChanged: (val) {
-                        setState(() => _showPhoneNumber = val);
-                        _showPolicyNotice('Phone number visibility');
-                      },
+                      onChanged: (val) => notifier.updatePrivacyFlag(
+                        _kShowPhone,
+                        val,
+                        'Phone number visibility',
+                      ),
                     ),
                   ]),
                   const SizedBox(height: 24),
@@ -275,12 +262,13 @@ class _ParentPrivacyPreferencesScreenState
                     _buildSwitchRow(
                       title: 'Share with third-party tools',
                       subtitle: 'Only for essential learning & live classroom features',
-                      value: _shareWithThirdParty,
+                      value: prefs.eventPreferences[_kThirdParty] ?? false,
                       showDivider: false,
-                      onChanged: (val) {
-                        setState(() => _shareWithThirdParty = val);
-                        _showPolicyNotice('Third-party data sharing');
-                      },
+                      onChanged: (val) => notifier.updatePrivacyFlag(
+                        _kThirdParty,
+                        val,
+                        'Third-party data sharing',
+                      ),
                     ),
                   ]),
                   const SizedBox(height: 24),
@@ -296,12 +284,13 @@ class _ParentPrivacyPreferencesScreenState
                       title: 'Help improve TrueLern',
                       subtitle:
                           'Allow anonymous usage telemetry for bug reporting',
-                      value: _helpImproveTrueLern,
+                      value: prefs.eventPreferences[_kTelemetry] ?? true,
                       showDivider: false,
-                      onChanged: (val) {
-                        setState(() => _helpImproveTrueLern = val);
-                        _showPolicyNotice('Usage telemetry');
-                      },
+                      onChanged: (val) => notifier.updatePrivacyFlag(
+                        _kTelemetry,
+                        val,
+                        'Usage telemetry',
+                      ),
                     ),
                   ]),
                   const SizedBox(height: 32),

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../data/repositories/parent_preferences_repository_impl.dart';
 import '../../domain/repositories/parent_preferences_repository.dart';
 import 'parent_preferences_state.dart';
@@ -26,6 +27,12 @@ class ParentPreferencesController extends Notifier<ParentPreferencesState> {
     try {
       final prefs = await _repository.getPreferences();
       state = ParentPreferencesLoaded(preferences: prefs);
+      if (prefs.language.trim().isNotEmpty) {
+        await ref.read(appLocaleProvider.notifier).setLanguageCode(prefs.language);
+      }
+      if (prefs.timezone.trim().isNotEmpty) {
+        await ref.read(appTimezoneProvider.notifier).setTimezone(prefs.timezone);
+      }
     } catch (e) {
       state = ParentPreferencesError(message: e.toString());
     }
@@ -173,9 +180,38 @@ class ParentPreferencesController extends Notifier<ParentPreferencesState> {
     await updateEventPreference(reports: enabled);
   }
 
-  Future<bool> updateLanguage(String language) async {
+  /// Persists any boolean privacy toggle inside `eventPreferences` using the
+  /// existing PATCH /api/parent/preferences Map schema (no new backend route).
+  Future<void> updatePrivacyFlag(String key, bool enabled, String label) async {
     final currentState = state;
-    if (currentState is! ParentPreferencesLoaded) return false;
+    if (currentState is! ParentPreferencesLoaded) return;
+    final oldPrefs = currentState.preferences;
+    final updatedEvents = Map<String, bool>.from(oldPrefs.eventPreferences)
+      ..[key] = enabled;
+    final updatedPrefs = oldPrefs.copyWith(eventPreferences: updatedEvents);
+    state = currentState.copyWith(preferences: updatedPrefs, isUpdating: true);
+    try {
+      final saved = await _repository.updatePreferences(updatedPrefs);
+      state = ParentPreferencesLoaded(
+        preferences: saved,
+        isUpdating: false,
+        feedbackMessage: '$label saved',
+      );
+    } catch (_) {
+      state = ParentPreferencesLoaded(
+        preferences: oldPrefs,
+        isUpdating: false,
+        feedbackMessage: 'Failed to save $label',
+        isError: true,
+      );
+    }
+  }
+
+  Future<bool> updateLanguage(String language) async {
+    // Always apply locally immediately using Flutter Locale module.
+    await ref.read(appLocaleProvider.notifier).setLanguageCode(language);
+    final currentState = state;
+    if (currentState is! ParentPreferencesLoaded) return true;
     final oldPrefs = currentState.preferences;
     final updatedPrefs = oldPrefs.copyWith(language: language);
     state = currentState.copyWith(preferences: updatedPrefs, isUpdating: true);
@@ -191,16 +227,19 @@ class ParentPreferencesController extends Notifier<ParentPreferencesState> {
       state = ParentPreferencesLoaded(
         preferences: oldPrefs,
         isUpdating: false,
-        feedbackMessage: 'Failed to update language',
+        feedbackMessage:
+            'Applied on this device; server sync failed',
         isError: true,
       );
-      return false;
+      return true;
     }
   }
 
   Future<bool> updateTimezone(String timezone) async {
+    // Always apply locally immediately using Dart timezone module.
+    await ref.read(appTimezoneProvider.notifier).setTimezone(timezone);
     final currentState = state;
-    if (currentState is! ParentPreferencesLoaded) return false;
+    if (currentState is! ParentPreferencesLoaded) return true;
     final oldPrefs = currentState.preferences;
     final updatedPrefs = oldPrefs.copyWith(timezone: timezone);
     state = currentState.copyWith(preferences: updatedPrefs, isUpdating: true);
@@ -224,10 +263,11 @@ class ParentPreferencesController extends Notifier<ParentPreferencesState> {
       state = ParentPreferencesLoaded(
         preferences: oldPrefs,
         isUpdating: false,
-        feedbackMessage: 'Failed to update timezone',
+        feedbackMessage:
+            'Applied on this device; server sync failed',
         isError: true,
       );
-      return false;
+      return true;
     }
   }
 

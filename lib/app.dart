@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/network/api_client.dart';
 import 'core/router/app_router.dart';
+import 'core/services/app_locale_timezone.dart';
 import 'core/services/local_notification_service.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/controllers/auth_controller.dart';
@@ -62,6 +63,7 @@ class _TrueLernAppState extends ConsumerState<TrueLernApp> {
     final router = ref.watch(routerProvider);
     final theme = ref.watch(appThemeProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final locale = ref.watch(appLocaleProvider);
 
     return MaterialApp.router(
       title: 'TrueLern',
@@ -69,6 +71,14 @@ class _TrueLernAppState extends ConsumerState<TrueLernApp> {
       theme: theme,
       darkTheme: AppTheme.darkTheme,
       themeMode: themeMode,
+      locale: locale,
+      supportedLocales: const [
+        Locale('en'),
+        Locale('hi'),
+        Locale('es'),
+        Locale('fr'),
+        Locale('ar'),
+      ],
       routerConfig: router,
     );
   }
