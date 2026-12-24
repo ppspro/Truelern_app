@@ -22,6 +22,7 @@ import '../../../onboarding/presentation/controllers/onboarding_controller.dart'
 import '../widgets/demo_booking_confirmation_popup.dart';
 import '../widgets/animated_classroom_hero.dart';
 import '../widgets/parent_hamburger_drawer.dart';
+import 'parent_dashboard_screen.dart' show parentChildStatusProvider;
 
 /// Screen recreating Demo Booking Dashboard (Node 72:477 in Figma).
 /// Displays upcoming free demo slots and benefits with exact Figma styles.
@@ -118,6 +119,26 @@ class _DemoBookingDashboardScreenState
     final childrenState = ref.watch(childrenControllerProvider);
     final slotsState = ref.watch(demoSlotsControllerProvider);
     final childDemoStatus = ref.watch(childDemoStatusControllerProvider);
+
+    ChildEntity? activeChild;
+    if (childrenState is ChildrenLoaded && childrenState.activeChildId != null) {
+      for (final c in childrenState.children) {
+        if (c.studentId == childrenState.activeChildId) {
+          activeChild = c;
+          break;
+        }
+      }
+    }
+    final activeChildStatusAsync = activeChild != null
+        ? ref.watch(parentChildStatusProvider(activeChild.studentId))
+        : null;
+    final activeChildStatusMap = activeChildStatusAsync?.value;
+    final isActiveChildEnrolled =
+        activeChild != null &&
+        activeChildStatusMap != null &&
+        (activeChildStatusMap['state']?.toString().toUpperCase() == 'STATE_5' ||
+            activeChildStatusMap['action']?.toString().toLowerCase() ==
+                'dashboard');
 
     // Listen for child switching to refresh demo status
     ref.listen<ChildrenState>(childrenControllerProvider, (prev, next) {
@@ -230,6 +251,16 @@ class _DemoBookingDashboardScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          // Enrolled child banner (shown ONLY when active child is already enrolled)
+                          if (isActiveChildEnrolled) ...[
+                            _buildEnrolledStudentBanner(
+                              context,
+                              activeChild,
+                              onboardingState,
+                            ),
+                            const SizedBox(height: 16.0),
+                          ],
+
                           // Green status banner - Demo Request Received (Node 72:512)
                           _buildDemoRequestReceivedBanner(
                             onboardingState,
@@ -271,6 +302,175 @@ class _DemoBookingDashboardScreenState
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildEnrolledStudentBanner(
+    BuildContext context,
+    ChildEntity child,
+    OnboardingState onboardingState,
+  ) {
+    final firstName = child.firstName.trim().isNotEmpty
+        ? child.firstName.trim()
+        : child.displayName;
+    final canSwitchSubject = onboardingState.availableCourses.length > 1;
+    final successColor = context.themed(
+      const Color(0xFF059669),
+      AppDarkColors.success,
+    );
+    final primaryColor = context.themed(
+      const Color(0xFF0037B1),
+      AppDarkColors.primaryForeground,
+    );
+
+    return Container(
+      key: const Key('enrolled_child_demo_banner'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.surface),
+        borderRadius: BorderRadius.circular(14.0),
+        border: Border.all(
+          color: context.themed(
+            const Color(0xFFBBF7D0),
+            AppDarkColors.success.withValues(alpha: 0.4),
+          ),
+          width: 1.2,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0A000000),
+            blurRadius: 10,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8.0,
+            runSpacing: 6.0,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10.0,
+                  vertical: 4.0,
+                ),
+                decoration: BoxDecoration(
+                  color: context.themed(
+                    const Color(0xFFDCFCE7),
+                    AppDarkColors.successBg,
+                  ),
+                  borderRadius: BorderRadius.circular(9999.0),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.verified_rounded,
+                      size: 14.0,
+                      color: successColor,
+                    ),
+                    const SizedBox(width: 4.0),
+                    Text(
+                      'Enrolled',
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w700,
+                        color: successColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (canSwitchSubject)
+                InkWell(
+                  key: const Key('enrolled_child_other_subject_tag'),
+                  onTap: () =>
+                      _showCourseSelectorBottomSheet(context, onboardingState),
+                  borderRadius: BorderRadius.circular(9999.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10.0,
+                      vertical: 4.0,
+                    ),
+                    decoration: BoxDecoration(
+                      color: context.themed(
+                        const Color(0xFFEFF6FF),
+                        AppDarkColors.infoBg,
+                      ),
+                      borderRadius: BorderRadius.circular(9999.0),
+                      border: Border.all(
+                        color: context.themed(
+                          const Color(0xFFBFDBFE),
+                          AppDarkColors.border,
+                        ),
+                      ),
+                    ),
+                    child: Text(
+                      'Book for Another Subject',
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 12.0,
+                        fontWeight: FontWeight.w600,
+                        color: primaryColor,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10.0),
+          Text(
+            '$firstName is already enrolled',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 17.0,
+              fontWeight: FontWeight.w700,
+              color: context.themed(
+                const Color(0xFF0F172A),
+                AppDarkColors.textPrimary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4.0),
+          Text(
+            'Book a free demo for another subject below, or return to the Learning Hub.',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 13.5,
+              height: 1.4,
+              color: context.themed(
+                const Color(0xFF475569),
+                AppDarkColors.textSecondary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 14.0),
+          SizedBox(
+            width: double.infinity,
+            height: 44.0,
+            child: FilledButton.icon(
+              key: const Key('go_to_learning_hub_button'),
+              onPressed: () => context.go(AppRoutePaths.parentDashboard),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF0037B1),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+              ),
+              icon: const Icon(Icons.school_rounded, size: 18.0),
+              label: Text(
+                'Go to Learning Hub',
+                style: GoogleFonts.hankenGrotesk(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
