@@ -363,9 +363,10 @@ void main() {
         await tester.tap(find.text('Request Data Download'));
         await tester.pumpAndSettle();
 
-        expect(find.text('Request Account Data'), findsOneWidget);
-        expect(find.text('Understood'), findsOneWidget);
-        await tester.tap(find.text('Understood'));
+        expect(find.text('Readable Summary (PDF)'), findsOneWidget);
+        expect(find.text('Recommended'), findsOneWidget);
+        expect(find.text('Complete Data Archive (ZIP)'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
         await tester.pumpAndSettle();
 
         // Tap Delete Account

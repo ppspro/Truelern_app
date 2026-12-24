@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,7 +7,10 @@ import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../certificates/presentation/screens/certificate_pdf_viewer_screen.dart';
+import '../../data/services/parent_data_export_service.dart';
 import '../widgets/security_privacy_sub_app_bar.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../../core/network/api_client.dart';
@@ -33,7 +35,9 @@ class ParentDataPrivacyScreen extends ConsumerStatefulWidget {
 
 class _ParentDataPrivacyScreenState
     extends ConsumerState<ParentDataPrivacyScreen> {
+  static const _exportService = ParentDataExportService();
   bool _isDownloading = false;
+  ParentDataExportFormat? _activeFormat;
 
   @override
   Widget build(BuildContext context) {
@@ -167,7 +171,7 @@ class _ParentDataPrivacyScreenState
           ),
           const SizedBox(height: 6),
           Text(
-            'Get a copy of your personal data, learning history, and account information in JSON/CSV archive.',
+            'Download a readable PDF summary or a complete ZIP archive (PDF, JSON & CSV) of your account and linked children.',
             style: GoogleFonts.hankenGrotesk(
               fontSize: 13,
               height: 1.45,
@@ -198,7 +202,9 @@ class _ParentDataPrivacyScreenState
               ),
               child: Text(
                 _isDownloading
-                    ? 'Preparing your export...'
+                    ? (_activeFormat == ParentDataExportFormat.zip
+                          ? 'Preparing ZIP archive...'
+                          : 'Creating readable PDF...')
                     : 'Request Data Download',
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14.5,
@@ -411,78 +417,338 @@ class _ParentDataPrivacyScreenState
   }
 
   Future<void> _handleDataDownloadRequest(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Text(
-          'Request Account Data',
-          style: GoogleFonts.hankenGrotesk(fontWeight: FontWeight.w700),
-        ),
-        content: Text(
-          'TrueLern will generate a single JSON file from your account and linked student data. The download may take a moment.',
-          style: GoogleFonts.hankenGrotesk(
-            fontSize: 13.5,
-            height: 1.45,
-            color: ctx.themed(
-              const Color(0xFF334155),
-              AppDarkColors.textSecondary,
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Download'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() => _isDownloading = true);
+    final format = await _showExportChoiceSheet(context);
+    if (format == null || !mounted) return;
+
+    setState(() {
+      _isDownloading = true;
+      _activeFormat = format;
+    });
     try {
       final export = await _collectParentExport();
       final directory = await getApplicationDocumentsDirectory();
       final exportDirectory = Directory('${directory.path}/TrueLern Exports');
       await exportDirectory.create(recursive: true);
-      final file = File(
-        '${exportDirectory.path}/truelern_parent_data_${DateTime.now().toUtc().toIso8601String().replaceAll(':', '-')}.json',
+      final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(
+        ':',
+        '-',
       );
-      await file.writeAsString(
-        const JsonEncoder.withIndent('  ').convert(export),
-        flush: true,
-      );
-      final result = await OpenFilex.open(file.path, type: 'application/json');
-      if (!mounted) return;
-      final messenger = ScaffoldMessenger.of(this.context);
-      if (result.type == ResultType.noAppToOpen) {
-        messenger.showSnackBar(
+
+      if (format == ParentDataExportFormat.pdf) {
+        final pdfBytes = _exportService.buildSummaryPdf(export);
+        final file = File(
+          '${exportDirectory.path}/truelern_account_summary_$stamp.pdf',
+        );
+        await file.writeAsBytes(pdfBytes, flush: true);
+        if (!mounted) return;
+        ScaffoldMessenger.of(this.context).showSnackBar(
           SnackBar(
-            content: Text(
-              'No app can open JSON files on this device. Saved at ${file.path}',
+            content: const Text('Readable PDF summary saved.'),
+            action: SnackBarAction(
+              label: 'Share / Open',
+              onPressed: () {
+                OpenFilex.open(file.path, type: 'application/pdf');
+              },
             ),
           ),
         );
-      } else if (result.type != ResultType.done) {
-        messenger.showSnackBar(
-          SnackBar(content: Text('Export saved at ${file.path}')),
+        await Navigator.of(this.context).push<void>(
+          MaterialPageRoute(
+            builder: (_) => CertificatePdfViewerScreen(
+              filePath: file.path,
+              title: 'Account Data Summary',
+            ),
+          ),
         );
       } else {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('Your complete data export is ready.')),
+        final zipBytes = _exportService.buildCompleteArchiveZip(export);
+        final file = File(
+          '${exportDirectory.path}/truelern_complete_data_$stamp.zip',
         );
+        await file.writeAsBytes(zipBytes, flush: true);
+        final result = await OpenFilex.open(
+          file.path,
+          type: 'application/zip',
+        );
+        if (!mounted) return;
+        final messenger = ScaffoldMessenger.of(this.context);
+        if (result.type == ResultType.noAppToOpen) {
+          messenger.showSnackBar(
+            SnackBar(
+              content: Text(
+                'No app can open ZIP files on this device. Saved at ${file.path}',
+              ),
+            ),
+          );
+        } else if (result.type != ResultType.done) {
+          messenger.showSnackBar(
+            SnackBar(content: Text('ZIP archive saved at ${file.path}')),
+          );
+        } else {
+          messenger.showSnackBar(
+            const SnackBar(
+              content: Text('Complete data archive (ZIP) is ready.'),
+            ),
+          );
+        }
       }
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(this.context)
           .showSnackBar(SnackBar(content: Text('Data export failed: $error')));
     } finally {
-      if (mounted) setState(() => _isDownloading = false);
+      if (mounted) {
+        setState(() {
+          _isDownloading = false;
+          _activeFormat = null;
+        });
+      }
     }
+  }
+
+  Future<ParentDataExportFormat?> _showExportChoiceSheet(
+    BuildContext context,
+  ) {
+    return AppMotion.showSmoothBottomSheet<ParentDataExportFormat>(
+      context: context,
+      builder: (sheetContext) {
+        var selected = ParentDataExportFormat.pdf;
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Download Your Data',
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: ctx.themed(
+                          const Color(0xFF0F172A),
+                          AppDarkColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Choose the format that works best for you.',
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 13.5,
+                        color: ctx.themed(
+                          const Color(0xFF64748B),
+                          AppDarkColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _buildExportOptionTile(
+                      ctx,
+                      icon: Icons.picture_as_pdf_rounded,
+                      title: 'Readable Summary (PDF)',
+                      description:
+                          'Best for viewing, printing, or saving your notes and certificates.',
+                      badge: 'Recommended',
+                      selected: selected == ParentDataExportFormat.pdf,
+                      onTap: () => setSheetState(
+                        () => selected = ParentDataExportFormat.pdf,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _buildExportOptionTile(
+                      ctx,
+                      icon: Icons.folder_zip_outlined,
+                      title: 'Complete Data Archive (ZIP)',
+                      description:
+                          'Includes readable pages plus raw data files (JSON/CSV) for transferring to another app.',
+                      selected: selected == ParentDataExportFormat.zip,
+                      onTap: () => setSheetState(
+                        () => selected = ParentDataExportFormat.zip,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: FilledButton(
+                        onPressed: () => Navigator.of(ctx).pop(selected),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: ctx.themed(
+                            AppColors.primary,
+                            AppDarkColors.primary,
+                          ),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: Text(
+                          selected == ParentDataExportFormat.pdf
+                              ? 'Download PDF Summary'
+                              : 'Download ZIP Archive',
+                          style: GoogleFonts.hankenGrotesk(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SizedBox(
+                      width: double.infinity,
+                      child: TextButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        child: const Text('Cancel'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildExportOptionTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String description,
+    String? badge,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final accent = context.themed(
+      AppColors.primary,
+      AppDarkColors.primaryForeground,
+    );
+    final borderColor = selected
+        ? accent
+        : context.themed(const Color(0xFFE2E8F0), AppDarkColors.border);
+    final bgColor = selected
+        ? context.themed(const Color(0xFFEFF6FF), AppDarkColors.infoBg)
+        : context.themed(Colors.white, AppDarkColors.surfaceSecondary);
+
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: bgColor,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: borderColor, width: selected ? 1.8 : 1.0),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: selected
+                    ? accent.withValues(alpha: 0.14)
+                    : context.themed(
+                        const Color(0xFFF1F5F9),
+                        AppDarkColors.surface,
+                      ),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(
+                icon,
+                size: 22,
+                color: selected
+                    ? accent
+                    : context.themed(
+                        const Color(0xFF475569),
+                        AppDarkColors.textSecondary,
+                      ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        title,
+                        style: GoogleFonts.hankenGrotesk(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: context.themed(
+                            const Color(0xFF0F172A),
+                            AppDarkColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      if (badge != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.themed(
+                              const Color(0xFFDBEAFE),
+                              AppDarkColors.primaryTonal,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            badge,
+                            style: GoogleFonts.hankenGrotesk(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: accent,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: GoogleFonts.hankenGrotesk(
+                      fontSize: 12.8,
+                      height: 1.4,
+                      color: context.themed(
+                        const Color(0xFF475569),
+                        AppDarkColors.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              selected
+                  ? Icons.radio_button_checked_rounded
+                  : Icons.radio_button_off_rounded,
+              color: selected
+                  ? accent
+                  : context.themed(
+                      const Color(0xFF94A3B8),
+                      AppDarkColors.textMuted,
+                    ),
+              size: 22,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   /// Builds one portable JSON document from the authenticated parent scope.
