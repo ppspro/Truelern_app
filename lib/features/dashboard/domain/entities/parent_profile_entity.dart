@@ -18,6 +18,7 @@ class ParentProfileEntity {
     required this.occupation,
     required this.organization,
     required this.designation,
+    this.avatar = '',
   });
 
   final String id;
@@ -37,6 +38,7 @@ class ParentProfileEntity {
   final String occupation;
   final String organization;
   final String designation;
+  final String avatar;
 
   String get fullName {
     final parts = [
@@ -76,6 +78,7 @@ class ParentProfileEntity {
     String? occupation,
     String? organization,
     String? designation,
+    String? avatar,
   }) {
     return ParentProfileEntity(
       id: id ?? this.id,
@@ -95,6 +98,7 @@ class ParentProfileEntity {
       occupation: occupation ?? this.occupation,
       organization: organization ?? this.organization,
       designation: designation ?? this.designation,
+      avatar: avatar ?? this.avatar,
     );
   }
 }

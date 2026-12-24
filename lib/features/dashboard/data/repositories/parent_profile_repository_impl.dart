@@ -36,6 +36,7 @@ class ParentProfileRepositoryImpl implements ParentProfileRepository {
     String? state,
     String? country,
     String? postalCode,
+    String? avatar,
   }) async {
     final payload = <String, dynamic>{
       'firstName': firstName,
@@ -47,6 +48,7 @@ class ParentProfileRepositoryImpl implements ParentProfileRepository {
     if (state != null) payload['state'] = state;
     if (country != null) payload['country'] = country;
     if (postalCode != null) payload['postalCode'] = postalCode;
+    if (avatar != null) payload['avatar'] = avatar;
 
     final response = await apiClient.patch<Map<String, dynamic>>(
       '/parent/profile',

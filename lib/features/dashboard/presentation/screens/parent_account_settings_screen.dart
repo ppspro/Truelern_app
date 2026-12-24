@@ -1,9 +1,11 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
@@ -149,7 +151,18 @@ class _ParentAccountSettingsScreenState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // ── Profile Header (Node 76:1493) ───────────────
-                                _buildProfileHeader(context, name: displayName),
+                                _buildProfileHeader(
+                                  context,
+                                  name: displayName,
+                                  avatarUrl: profileState is ParentProfileLoaded
+                                      ? _resolveAvatarUrl(
+                                          profileState.profile.avatar,
+                                        )
+                                      : null,
+                                  isUploading:
+                                      profileState is ParentProfileLoaded &&
+                                      profileState.isUpdating,
+                                ),
 
                                 const SizedBox(height: 24),
 
@@ -263,7 +276,12 @@ class _ParentAccountSettingsScreenState
 
   /// Profile Header (Node 76:1493)
   /// Avatar 96x96 with border and edit pencil badge, authoritative name, "Parent Account" label.
-  Widget _buildProfileHeader(BuildContext context, {required String name}) {
+  Widget _buildProfileHeader(
+    BuildContext context, {
+    required String name,
+    String? avatarUrl,
+    bool isUploading = false,
+  }) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.only(top: 16),
@@ -275,39 +293,76 @@ class _ParentAccountSettingsScreenState
             clipBehavior: Clip.none,
             children: [
               // Avatar Image Container (Node 76:1500)
-              Container(
-                width: 96,
-                height: 96,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: context.themed(
-                      const Color(0xFFFAF8FF),
-                      AppDarkColors.surfaceElevated,
+              InkWell(
+                borderRadius: BorderRadius.circular(999),
+                onTap: () => _handleAvatarEdit(context),
+                child: Container(
+                  width: 96,
+                  height: 96,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: context.themed(
+                        const Color(0xFFFAF8FF),
+                        AppDarkColors.surfaceElevated,
+                      ),
+                      width: 4,
                     ),
-                    width: 4,
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x1A000000),
+                        blurRadius: 15,
+                        offset: Offset(0, 10),
+                        spreadRadius: -3,
+                      ),
+                      BoxShadow(
+                        color: Color(0x1A000000),
+                        blurRadius: 6,
+                        offset: Offset(0, 4),
+                        spreadRadius: -4,
+                      ),
+                    ],
                   ),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x1A000000), // rgba(0,0,0,0.1)
-                      blurRadius: 15,
-                      offset: Offset(0, 10),
-                      spreadRadius: -3,
+                  child: ClipOval(
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (avatarUrl != null && avatarUrl.isNotEmpty)
+                          Image.network(
+                            avatarUrl,
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                Image.asset(
+                                  _avatarImg,
+                                  width: 96,
+                                  height: 96,
+                                  fit: BoxFit.cover,
+                                ),
+                          )
+                        else
+                          Image.asset(
+                            _avatarImg,
+                            width: 96,
+                            height: 96,
+                            fit: BoxFit.cover,
+                          ),
+                        if (isUploading)
+                          Container(
+                            color: Colors.black.withValues(alpha: 0.45),
+                            alignment: Alignment.center,
+                            child: const SizedBox(
+                              width: 24,
+                              height: 24,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    BoxShadow(
-                      color: Color(0x1A000000),
-                      blurRadius: 6,
-                      offset: Offset(0, 4),
-                      spreadRadius: -4,
-                    ),
-                  ],
-                ),
-                child: ClipOval(
-                  child: Image.asset(
-                    _avatarImg,
-                    width: 96,
-                    height: 96,
-                    fit: BoxFit.cover,
                   ),
                 ),
               ),
@@ -318,7 +373,7 @@ class _ParentAccountSettingsScreenState
                 right: 0,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(999),
-                  onTap: () => context.push(AppRoutePaths.parentPersonalInfo),
+                  onTap: () => _handleAvatarEdit(context),
                   child: Container(
                     width: 28,
                     height: 28,
@@ -608,6 +663,7 @@ class _ParentAccountSettingsScreenState
           title: 'Language',
           trailingText: _resolvedLanguage(ref),
           showDivider: true,
+          onTap: () => _showLanguagePicker(context),
         ),
 
         // Timezone Row (Node 76:1571)
@@ -623,6 +679,7 @@ class _ParentAccountSettingsScreenState
           title: 'Timezone',
           trailingText: _resolvedTimezone(ref),
           showDivider: true,
+          onTap: () => _showTimezonePicker(context),
         ),
 
         _buildActionRow(
@@ -1247,5 +1304,217 @@ class _ParentAccountSettingsScreenState
     );
     if (!mounted || selected == null) return;
     await ref.read(themeModeProvider.notifier).setThemeMode(selected);
+  }
+
+  String? _resolveAvatarUrl(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+    if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+      return trimmed;
+    }
+    final apiBaseUrl = ref.read(apiClientProvider).dio.options.baseUrl;
+    final apiUri = Uri.tryParse(apiBaseUrl);
+    if (apiUri == null || !apiUri.hasScheme) return null;
+    final origin = '${apiUri.scheme}://${apiUri.authority}';
+    final normalizedPath = trimmed.startsWith('/') ? trimmed : '/$trimmed';
+    return '$origin$normalizedPath';
+  }
+
+  Future<void> _handleAvatarEdit(BuildContext context) async {
+    final action = await AppMotion.showSmoothBottomSheet<String>(
+      context: context,
+      backgroundColor: context.appColors.surface,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: const Text('Change Profile Photo'),
+              subtitle: const Text('Pick an image from your device'),
+              onTap: () => Navigator.pop(sheetContext, 'photo'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.edit_outlined),
+              title: const Text('Edit Personal Details'),
+              subtitle: const Text('Update name, phone, and address'),
+              onTap: () => Navigator.pop(sheetContext, 'profile'),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || action == null) return;
+    if (action == 'profile') {
+      if (mounted) this.context.push(AppRoutePaths.parentPersonalInfo);
+      return;
+    }
+
+    try {
+      final files = await FilePicker.pickFiles(type: FileType.image);
+      if (files.isEmpty) return;
+      final file = files.first;
+      final path = file.path;
+      if (path == null || path.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(this.context).showSnackBar(
+            const SnackBar(content: Text('Could not read the selected image.')),
+          );
+        }
+        return;
+      }
+      final ok = await ref
+          .read(parentProfileControllerProvider.notifier)
+          .uploadAndSaveAvatar(filePath: path, fileName: file.name);
+      if (!mounted) return;
+      final profileState = ref.read(parentProfileControllerProvider);
+      final msg = ok
+          ? 'Profile photo updated.'
+          : (profileState is ParentProfileLoaded
+                ? (profileState.updateErrorMessage ??
+                      'Failed to update profile photo.')
+                : 'Failed to update profile photo.');
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(content: Text(msg)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(this.context).showSnackBar(
+        SnackBar(content: Text('Unable to select image: $e')),
+      );
+    }
+  }
+
+  Future<void> _showLanguagePicker(BuildContext context) async {
+    final prefsState = ref.read(parentPreferencesControllerProvider);
+    final current = prefsState is ParentPreferencesLoaded
+        ? prefsState.preferences.language.trim().toLowerCase()
+        : 'en';
+    final selected = await AppMotion.showSmoothBottomSheet<String>(
+      context: context,
+      backgroundColor: context.appColors.surface,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text('Language'),
+              subtitle: Text('Saved to your account preferences'),
+            ),
+            RadioGroup<String>(
+              groupValue: current,
+              onChanged: (value) => Navigator.pop(sheetContext, value),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final option in const <(String, String)>[
+                    ('en', 'English (EN)'),
+                    ('hi', 'Hindi (HI)'),
+                    ('es', 'Spanish (ES)'),
+                    ('fr', 'French (FR)'),
+                    ('ar', 'Arabic (AR)'),
+                  ])
+                    RadioListTile<String>(
+                      value: option.$1,
+                      title: Text(option.$2),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+    if (!mounted || selected == null) return;
+    final ok = await ref
+        .read(parentPreferencesControllerProvider.notifier)
+        .updateLanguage(selected);
+    if (!mounted) return;
+    ScaffoldMessenger.of(this.context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok
+              ? 'Language updated to ${selected.toUpperCase()}.'
+              : 'Failed to update language.',
+        ),
+      ),
+    );
+  }
+
+  Future<void> _showTimezonePicker(BuildContext context) async {
+    final prefsState = ref.read(parentPreferencesControllerProvider);
+    final current = prefsState is ParentPreferencesLoaded
+        ? prefsState.preferences.timezone.trim()
+        : 'UTC';
+    const options = <(String, String)>[
+      ('Asia/Kolkata', 'India (IST · UTC+5:30)'),
+      ('UTC', 'Coordinated Universal Time (UTC)'),
+      ('America/New_York', 'Eastern Time (US & Canada)'),
+      ('America/Chicago', 'Central Time (US & Canada)'),
+      ('America/Denver', 'Mountain Time (US & Canada)'),
+      ('America/Los_Angeles', 'Pacific Time (US & Canada)'),
+      ('America/Toronto', 'Toronto (Eastern Time)'),
+      ('Europe/London', 'London (GMT / BST)'),
+      ('Asia/Dubai', 'Dubai (GST · UTC+4)'),
+      ('Asia/Singapore', 'Singapore (SGT · UTC+8)'),
+      ('Australia/Sydney', 'Sydney (AEST / AEDT)'),
+    ];
+    final selected = await AppMotion.showSmoothBottomSheet<String>(
+      context: context,
+      backgroundColor: context.appColors.surface,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(sheetContext).size.height * 0.65,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const ListTile(
+                title: Text('Timezone'),
+                subtitle: Text('Used for class reminders and schedules'),
+              ),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: RadioGroup<String>(
+                    groupValue: current,
+                    onChanged: (value) => Navigator.pop(sheetContext, value),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final option in options)
+                          RadioListTile<String>(
+                            value: option.$1,
+                            title: Text(option.$1),
+                            subtitle: Text(option.$2),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted || selected == null) return;
+    final ok = await ref
+        .read(parentPreferencesControllerProvider.notifier)
+        .updateTimezone(selected);
+    if (!mounted) return;
+    ScaffoldMessenger.of(this.context).showSnackBar(
+      SnackBar(
+        content: Text(
+          ok ? 'Timezone updated to $selected.' : 'Failed to update timezone.',
+        ),
+      ),
+    );
   }
 }

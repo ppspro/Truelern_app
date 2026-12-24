@@ -20,6 +20,7 @@ class ParentProfileDto {
     required this.occupation,
     required this.organization,
     required this.designation,
+    this.avatar = '',
   });
 
   factory ParentProfileDto.fromJson(Map<String, dynamic> json) {
@@ -47,6 +48,7 @@ class ParentProfileDto {
       occupation: profile['occupation'] as String? ?? '',
       organization: profile['organization'] as String? ?? '',
       designation: profile['designation'] as String? ?? '',
+      avatar: profile['avatar'] as String? ?? '',
     );
   }
 
@@ -67,6 +69,7 @@ class ParentProfileDto {
   final String occupation;
   final String organization;
   final String designation;
+  final String avatar;
 
   ParentProfileEntity toEntity() {
     return ParentProfileEntity(
@@ -87,6 +90,7 @@ class ParentProfileDto {
       occupation: occupation,
       organization: organization,
       designation: designation,
+      avatar: avatar,
     );
   }
 

@@ -63,6 +63,7 @@ class MockParentProfileRepository implements ParentProfileRepository {
     String? state,
     String? country,
     String? postalCode,
+    String? avatar,
   }) async {
     updateProfileCalled = true;
     profile = profile.copyWith(

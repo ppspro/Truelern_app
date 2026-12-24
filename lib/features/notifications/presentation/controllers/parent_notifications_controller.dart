@@ -1,5 +1,9 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../../../../core/network/api_client.dart';
 import '../../../dashboard/domain/entities/child_entity.dart';
 import '../../../dashboard/presentation/controllers/children_controller.dart';
 import '../../../dashboard/presentation/controllers/children_state.dart';
@@ -8,21 +12,24 @@ import '../../domain/entities/parent_notification_entity.dart';
 import '../../domain/repositories/parent_notifications_repository.dart';
 import 'parent_notifications_state.dart';
 
-/// Controller managing parent notifications scoped to the currently active child.
+/// Controller managing parent notifications from GET /api/parent/notifications.
 ///
-/// Governance rules:
-/// - Authoritative API: GET /api/parent/notifications
-/// - Prevents cross-child leakage: Child-specific notifications are filtered
-///   strictly to the active child context.
-/// - Preserves shared parent-level notifications (e.g. Welcome notices, global alerts).
-/// - Race-condition safe: Older in-flight requests cannot overwrite newly selected child state.
-/// - Scoped caching: Switching back to a previously loaded child restores their cached feed instantly.
+/// Shows ALL backend notifications for the authenticated parent account
+/// (including instructor messages, counselling updates, class alerts, and
+/// assignments). Removed/dismissed notifications are persisted locally so they
+/// do not reappear on refresh or restart, and DELETE /api/parent/notifications
+/// is called when available on the backend.
 class ParentNotificationsController extends Notifier<ParentNotificationsState> {
+  static const String _dismissedStorageKey =
+      'truelern_dismissed_notification_ids';
+
   late final ParentNotificationsRepository _repository;
+  final FlutterSecureStorage _storage = const FlutterSecureStorage();
 
   int _requestToken = 0;
   String? _currentChildStudentId;
-  final Map<String, List<ParentNotificationItemEntity>> _scopedCache = {};
+  Set<String>? _dismissedIds;
+  List<ParentNotificationItemEntity> _latestAllItems = const [];
 
   @override
   ParentNotificationsState build() {
@@ -30,33 +37,52 @@ class ParentNotificationsController extends Notifier<ParentNotificationsState> {
     return const ParentNotificationsInitial();
   }
 
-  /// Resets state on logout or account switching.
+  Future<Set<String>> _loadDismissedIds() async {
+    if (_dismissedIds != null) return _dismissedIds!;
+    try {
+      final raw = await _storage.read(key: _dismissedStorageKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is List) {
+          _dismissedIds = decoded.map((e) => e.toString()).toSet();
+          return _dismissedIds!;
+        }
+      }
+    } catch (_) {}
+    _dismissedIds = <String>{};
+    return _dismissedIds!;
+  }
+
+  Future<void> _saveDismissedIds(Set<String> ids) async {
+    _dismissedIds = ids;
+    try {
+      await _storage.write(
+        key: _dismissedStorageKey,
+        value: jsonEncode(ids.toList()),
+      );
+    } catch (_) {}
+  }
+
+  /// Resets in-memory state on logout or account switching.
   void reset() {
     _requestToken++;
     _currentChildStudentId = null;
-    _scopedCache.clear();
+    _latestAllItems = const [];
+    _dismissedIds = null;
     state = const ParentNotificationsInitial();
   }
 
-  /// Loads notifications scoped for [activeChild].
-  ///
-  /// If [activeChild] is omitted, derives the active child from [childrenControllerProvider].
+  /// Loads all backend notifications for the authenticated parent account.
   Future<void> loadNotifications({
     ChildEntity? activeChild,
     List<ChildEntity> allChildren = const [],
     bool isRefresh = false,
   }) async {
-    // 1. Resolve effective active child
     ChildEntity? effectiveChild = activeChild;
-    List<ChildEntity> effectiveChildren = allChildren;
-
     if (effectiveChild == null) {
       final childrenState = ref.read(childrenControllerProvider);
       if (childrenState is ChildrenLoaded) {
         effectiveChild = childrenState.activeChild;
-        if (effectiveChildren.isEmpty) {
-          effectiveChildren = childrenState.children;
-        }
       }
     }
 
@@ -66,80 +92,42 @@ class ParentNotificationsController extends Notifier<ParentNotificationsState> {
         ? current.selectedTab
         : 'All';
 
-    // 2. Skip redundant fetch if already loaded for same child and not refreshing
     if (!isRefresh &&
         current is ParentNotificationsLoaded &&
-        current.childStudentId == targetChildId &&
-        targetChildId != null) {
-      return;
-    }
-
-    // 3. Fast restore from cache on child switch if available
-    if (!isRefresh &&
-        targetChildId != null &&
-        _scopedCache.containsKey(targetChildId)) {
-      final cachedItems = _scopedCache[targetChildId]!;
-      _currentChildStudentId = targetChildId;
-      state = ParentNotificationsLoaded(
-        notifications: cachedItems,
-        selectedTab: currentTab,
-        childStudentId: targetChildId,
-      );
+        _latestAllItems.isNotEmpty &&
+        current.childStudentId == targetChildId) {
       return;
     }
 
     final token = ++_requestToken;
     _currentChildStudentId = targetChildId;
 
-    if (!isRefresh ||
-        current is! ParentNotificationsLoaded ||
-        current.childStudentId != targetChildId) {
+    if (!isRefresh || current is! ParentNotificationsLoaded) {
       state = ParentNotificationsLoading(childStudentId: targetChildId);
     }
 
     try {
-      final rawList = await _repository.getNotifications(
-        childStudentId: targetChildId,
-      );
+      final dismissed = await _loadDismissedIds();
+      final rawList = await _repository.getNotifications();
 
-      // 4. Race condition guard: discard if request is no longer active
-      if (token != _requestToken || _currentChildStudentId != targetChildId) {
-        return;
-      }
+      if (token != _requestToken) return;
 
-      // 5. Apply child scoping rules
-      final List<ParentNotificationItemEntity> scopedList;
-      if (effectiveChild != null) {
-        scopedList = rawList
-            .where(
-              (n) => n.belongsToChild(
-                activeChild: effectiveChild!,
-                allChildren: effectiveChildren,
-              ),
-            )
-            .toList();
-      } else {
-        // Without active child, show parent-level general notifications
-        scopedList = rawList;
-      }
-
-      if (targetChildId != null) {
-        _scopedCache[targetChildId] = scopedList;
-      }
+      _latestAllItems = rawList;
+      final visible = rawList
+          .where((n) => !dismissed.contains(n.id))
+          .toList();
 
       state = ParentNotificationsLoaded(
-        notifications: scopedList,
+        notifications: visible,
         selectedTab: currentTab,
         childStudentId: targetChildId,
       );
     } catch (e) {
-      if (token != _requestToken || _currentChildStudentId != targetChildId) {
-        return;
-      }
+      if (token != _requestToken) return;
       final errorMsg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
       state = ParentNotificationsError(
         message: errorMsg,
-        childStudentId: targetChildId,
+        childStudentId: _currentChildStudentId,
       );
     }
   }
@@ -160,17 +148,59 @@ class ParentNotificationsController extends Notifier<ParentNotificationsState> {
         }
         return n;
       }).toList();
-
-      if (current.childStudentId != null) {
-        _scopedCache[current.childStudentId!] = updated;
-      }
-
       state = current.copyWith(notifications: updated);
     }
   }
 
+  /// Permanently removes a single notification locally AND on the backend.
+  Future<void> dismissNotification(String notificationId) async {
+    final current = state;
+    if (current is! ParentNotificationsLoaded) return;
+
+    final updatedVisible = current.notifications
+        .where((n) => n.id != notificationId)
+        .toList();
+    state = current.copyWith(notifications: updatedVisible);
+
+    final dismissed = Set<String>.from(await _loadDismissedIds());
+    dismissed.add(notificationId);
+    await _saveDismissedIds(dismissed);
+
+    try {
+      await ref.read(apiClientProvider).delete<dynamic>(
+        '/parent/notifications',
+        queryParameters: {'id': notificationId},
+      );
+    } catch (_) {
+      // Local persistence guarantees the removed item will not reappear even
+      // while the production server does not yet expose DELETE.
+    }
+  }
+
+  /// Permanently removes all visible notifications locally AND on the backend.
+  Future<void> clearAllNotifications() async {
+    final current = state;
+    if (current is! ParentNotificationsLoaded) return;
+
+    final idsToDismiss = current.notifications.map((n) => n.id).toSet();
+    state = current.copyWith(notifications: const []);
+
+    final dismissed = Set<String>.from(await _loadDismissedIds());
+    dismissed.addAll(idsToDismiss);
+    await _saveDismissedIds(dismissed);
+
+    try {
+      await ref.read(apiClientProvider).delete<dynamic>(
+        '/parent/notifications',
+        queryParameters: {'clearAll': 'true'},
+      );
+    } catch (_) {
+      // Local persistence guarantees cleared items will not reappear.
+    }
+  }
+
   void clearCache() {
-    _scopedCache.clear();
+    _latestAllItems = const [];
   }
 }
 

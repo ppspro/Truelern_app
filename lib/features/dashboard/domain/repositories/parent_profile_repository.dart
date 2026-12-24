@@ -11,5 +11,6 @@ abstract class ParentProfileRepository {
     String? state,
     String? country,
     String? postalCode,
+    String? avatar,
   });
 }

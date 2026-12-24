@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../data/repositories/parent_preferences_repository_impl.dart';
 import '../../domain/repositories/parent_preferences_repository.dart';
 import 'parent_preferences_state.dart';
@@ -170,6 +171,64 @@ class ParentPreferencesController extends Notifier<ParentPreferencesState> {
 
   Future<void> updateLearningProgressSharing(bool enabled) async {
     await updateEventPreference(reports: enabled);
+  }
+
+  Future<bool> updateLanguage(String language) async {
+    final currentState = state;
+    if (currentState is! ParentPreferencesLoaded) return false;
+    final oldPrefs = currentState.preferences;
+    final updatedPrefs = oldPrefs.copyWith(language: language);
+    state = currentState.copyWith(preferences: updatedPrefs, isUpdating: true);
+    try {
+      final saved = await _repository.updatePreferences(updatedPrefs);
+      state = ParentPreferencesLoaded(
+        preferences: saved,
+        isUpdating: false,
+        feedbackMessage: 'Language updated to ${language.toUpperCase()}',
+      );
+      return true;
+    } catch (_) {
+      state = ParentPreferencesLoaded(
+        preferences: oldPrefs,
+        isUpdating: false,
+        feedbackMessage: 'Failed to update language',
+        isError: true,
+      );
+      return false;
+    }
+  }
+
+  Future<bool> updateTimezone(String timezone) async {
+    final currentState = state;
+    if (currentState is! ParentPreferencesLoaded) return false;
+    final oldPrefs = currentState.preferences;
+    final updatedPrefs = oldPrefs.copyWith(timezone: timezone);
+    state = currentState.copyWith(preferences: updatedPrefs, isUpdating: true);
+    try {
+      final saved = await _repository.updatePreferences(updatedPrefs);
+      try {
+        await ref.read(apiClientProvider).put<dynamic>(
+          '/parent/timezone',
+          data: {'timezone': timezone},
+        );
+      } catch (_) {
+        // Primary preference already saved; secondary user.timezone sync is best-effort.
+      }
+      state = ParentPreferencesLoaded(
+        preferences: saved,
+        isUpdating: false,
+        feedbackMessage: 'Timezone updated to $timezone',
+      );
+      return true;
+    } catch (_) {
+      state = ParentPreferencesLoaded(
+        preferences: oldPrefs,
+        isUpdating: false,
+        feedbackMessage: 'Failed to update timezone',
+        isError: true,
+      );
+      return false;
+    }
   }
 
   void clearFeedback() {

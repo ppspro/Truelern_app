@@ -283,9 +283,41 @@ class _ParentNotificationsScreenState
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
-                onSelected: (value) {
+                onSelected: (value) async {
                   if (value == 'preferences') {
                     context.push(AppRoutePaths.parentCommunicationPreferences);
+                  } else if (value == 'clear_all') {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        title: const Text('Clear all notifications?'),
+                        content: const Text(
+                          'Removed notifications will not show up again.',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.of(ctx).pop(false),
+                            child: const Text('Cancel'),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.of(ctx).pop(true),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFFDC2626),
+                              foregroundColor: Colors.white,
+                            ),
+                            child: const Text('Clear All'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      await ref
+                          .read(parentNotificationsControllerProvider.notifier)
+                          .clearAllNotifications();
+                    }
                   }
                 },
                 itemBuilder: (context) => [
@@ -311,6 +343,27 @@ class _ParentNotificationsScreenState
                               const Color(0xFF1A1B23),
                               AppDarkColors.textPrimary,
                             ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'clear_all',
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.delete_sweep_outlined,
+                          size: 18,
+                          color: Color(0xFFDC2626),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          'Clear All',
+                          style: GoogleFonts.hankenGrotesk(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFFDC2626),
                           ),
                         ),
                       ],
@@ -589,14 +642,62 @@ class _ParentNotificationsScreenState
   }
 
   Widget _buildNotificationCard(ParentNotificationItemEntity item) {
-    switch (item.category) {
-      case NotificationCategory.classes:
-        return _buildLiveClassCard(item);
-      case NotificationCategory.assignments:
-        return _buildAssignmentCard(item);
-      case NotificationCategory.updates:
-        return _buildFeedbackCard(item);
-    }
+    final Widget card = switch (item.category) {
+      NotificationCategory.classes => _buildLiveClassCard(item),
+      NotificationCategory.assignments => _buildAssignmentCard(item),
+      NotificationCategory.updates => _buildFeedbackCard(item),
+    };
+
+    return Dismissible(
+      key: ValueKey('notif_${item.id}'),
+      direction: DismissDirection.endToStart,
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 22),
+        decoration: BoxDecoration(
+          color: const Color(0xFFDC2626),
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: const Icon(
+          Icons.delete_outline_rounded,
+          color: Colors.white,
+          size: 26,
+        ),
+      ),
+      onDismissed: (_) {
+        ref
+            .read(parentNotificationsControllerProvider.notifier)
+            .dismissNotification(item.id);
+      },
+      child: Stack(
+        children: [
+          card,
+          Positioned(
+            top: 6,
+            right: 6,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () {
+                ref
+                    .read(parentNotificationsControllerProvider.notifier)
+                    .dismissNotification(item.id);
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(6),
+                child: Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: context.themed(
+                    const Color(0xFF94A3B8),
+                    AppDarkColors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Card: LIVE CLASS (Node 76:1393)
@@ -1024,7 +1125,10 @@ class _ParentNotificationsScreenState
                         borderRadius: BorderRadius.circular(9999),
                       ),
                       child: Text(
-                        'UPDATE',
+                        item.title.toLowerCase().contains('instructor') ||
+                                item.title.toLowerCase().contains('message')
+                            ? 'INSTRUCTOR'
+                            : 'UPDATE',
                         style: GoogleFonts.hankenGrotesk(
                           fontSize: 11,
                           fontWeight: FontWeight.w700,

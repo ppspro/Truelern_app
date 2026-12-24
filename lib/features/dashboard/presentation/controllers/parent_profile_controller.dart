@@ -1,5 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/network/api_client.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../data/repositories/parent_profile_repository_impl.dart';
 import '../../domain/repositories/parent_profile_repository.dart';
@@ -46,6 +48,7 @@ class ParentProfileController extends Notifier<ParentProfileState> {
     String? stateName,
     String? country,
     String? postalCode,
+    String? avatar,
   }) async {
     final currentState = state;
     if (currentState is! ParentProfileLoaded) return false;
@@ -65,6 +68,7 @@ class ParentProfileController extends Notifier<ParentProfileState> {
         state: stateName,
         country: country,
         postalCode: postalCode,
+        avatar: avatar,
       );
       state = ParentProfileLoaded(
         profile: updatedProfile,
@@ -85,6 +89,65 @@ class ParentProfileController extends Notifier<ParentProfileState> {
       state = currentState.copyWith(
         isUpdating: false,
         updateErrorMessage: 'Failed to update profile: ${e.toString()}',
+      );
+      return false;
+    }
+  }
+
+  /// Uploads an image via POST /upload and persists its URL to PATCH /parent/profile.
+  Future<bool> uploadAndSaveAvatar({
+    required String filePath,
+    required String fileName,
+  }) async {
+    final currentState = state;
+    if (currentState is! ParentProfileLoaded) return false;
+
+    state = currentState.copyWith(
+      isUpdating: true,
+      updateSuccessMessage: null,
+      updateErrorMessage: null,
+    );
+    try {
+      final api = ref.read(apiClientProvider);
+      final formData = FormData.fromMap({
+        'file': await MultipartFile.fromFile(filePath, filename: fileName),
+      });
+      final uploadRes = await api.post<Map<String, dynamic>>(
+        '/upload',
+        data: formData,
+      );
+      final uploadBody = uploadRes.data;
+      final dataList = uploadBody?['data'];
+      String? uploadedUrl;
+      if (dataList is List && dataList.isNotEmpty && dataList.first is Map) {
+        final first = dataList.first as Map;
+        uploadedUrl = (first['url'] ?? first['fileUrl'])?.toString().trim();
+      } else if (dataList is Map) {
+        uploadedUrl = (dataList['url'] ?? dataList['fileUrl'])?.toString().trim();
+      }
+      if (uploadedUrl == null || uploadedUrl.isEmpty) {
+        throw Exception('Upload succeeded without returning an image URL.');
+      }
+
+      final updated = await _repository.updateParentProfile(
+        firstName: currentState.profile.firstName,
+        lastName: currentState.profile.lastName,
+        avatar: uploadedUrl,
+      );
+      final resolved = updated.avatar.isNotEmpty
+          ? updated
+          : updated.copyWith(avatar: uploadedUrl);
+      state = ParentProfileLoaded(
+        profile: resolved,
+        isUpdating: false,
+        updateSuccessMessage: 'Profile photo updated.',
+      );
+      return true;
+    } catch (e) {
+      state = currentState.copyWith(
+        isUpdating: false,
+        updateErrorMessage:
+            'Failed to update profile photo: ${e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '')}',
       );
       return false;
     }

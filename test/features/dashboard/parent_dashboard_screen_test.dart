@@ -155,6 +155,7 @@ class FakeParentProfileRepository implements ParentProfileRepository {
     String? state,
     String? country,
     String? postalCode,
+    String? avatar,
   }) async {
     return _fakeParentProfile;
   }
