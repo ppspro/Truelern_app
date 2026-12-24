@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/services/device_auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
@@ -564,7 +565,10 @@ class _ParentLoginMethodsScreenState
           Expanded(
             child: Center(
               child: Text(
-                'Login Methods',
+                AppStrings.tr(
+                  'login_methods',
+                  ref.watch(appLocaleProvider).languageCode,
+                ),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,

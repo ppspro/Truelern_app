@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../notifications/domain/entities/parent_notification_entity.dart';
@@ -250,7 +251,10 @@ class _ParentNotificationsScreenState
 
               // Title: Notifications (Node 76:1456)
               Text(
-                'Notifications',
+                AppStrings.tr(
+                  'notifications',
+                  ref.watch(appLocaleProvider).languageCode,
+                ),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,
@@ -422,7 +426,25 @@ class _ParentNotificationsScreenState
                       : null,
                 ),
                 child: Text(
-                  tab,
+                  switch (tab) {
+                    'All' => AppStrings.tr(
+                      'all',
+                      ref.watch(appLocaleProvider).languageCode,
+                    ),
+                    'Classes' => AppStrings.tr(
+                      'classes_tab_short',
+                      ref.watch(appLocaleProvider).languageCode,
+                    ),
+                    'Assignments' => AppStrings.tr(
+                      'assignments',
+                      ref.watch(appLocaleProvider).languageCode,
+                    ),
+                    'Updates' => AppStrings.tr(
+                      'updates',
+                      ref.watch(appLocaleProvider).languageCode,
+                    ),
+                    _ => tab,
+                  },
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,

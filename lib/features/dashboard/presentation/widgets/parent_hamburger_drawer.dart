@@ -8,6 +8,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/services/support_contact_service.dart';
 import '../../../../core/services/public_contact_service.dart';
@@ -372,10 +373,10 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Group 1: LEARNING (Node 76:1278)
-                    _buildSectionHeader(context, 'LEARNING'),
+                    _buildSectionHeader(context, AppStrings.tr('learning_group', ref.watch(appLocaleProvider).languageCode)),
                     _buildMenuItem(
                       context: context,
-                      label: 'My Classes',
+                      label: AppStrings.tr('my_classes', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgClasses,
                       iconWidth: 22,
                       iconHeight: 16,
@@ -390,7 +391,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     ),
                     _buildMenuItem(
                       context: context,
-                      label: 'Assignments',
+                      label: AppStrings.tr('assignments', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgAssignments,
                       iconWidth: 18,
                       iconHeight: 20,
@@ -407,7 +408,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     ),
                     _buildMenuItem(
                       context: context,
-                      label: 'My Programs',
+                      label: AppStrings.tr('my_programs', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgPrograms,
                       iconWidth: 16,
                       iconHeight: 16,
@@ -422,7 +423,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     ),
                     _buildMenuItem(
                       context: context,
-                      label: 'Learning Progress',
+                      label: AppStrings.tr('learning_progress', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgLearningProgress,
                       iconWidth: 20,
                       iconHeight: 20,
@@ -439,10 +440,10 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     const SizedBox(height: 24),
 
                     // Group 2: MY GROWTH (Node 76:1306)
-                    _buildSectionHeader(context, 'MY GROWTH'),
+                    _buildSectionHeader(context, AppStrings.tr('my_growth_group', ref.watch(appLocaleProvider).languageCode)),
                     _buildMenuItem(
                       context: context,
-                      label: 'Assessments',
+                      label: AppStrings.tr('assessments', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgAssessments,
                       iconWidth: 18,
                       iconHeight: 18,
@@ -457,7 +458,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     ),
                     _buildMenuItem(
                       context: context,
-                      label: 'Certificates',
+                      label: AppStrings.tr('certificates', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgCertificates,
                       iconWidth: 16,
                       iconHeight: 21,
@@ -474,10 +475,10 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     const SizedBox(height: 24),
 
                     // Group 3: COMMUNICATION (Node 76:1322)
-                    _buildSectionHeader(context, 'COMMUNICATION'),
+                    _buildSectionHeader(context, AppStrings.tr('communication_group', ref.watch(appLocaleProvider).languageCode)),
                     _buildMenuItem(
                       context: context,
-                      label: 'Messages',
+                      label: AppStrings.tr('messages', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgMessages,
                       iconWidth: 20,
                       iconHeight: 20,
@@ -492,7 +493,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     ),
                     _buildMenuItem(
                       context: context,
-                      label: 'Notifications',
+                      label: AppStrings.tr('notifications', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgNotifications,
                       iconWidth: 16,
                       iconHeight: 20,
@@ -509,10 +510,10 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     const SizedBox(height: 24),
 
                     // Group 4: ACCOUNT (Node 76:1344)
-                    _buildSectionHeader(context, 'ACCOUNT'),
+                    _buildSectionHeader(context, AppStrings.tr('account', ref.watch(appLocaleProvider).languageCode)),
                     _buildMenuItem(
                       context: context,
-                      label: 'My Profile',
+                      label: AppStrings.tr('my_profile', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgProfile,
                       iconWidth: 16,
                       iconHeight: 16,
@@ -529,7 +530,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     ),
                     _buildMenuItem(
                       context: context,
-                      label: 'Account Settings',
+                      label: AppStrings.tr('account_settings', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgSettings,
                       iconWidth: 20,
                       iconHeight: 20,
@@ -544,7 +545,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                     ),
                     _buildMenuItem(
                       context: context,
-                      label: 'Security & Privacy',
+                      label: AppStrings.tr('security_privacy', ref.watch(appLocaleProvider).languageCode),
                       iconSvg: _svgSecurity,
                       iconWidth: 16,
                       iconHeight: 21,
@@ -611,7 +612,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Need help?',
+                            AppStrings.tr('need_help', ref.watch(appLocaleProvider).languageCode),
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 17,
                               fontWeight: FontWeight.w700,
@@ -624,7 +625,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            'Our support team is here for you.',
+                            AppStrings.tr('support_team_desc', ref.watch(appLocaleProvider).languageCode),
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 15,
                               fontWeight: FontWeight.w400,
@@ -675,7 +676,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                                 ],
                               ),
                               child: Text(
-                                'Contact Support',
+                                AppStrings.tr('contact_support', ref.watch(appLocaleProvider).languageCode),
                                 style: GoogleFonts.hankenGrotesk(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w500,
@@ -736,7 +737,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              'Sign Out',
+                              AppStrings.tr('sign_out', ref.watch(appLocaleProvider).languageCode),
                               style: GoogleFonts.hankenGrotesk(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,

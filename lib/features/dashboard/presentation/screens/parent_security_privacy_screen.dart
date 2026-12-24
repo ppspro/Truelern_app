@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/services/device_auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/parent_hamburger_drawer.dart';
@@ -229,12 +230,12 @@ class _ParentSecurityPrivacyScreenState
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 // ── SECURITY SECTION (Node 104:323) ──
-                                _buildSectionTitle('SECURITY'),
+                                _buildSectionTitle(AppStrings.tr('security', ref.watch(appLocaleProvider).languageCode)),
                                 const SizedBox(height: 12),
                                 _buildCardGroup([
                                   _buildSettingRow(
                                     iconPath: _svgLoginMethods,
-                                    title: 'Login Methods',
+                                    title: AppStrings.tr('login_methods', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: 'WhatsApp, Email, PIN, Biometric',
                                     showDivider: true,
                                     onTap: () async {
@@ -249,7 +250,7 @@ class _ParentSecurityPrivacyScreenState
                                   _buildBiometricRow(),
                                   _buildSettingRow(
                                     iconPath: _svgLoginDevices,
-                                    title: 'Login & Devices',
+                                    title: AppStrings.tr('login_devices', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: 'Manage active sessions',
                                     showDivider: true,
                                     onTap: () {
@@ -260,7 +261,7 @@ class _ParentSecurityPrivacyScreenState
                                   ),
                                   _buildSettingRow(
                                     iconPath: _svgSecurityActivity,
-                                    title: 'Recent Security Activity',
+                                    title: AppStrings.tr('recent_security_activity', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: 'View login history',
                                     showDivider: false,
                                     onTap: () {
@@ -275,12 +276,12 @@ class _ParentSecurityPrivacyScreenState
                                 const SizedBox(height: 24),
 
                                 // ── PRIVACY SECTION (Node 104:388) ──
-                                _buildSectionTitle('PRIVACY'),
+                                _buildSectionTitle(AppStrings.tr('privacy', ref.watch(appLocaleProvider).languageCode)),
                                 const SizedBox(height: 12),
                                 _buildCardGroup([
                                   _buildSettingRow(
                                     iconPath: _svgPersonalInfo,
-                                    title: 'Personal Information',
+                                    title: AppStrings.tr('personal_information', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: 'Name, Email, WhatsApp',
                                     showDivider: true,
                                     onTap: () {
@@ -291,7 +292,7 @@ class _ParentSecurityPrivacyScreenState
                                   ),
                                   _buildSettingRow(
                                     iconPath: _svgPrivacyPref,
-                                    title: 'Privacy Preferences',
+                                    title: AppStrings.tr('privacy_preferences', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: 'Data sharing & visibility',
                                     showDivider: true,
                                     onTap: () {
@@ -302,7 +303,7 @@ class _ParentSecurityPrivacyScreenState
                                   ),
                                   _buildSettingRow(
                                     iconPath: _svgCommPref,
-                                    title: 'Communication Preferences',
+                                    title: AppStrings.tr('communication_preferences', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: 'Notifications & alerts',
                                     showDivider: true,
                                     onTap: () {
@@ -314,7 +315,7 @@ class _ParentSecurityPrivacyScreenState
                                   ),
                                   _buildSettingRow(
                                     iconPath: _svgDataPrivacy,
-                                    title: 'Data & Privacy',
+                                    title: AppStrings.tr('data_privacy', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: 'Download data or delete account',
                                     showDivider: false,
                                     onTap: () {
@@ -331,7 +332,7 @@ class _ParentSecurityPrivacyScreenState
                                 _buildCardGroup([
                                   _buildSettingRow(
                                     iconPath: _svgPrivacyPolicy,
-                                    title: 'Privacy Policy',
+                                    title: AppStrings.tr('privacy_policy', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: null,
                                     showDivider: true,
                                     onTap: () {
@@ -342,7 +343,7 @@ class _ParentSecurityPrivacyScreenState
                                   ),
                                   _buildSettingRow(
                                     iconPath: _svgTerms,
-                                    title: 'Terms & Conditions',
+                                    title: AppStrings.tr('terms_conditions', ref.watch(appLocaleProvider).languageCode),
                                     subtitle: null,
                                     showDivider: false,
                                     onTap: () {
@@ -404,7 +405,7 @@ class _ParentSecurityPrivacyScreenState
           Expanded(
             child: Center(
               child: Text(
-                'Security & Privacy',
+                AppStrings.tr('security_privacy', ref.watch(appLocaleProvider).languageCode),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 25.5,
                   fontWeight: FontWeight.w700,
@@ -631,7 +632,7 @@ class _ParentSecurityPrivacyScreenState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _biometricTitle,
+                  _biometricTitle == 'Biometric Login' ? AppStrings.tr('biometric_login', ref.watch(appLocaleProvider).languageCode) : (_biometricTitle == 'Device Lock Login' ? AppStrings.tr('device_lock_login', ref.watch(appLocaleProvider).languageCode) : _biometricTitle),
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
