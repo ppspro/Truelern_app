@@ -20,6 +20,7 @@ import '../controllers/children_state.dart';
 import '../controllers/demo_slots_controller.dart';
 import '../../../onboarding/presentation/controllers/onboarding_controller.dart';
 import '../widgets/demo_booking_confirmation_popup.dart';
+import '../widgets/animated_classroom_hero.dart';
 import '../widgets/parent_hamburger_drawer.dart';
 
 /// Screen recreating Demo Booking Dashboard (Node 72:477 in Figma).
@@ -464,6 +465,8 @@ class _DemoBookingDashboardScreenState
         ? 'Free Demo • Age ${state.childAge} Years$durationText'
         : 'Free Demo • $courseLevel$durationText';
 
+    final canChangeCourse = state.availableCourses.length > 1;
+
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -478,146 +481,150 @@ class _DemoBookingDashboardScreenState
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // Hero Image with FREE DEMO badge (Node 72:513)
-          SizedBox(
-            height: 192.0,
-            width: double.infinity,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/images/demo_hero.png',
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: 192.0,
-                ),
-                Positioned(
-                  left: 16.0,
-                  top: 16.0,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12.0,
-                      vertical: 4.0,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF59E0B),
-                      borderRadius: BorderRadius.circular(9999.0),
-                    ),
-                    child: Text(
-                      'FREE DEMO',
-                      style: GoogleFonts.hankenGrotesk(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.55,
-                        color: const Color(0xFF191C1E),
-                        height: 16 / 11,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // Title and subtitle container (Node 72:517)
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          key: const Key('demo_dashboard_hero_card'),
+          onTap: canChangeCourse
+              ? () => _showCourseSelectorBottomSheet(context, state)
+              : null,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Animated 2D skeletal classroom hero with FREE DEMO badge
+              SizedBox(
+                height: 192.0,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Expanded(
-                      child: Text(
-                        courseTitle,
-                        style: GoogleFonts.hankenGrotesk(
-                          fontSize: 21.5,
-                          fontWeight: FontWeight.w600,
-                          color: context.themed(
-                            const Color(0xFF1F2937),
-                            AppDarkColors.textPrimary,
+                    const AnimatedClassroomHero(height: 192.0),
+                    Positioned(
+                      left: 16.0,
+                      top: 16.0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12.0,
+                          vertical: 4.0,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFF59E0B),
+                          borderRadius: BorderRadius.circular(9999.0),
+                        ),
+                        child: Text(
+                          'FREE DEMO',
+                          style: GoogleFonts.hankenGrotesk(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 0.55,
+                            color: const Color(0xFF191C1E),
+                            height: 16 / 11,
                           ),
-                          height: 28 / 20,
                         ),
                       ),
                     ),
-                    if (state.availableCourses.length > 1) ...[
-                      const SizedBox(width: 8.0),
-                      InkWell(
-                        key: const Key('demo_dashboard_change_course_button'),
-                        onTap: () =>
-                            _showCourseSelectorBottomSheet(context, state),
-                        borderRadius: BorderRadius.circular(8.0),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10.0,
-                            vertical: 5.0,
-                          ),
-                          decoration: BoxDecoration(
-                            color: context.themed(
-                              const Color(0xFFEFF6FF),
-                              AppDarkColors.infoBg,
-                            ),
-                            borderRadius: BorderRadius.circular(8.0),
-                            border: Border.all(
+                  ],
+                ),
+              ),
+
+              // Title and subtitle container (Node 72:517)
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            courseTitle,
+                            style: GoogleFonts.hankenGrotesk(
+                              fontSize: 21.5,
+                              fontWeight: FontWeight.w600,
                               color: context.themed(
-                                const Color(0xFFBFDBFE),
-                                AppDarkColors.border,
+                                const Color(0xFF1F2937),
+                                AppDarkColors.textPrimary,
                               ),
+                              height: 28 / 20,
                             ),
                           ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'Change',
-                                style: GoogleFonts.hankenGrotesk(
-                                  fontSize: 12.0,
-                                  fontWeight: FontWeight.w600,
+                        ),
+                        if (canChangeCourse) ...[
+                          const SizedBox(width: 8.0),
+                          InkWell(
+                            key: const Key('demo_dashboard_change_course_button'),
+                            onTap: () =>
+                                _showCourseSelectorBottomSheet(context, state),
+                            borderRadius: BorderRadius.circular(8.0),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10.0,
+                                vertical: 5.0,
+                              ),
+                              decoration: BoxDecoration(
+                                color: context.themed(
+                                  const Color(0xFFEFF6FF),
+                                  AppDarkColors.infoBg,
+                                ),
+                                borderRadius: BorderRadius.circular(8.0),
+                                border: Border.all(
                                   color: context.themed(
-                                    const Color(0xFF1D4ED8),
-                                    AppDarkColors.primaryForeground,
+                                    const Color(0xFFBFDBFE),
+                                    AppDarkColors.border,
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 4.0),
-                              Icon(
-                                Icons.swap_horiz_rounded,
-                                size: 14.0,
-                                color: context.themed(
-                                  const Color(0xFF1D4ED8),
-                                  AppDarkColors.primaryForeground,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    'Change',
+                                    style: GoogleFonts.hankenGrotesk(
+                                      fontSize: 12.0,
+                                      fontWeight: FontWeight.w600,
+                                      color: context.themed(
+                                        const Color(0xFF1D4ED8),
+                                        AppDarkColors.primaryForeground,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4.0),
+                                  Icon(
+                                    Icons.swap_horiz_rounded,
+                                    size: 14.0,
+                                    color: context.themed(
+                                      const Color(0xFF1D4ED8),
+                                      AppDarkColors.primaryForeground,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 4.0),
+                    Text(
+                      ageText,
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 15.0,
+                        fontWeight: FontWeight.w400,
+                        color: context.themed(
+                          const Color(0xFF475569),
+                          AppDarkColors.textSecondary,
                         ),
+                        height: 20 / 14,
                       ),
-                    ],
+                    ),
                   ],
                 ),
-                const SizedBox(height: 4.0),
-                Text(
-                  ageText,
-                  style: GoogleFonts.hankenGrotesk(
-                    fontSize: 15.0,
-                    fontWeight: FontWeight.w400,
-                    color: context.themed(
-                      const Color(0xFF475569),
-                      AppDarkColors.textSecondary,
-                    ),
-                    height: 20 / 14,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
