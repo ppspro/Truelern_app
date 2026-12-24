@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -20,6 +21,8 @@ class ParentShellScreen extends ConsumerStatefulWidget {
 }
 
 class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
+  bool _isExitDialogOpen = false;
+
   static const _tabs = [
     _TabItem(
       label: 'Home',
@@ -64,6 +67,62 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
     );
   }
 
+  Future<void> _confirmExitApp(BuildContext dialogParentContext) async {
+    if (_isExitDialogOpen || !mounted) return;
+    _isExitDialogOpen = true;
+    try {
+      final shouldExit = await showDialog<bool>(
+        context: dialogParentContext,
+        builder: (ctx) => AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          backgroundColor: ctx.themed(Colors.white, AppDarkColors.surface),
+          title: Text(
+            'Exit TrueLern?',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: ctx.themed(
+                const Color(0xFF0F172A),
+                AppDarkColors.textPrimary,
+              ),
+            ),
+          ),
+          content: Text(
+            'Are you sure you want to close the app?',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 14,
+              color: ctx.themed(
+                const Color(0xFF475569),
+                AppDarkColors.textSecondary,
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(ctx).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(ctx).pop(true),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF0037B1),
+                foregroundColor: Colors.white,
+              ),
+              child: const Text('Exit'),
+            ),
+          ],
+        ),
+      );
+      if (shouldExit == true) {
+        await SystemNavigator.pop();
+      }
+    } finally {
+      _isExitDialogOpen = false;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentIndex = widget.navigationShell.currentIndex;
@@ -100,7 +159,7 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
               _onTabTapped(0);
               return;
             }
-            Navigator.of(context).maybePop();
+            _confirmExitApp(scaffoldContext);
           },
           child: TabFadeThrough(
             activeIndex: currentIndex,
