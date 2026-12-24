@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -148,7 +150,7 @@ class MyLearningSection extends StatelessWidget {
   }
 }
 
-class _CourseCard extends StatelessWidget {
+class _CourseCard extends StatefulWidget {
   const _CourseCard({
     super.key,
     required this.icon,
@@ -163,6 +165,9 @@ class _CourseCard extends StatelessWidget {
     this.onTap,
   });
 
+  static const String _backdropUrl =
+      'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260423_164207_f243351d-ed59-48ec-83a0-a5e996bdbe3c.png&w=1280&q=85';
+
   final IconData icon;
   final Color iconColor;
   final Color iconBg;
@@ -175,15 +180,28 @@ class _CourseCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<_CourseCard> createState() => _CourseCardState();
+}
+
+class _CourseCardState extends State<_CourseCard> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(16),
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surfaceColor = context.themed(Colors.white, AppDarkColors.surface);
+    final scrimEndColor = isDark
+        ? AppDarkColors.surface.withValues(alpha: 0.35)
+        : const Color.fromRGBO(255, 255, 255, 0.25);
+
+    return AnimatedScale(
+      scale: _pressed ? 0.985 : 1.0,
+      duration: const Duration(milliseconds: 120),
+      curve: Curves.easeOut,
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(21),
         decoration: BoxDecoration(
-          color: context.themed(Colors.white, AppDarkColors.surface),
+          color: surfaceColor,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: context.themed(
@@ -200,117 +218,178 @@ class _CourseCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(icon, color: iconColor, size: 20),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    borderRadius: BorderRadius.circular(9999),
-                  ),
-                  child: Text(
-                    statusPill,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: iconColor,
-                      fontWeight: FontWeight.w500,
-                      fontSize: 13,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(15),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: 0.25,
+                    child: ImageFiltered(
+                      imageFilter: ImageFilter.blur(sigmaX: 2, sigmaY: 2),
+                      child: Image.network(
+                        _CourseCard._backdropUrl,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              style: AppTypography.titleMedium.copyWith(
-                fontSize: 17,
-                fontWeight: FontWeight.w700,
-                color: context.themed(
-                  const Color(0xFF1A1B23),
-                  AppDarkColors.textPrimary,
                 ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  completedText,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: context.themed(
-                      const Color(0xFF434655),
-                      AppDarkColors.textSecondary,
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.centerLeft,
+                        end: Alignment.centerRight,
+                        stops: const [0.0, 0.35, 1.0],
+                        colors: [
+                          surfaceColor,
+                          surfaceColor,
+                          scrimEndColor,
+                        ],
+                      ),
                     ),
-                    fontWeight: FontWeight.w500,
-                    fontSize: 13,
                   ),
                 ),
-                Text(
-                  percentageText,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: iconColor,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(9999),
-              child: LinearProgressIndicator(
-                value: progressPercent,
-                backgroundColor: context.themed(
-                  const Color(0xFFF1F5F9), // #f1f5f9
-                  AppDarkColors.surfaceSecondary,
-                ),
-                valueColor: AlwaysStoppedAnimation<Color>(iconColor),
-                minHeight: 6,
               ),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Icon(
-                  Icons.calendar_today_outlined,
-                  size: 13,
-                  color: context.themed(
-                    const Color(0xFF434655),
-                    AppDarkColors.textSecondary,
-                  ),
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  scheduleText,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: context.themed(
-                      const Color(0xFF434655),
-                      AppDarkColors.textSecondary,
+              Material(
+                type: MaterialType.transparency,
+                child: InkWell(
+                  onTap: widget.onTap,
+                  onHighlightChanged: (highlighted) {
+                    if (_pressed != highlighted) {
+                      setState(() => _pressed = highlighted);
+                    }
+                  },
+                  borderRadius: BorderRadius.circular(15),
+                  child: Padding(
+                    padding: const EdgeInsets.all(21),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(
+                                color: widget.iconBg,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                widget.icon,
+                                color: widget.iconColor,
+                                size: 20,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: widget.iconBg,
+                                borderRadius: BorderRadius.circular(9999),
+                              ),
+                              child: Text(
+                                widget.statusPill,
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: widget.iconColor,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          widget.title,
+                          style: AppTypography.titleMedium.copyWith(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w700,
+                            color: context.themed(
+                              const Color(0xFF1A1B23),
+                              AppDarkColors.textPrimary,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              widget.completedText,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: context.themed(
+                                  const Color(0xFF434655),
+                                  AppDarkColors.textSecondary,
+                                ),
+                                fontWeight: FontWeight.w500,
+                                fontSize: 13,
+                              ),
+                            ),
+                            Text(
+                              widget.percentageText,
+                              style: AppTypography.labelSmall.copyWith(
+                                color: widget.iconColor,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(9999),
+                          child: LinearProgressIndicator(
+                            value: widget.progressPercent,
+                            backgroundColor: context.themed(
+                              const Color(0xFFF1F5F9), // #f1f5f9
+                              AppDarkColors.surfaceSecondary,
+                            ),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              widget.iconColor,
+                            ),
+                            minHeight: 6,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.calendar_today_outlined,
+                              size: 13,
+                              color: context.themed(
+                                const Color(0xFF434655),
+                                AppDarkColors.textSecondary,
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Text(
+                              widget.scheduleText,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: context.themed(
+                                  const Color(0xFF434655),
+                                  AppDarkColors.textSecondary,
+                                ),
+                                fontSize: 15,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w400,
                   ),
                 ),
-              ],
-            ),
-          ],
+              ),
+            ],
+          ),
         ),
       ),
     );
