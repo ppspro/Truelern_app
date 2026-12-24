@@ -5,6 +5,7 @@ import '../../../../core/theme/app_typography.dart';
 
 enum ChildPreEnrollmentStage {
   demoPending,
+  demoBooked,
   demoMissed,
   demoCancelled,
   waitingForAdmin,
@@ -19,11 +20,15 @@ class ChildEnrollmentStatusCard extends StatelessWidget {
     required this.stage,
     required this.childFirstName,
     required this.onActionTap,
+    this.demoSummary,
+    this.canJoinDemo = false,
   });
 
   final ChildPreEnrollmentStage stage;
   final String childFirstName;
   final VoidCallback onActionTap;
+  final String? demoSummary;
+  final bool canJoinDemo;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +51,24 @@ class ChildEnrollmentStatusCard extends StatelessWidget {
         subtitle =
             '$displayChild has not completed a demo session yet. Book or join a demo to get started.';
         buttonLabel = 'Go to Demo Session';
+      case ChildPreEnrollmentStage.demoBooked:
+        accentColor = canJoinDemo
+            ? const Color(0xFF059669)
+            : const Color(0xFF1E4ED8);
+        icon = canJoinDemo
+            ? Icons.videocam_rounded
+            : Icons.event_available_rounded;
+        badgeText = canJoinDemo ? 'Join Window Open' : 'Demo Booked';
+        title = 'Demo Session Booked';
+        final details = (demoSummary ?? '').trim();
+        subtitle = canJoinDemo
+            ? (details.isNotEmpty
+                  ? '$details\nYour demo class is ready to join now.'
+                  : 'Your demo class is ready to join now.')
+            : (details.isNotEmpty
+                  ? '$details\nJoin link will appear shortly before class.'
+                  : 'Your demo class is confirmed. Join link will appear shortly before class.');
+        buttonLabel = canJoinDemo ? 'Join Demo Class' : 'View Demo Details';
       case ChildPreEnrollmentStage.demoMissed:
         accentColor = const Color(0xFFD97706);
         icon = Icons.event_busy_rounded;

@@ -261,6 +261,16 @@ class _DemoBookingDashboardScreenState
                             const SizedBox(height: 16.0),
                           ],
 
+                          // Booked demo card (shown when child has a confirmed upcoming/live demo)
+                          if (childDemoStatus is ChildDemoScheduledTooEarly ||
+                              childDemoStatus is ChildDemoEligibleToJoin) ...[
+                            _buildScheduledDemoBookedCard(
+                              context,
+                              childDemoStatus,
+                            ),
+                            const SizedBox(height: 16.0),
+                          ],
+
                           // Green status banner - Demo Request Received (Node 72:512)
                           _buildDemoRequestReceivedBanner(
                             onboardingState,
@@ -302,6 +312,245 @@ class _DemoBookingDashboardScreenState
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildScheduledDemoBookedCard(
+    BuildContext context,
+    ChildDemoStatusState status,
+  ) {
+    final booking = status.booking!;
+    final canJoin = status is ChildDemoEligibleToJoin;
+    final teacherName = (booking.teacherName ?? '').trim();
+
+    return Container(
+      key: const Key('demo_dashboard_booked_card'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(18.0),
+      decoration: BoxDecoration(
+        color: context.themed(Colors.white, AppDarkColors.surface),
+        borderRadius: BorderRadius.circular(16.0),
+        border: Border.all(
+          color: canJoin
+              ? context.themed(
+                  const Color(0xFF86EFAC),
+                  AppDarkColors.success.withValues(alpha: 0.45),
+                )
+              : context.themed(
+                  const Color(0xFFBFDBFE),
+                  AppDarkColors.border,
+                ),
+          width: 1.4,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x0D000000),
+            blurRadius: 12.0,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 42.0,
+                height: 42.0,
+                decoration: BoxDecoration(
+                  color: canJoin
+                      ? context.themed(
+                          const Color(0xFFDCFCE7),
+                          AppDarkColors.successBg,
+                        )
+                      : context.themed(
+                          const Color(0xFFFEF3C7),
+                          AppDarkColors.infoBg,
+                        ),
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: Icon(
+                  canJoin
+                      ? Icons.videocam_rounded
+                      : Icons.access_time_rounded,
+                  color: canJoin
+                      ? context.themed(
+                          const Color(0xFF059669),
+                          AppDarkColors.success,
+                        )
+                      : const Color(0xFFD97706),
+                ),
+              ),
+              const SizedBox(width: 12.0),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Demo Session Booked',
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 17.5,
+                        fontWeight: FontWeight.w700,
+                        color: context.themed(
+                          const Color(0xFF0F172A),
+                          AppDarkColors.textPrimary,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      canJoin
+                          ? 'Your demo class is ready to join now.'
+                          : 'Your demo class is confirmed and ready.',
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 13.0,
+                        color: context.themed(
+                          const Color(0xFF475569),
+                          AppDarkColors.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14.0),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12.0),
+            decoration: BoxDecoration(
+              color: context.themed(
+                const Color(0xFFF8FAFC),
+                AppDarkColors.surfaceSecondary,
+              ),
+              borderRadius: BorderRadius.circular(10.0),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  booking.courseName.isNotEmpty
+                      ? booking.courseName
+                      : 'Demo Session',
+                  style: GoogleFonts.hankenGrotesk(
+                    fontSize: 15.0,
+                    fontWeight: FontWeight.w700,
+                    color: context.themed(
+                      const Color(0xFF0F172A),
+                      AppDarkColors.textPrimary,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4.0),
+                Text(
+                  booking.formattedDateTime,
+                  style: GoogleFonts.hankenGrotesk(
+                    fontSize: 13.5,
+                    color: context.themed(
+                      const Color(0xFF475569),
+                      AppDarkColors.textSecondary,
+                    ),
+                  ),
+                ),
+                if (teacherName.isNotEmpty) ...[
+                  const SizedBox(height: 6.0),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'Assigned Teacher',
+                        style: GoogleFonts.hankenGrotesk(
+                          fontSize: 13.0,
+                          color: context.themed(
+                            const Color(0xFF64748B),
+                            AppDarkColors.textMuted,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        teacherName,
+                        style: GoogleFonts.hankenGrotesk(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: context.themed(
+                            const Color(0xFF0F172A),
+                            AppDarkColors.textPrimary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 14.0),
+          SizedBox(
+            width: double.infinity,
+            height: 44.0,
+            child: canJoin
+                ? FilledButton.icon(
+                    key: const Key('demo_booked_join_now_button'),
+                    onPressed: () {
+                      context.push(
+                        AppRoutePaths.demoClassPreJoin,
+                        extra: booking,
+                      );
+                    },
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF059669),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                    ),
+                    icon: const Icon(Icons.videocam_rounded, size: 18.0),
+                    label: Text(
+                      'Join Demo Class',
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  )
+                : OutlinedButton.icon(
+                    key: const Key('demo_booked_waiting_button'),
+                    onPressed: () {
+                      context.push(
+                        AppRoutePaths.demoClassWaiting,
+                        extra: booking,
+                      );
+                    },
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: context.themed(
+                        const Color(0xFF1E4ED8),
+                        AppDarkColors.primaryForeground,
+                      ),
+                      side: BorderSide(
+                        color: context.themed(
+                          const Color(0xFFBFDBFE),
+                          AppDarkColors.border,
+                        ),
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10.0),
+                      ),
+                    ),
+                    icon: const Icon(Icons.schedule_rounded, size: 18.0),
+                    label: Text(
+                      'Join link will appear shortly before class',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GoogleFonts.hankenGrotesk(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+          ),
+        ],
       ),
     );
   }

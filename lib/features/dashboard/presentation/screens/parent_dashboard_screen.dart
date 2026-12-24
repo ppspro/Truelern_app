@@ -122,6 +122,11 @@ final parentChildStatusProvider = FutureProvider.autoDispose
             normalized['state'] = 'STATE_2';
             normalized['action'] = 'join_demo';
             normalized['demoStatus'] = 'scheduled';
+            normalized['demoId'] = booking.bookingId;
+            normalized['courseName'] = booking.courseName;
+            normalized['teacherName'] = booking.teacherName ?? '';
+            normalized['canJoinDemo'] = booking.canEnterDemoClass();
+            normalized['demoBooking'] = booking;
             return normalized;
           }
         }
@@ -762,6 +767,42 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
             AppRoutePaths.parentInvoices,
             activeChild.studentId,
           ),
+        );
+      }
+      if (demoStatus == 'scheduled' && childStatusMap['demoBooking'] != null) {
+        final booking = childStatusMap['demoBooking'] as DemoBookingEntity;
+        final canJoin = childStatusMap['canJoinDemo'] == true;
+        final teacher = (childStatusMap['teacherName']?.toString() ?? '').trim();
+        final summaryParts = <String>[
+          if (booking.courseName.trim().isNotEmpty) booking.courseName.trim(),
+          booking.formattedDateTime,
+          if (teacher.isNotEmpty) 'Teacher: $teacher',
+        ];
+        return ChildEnrollmentStatusCard(
+          stage: ChildPreEnrollmentStage.demoBooked,
+          childFirstName: activeChild.firstName,
+          demoSummary: summaryParts.join(' • '),
+          canJoinDemo: canJoin,
+          onActionTap: () async {
+            try {
+              await context.push(
+                canJoin
+                    ? AppRoutePaths.demoClassPreJoin
+                    : AppRoutePaths.demoClassWaiting,
+                extra: booking,
+              );
+            } catch (_) {
+              return;
+            }
+            if (!mounted) return;
+            ref.invalidate(parentChildStatusProvider(activeChild.studentId));
+            ref
+                .read(dashboardControllerProvider.notifier)
+                .loadDashboard(
+                  childStudentId: activeChild.studentId,
+                  isRefresh: true,
+                );
+          },
         );
       }
       if (stateCode == 'STATE_1' ||
