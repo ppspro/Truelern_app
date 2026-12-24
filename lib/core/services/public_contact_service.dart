@@ -55,11 +55,39 @@ class PublicContact {
   }
 }
 
+/// Fetches dynamic support contact details from `/api/public/contact`.
+/// Falls back to `/api/v1/public/portal-config` (`branding.supportEmail` /
+/// `branding.supportPhone`) when the newer `/public/contact` endpoint has not
+/// yet been deployed to the target server.
 final publicContactProvider = FutureProvider<PublicContact>((ref) async {
-  final response = await ref
-      .read(apiClientProvider)
-      .get<Map<String, dynamic>>('/public/contact');
-  final body = response.data ?? const <String, dynamic>{};
-  final data = body['data'];
-  return PublicContact.fromJson(data is Map<String, dynamic> ? data : body);
+  final api = ref.read(apiClientProvider);
+
+  try {
+    final response = await api.get<Map<String, dynamic>>('/public/contact');
+    final body = response.data ?? const <String, dynamic>{};
+    final data = body['data'];
+    final contact = PublicContact.fromJson(
+      data is Map<String, dynamic> ? data : body,
+    );
+    if (contact.supportEmail != null ||
+        contact.callNumber != null ||
+        contact.whatsappNumber != null ||
+        contact.website != null ||
+        contact.address != null) {
+      return contact;
+    }
+  } catch (_) {
+    // Fall through to portal-config so live servers without /public/contact
+    // still surface real branding contact data instead of failing completely.
+  }
+
+  final fallback = await api.get<Map<String, dynamic>>(
+    '/v1/public/portal-config',
+  );
+  final body = fallback.data ?? const <String, dynamic>{};
+  final branding = body['branding'];
+  if (branding is Map<String, dynamic>) {
+    return PublicContact.fromJson(branding);
+  }
+  return PublicContact.fromJson(body);
 });

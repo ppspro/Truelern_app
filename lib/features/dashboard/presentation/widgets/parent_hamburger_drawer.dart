@@ -647,6 +647,7 @@ class ParentHamburgerDrawer extends ConsumerWidget {
                                   publicContactProvider.future,
                                 );
                               } catch (error) {
+                                ref.invalidate(publicContactProvider);
                                 contactError = 'Unable to load support contact details right now.';
                               }
                               if (!context.mounted) return;

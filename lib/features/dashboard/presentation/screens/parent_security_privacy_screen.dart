@@ -45,9 +45,10 @@ class ParentSecurityPrivacyScreen extends StatefulWidget {
 
 class _ParentSecurityPrivacyScreenState
     extends State<ParentSecurityPrivacyScreen> {
-  // Local state for the Biometric switch shown in Figma (Node 104:361)
+  // Local state for the Biometric switch
   bool _biometricEnabled = false;
   bool _biometricBusy = false;
+  String _biometricSubtitle = 'Checking device security...';
 
   // Icon assets downloaded directly from Figma MCP asset server
   static const _svgChevronRight = 'assets/icons/sec_chevron_right.svg';
@@ -73,7 +74,36 @@ class _ParentSecurityPrivacyScreenState
 
   Future<void> _loadBiometricPreference() async {
     final value = await _secureStorage.read(key: StorageKeys.biometricEnabled);
-    if (mounted) setState(() => _biometricEnabled = value == 'true');
+    String subtitle = 'Biometric or device screen lock';
+    try {
+      final supported = await _localAuthentication.isDeviceSupported();
+      if (!supported) {
+        subtitle = 'No secure screen lock set on this device';
+      } else {
+        final types = await _localAuthentication.getAvailableBiometrics();
+        final hasFace = types.contains(BiometricType.face);
+        final hasFingerprint =
+            types.contains(BiometricType.fingerprint) ||
+            types.contains(BiometricType.strong);
+        if (hasFace && hasFingerprint) {
+          subtitle = 'Fingerprint or Face Unlock';
+        } else if (hasFace) {
+          subtitle = 'Face ID / Face Unlock';
+        } else if (hasFingerprint) {
+          subtitle = 'Fingerprint Unlock';
+        } else {
+          subtitle = 'Device PIN, pattern, or password';
+        }
+      }
+    } catch (_) {
+      subtitle = 'Biometric or device screen lock';
+    }
+    if (mounted) {
+      setState(() {
+        _biometricEnabled = value == 'true';
+        _biometricSubtitle = subtitle;
+      });
+    }
   }
 
   Future<void> _toggleBiometric() async {
@@ -622,7 +652,7 @@ class _ParentSecurityPrivacyScreenState
                   ),
                 ),
                 Text(
-                  'Fingerprint or Face ID',
+                  _biometricSubtitle,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
