@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_pdfview/flutter_pdfview.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/theme/app_colors.dart';
 
@@ -23,6 +26,54 @@ class _CertificatePdfViewerScreenState
   String? _error;
   int _pages = 0;
   int _page = 0;
+  bool _isSaving = false;
+
+  Future<void> _saveToDownloads() async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    try {
+      final source = File(widget.filePath);
+      if (!await source.exists()) {
+        throw Exception('PDF file not found.');
+      }
+
+      final safeName = widget.title
+          .replaceAll(RegExp(r'[^a-zA-Z0-9_-]+'), '_')
+          .replaceAll(RegExp(r'^_+|_+$'), '');
+      final fileName = '${safeName.isEmpty ? 'document' : safeName}.pdf';
+
+      Directory targetDir;
+      if (Platform.isAndroid) {
+        final downloadsDir = Directory('/storage/emulated/0/Download');
+        targetDir = await downloadsDir.exists()
+            ? downloadsDir
+            : (await getExternalStorageDirectory() ??
+                  await getApplicationDocumentsDirectory());
+      } else {
+        targetDir = await getApplicationDocumentsDirectory();
+      }
+
+      final dest = File('${targetDir.path}/$fileName');
+      await source.copy(dest.path);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Saved to ${dest.path}')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to save PDF: $e'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +81,19 @@ class _CertificatePdfViewerScreenState
       appBar: AppBar(
         title: Text(widget.title),
         backgroundColor: context.themed(Colors.white, AppDarkColors.surface),
+        actions: [
+          IconButton(
+            tooltip: 'Download PDF',
+            onPressed: _isSaving ? null : _saveToDownloads,
+            icon: _isSaving
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.download_rounded),
+          ),
+        ],
       ),
       body: _error == null
           ? PDFView(
