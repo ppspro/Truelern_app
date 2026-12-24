@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../../core/services/notification_permission_service.dart';
 import '../../../../core/services/push_notification_service.dart';
@@ -384,9 +385,13 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
 
     // Keep the student-specific dashboard greeting from the reference app.
     // The name remains API-driven through the active child selection.
+    final lang = ref.watch(appLocaleProvider).languageCode;
     final greetingText = greetingName.isNotEmpty
-        ? 'Hi, $greetingName! Let\'s go on today\'s adventure!'
-        : 'Welcome! Let\'s go on today\'s adventure!';
+        ? AppStrings.tr(
+            'adventure_greeting',
+            lang,
+          ).replaceAll('{name}', greetingName)
+        : AppStrings.tr('adventure_welcome', lang);
 
     final shouldCheckChildStatus =
         !isStudent &&

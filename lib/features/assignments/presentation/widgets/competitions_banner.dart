@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 
 /// Upcoming Competitions card banner corresponding to Figma Node 76:2048.
-class CompetitionsBanner extends StatelessWidget {
+class CompetitionsBanner extends ConsumerWidget {
   final VoidCallback? onRegisterTap;
 
   const CompetitionsBanner({super.key, this.onRegisterTap});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLocaleProvider).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Section Title: "Upcoming Competitions" (Node 76:2047)
         Text(
-          'Upcoming Competitions',
+          AppStrings.tr('upcoming_competitions', lang),
           style: GoogleFonts.hankenGrotesk(
             fontSize: 21.5,
             fontWeight: FontWeight.w600,
@@ -91,7 +94,7 @@ class CompetitionsBanner extends StatelessWidget {
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  'COMPETITION',
+                                  AppStrings.tr('competition_tag', lang),
                                   style: GoogleFonts.hankenGrotesk(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w500,
@@ -145,7 +148,7 @@ class CompetitionsBanner extends StatelessWidget {
                             vertical: 10,
                           ),
                           child: Text(
-                            'Register Now',
+                            AppStrings.tr('register_now', lang),
                             style: GoogleFonts.hankenGrotesk(
                               fontSize: 15,
                               fontWeight: FontWeight.w500,

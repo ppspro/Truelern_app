@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -9,7 +11,7 @@ import '../../domain/entities/dashboard_entity.dart';
 
 /// 2x2 Bento Grid displaying real API-backed child progress snapshot metrics
 /// with bold tabular numerals and tactile press feedback.
-class BentoSnapshotGrid extends StatelessWidget {
+class BentoSnapshotGrid extends ConsumerWidget {
   const BentoSnapshotGrid({
     super.key,
     required this.dashboard,
@@ -31,7 +33,8 @@ class BentoSnapshotGrid extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLocaleProvider).languageCode;
     final assignmentsPending = dashboard.pendingAssignmentsCount != null
         ? '${dashboard.pendingAssignmentsCount}'
         : '0';
@@ -40,8 +43,14 @@ class BentoSnapshotGrid extends StatelessWidget {
         ? '${dashboard.attendanceRate!.round()}%'
         : '0%';
 
-    final trendLabel =
-        dashboard.attendanceTrendLabel ?? 'No attendance history';
+    final rawTrend = dashboard.attendanceTrendLabel;
+    final trendLabel = switch (rawTrend) {
+      null => AppStrings.tr('no_attendance_history', lang),
+      'Not attempted this week' =>
+        AppStrings.tr('not_attempted_this_week', lang),
+      'No attendance history' => AppStrings.tr('no_attendance_history', lang),
+      _ => rawTrend,
+    };
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,19 +73,19 @@ class BentoSnapshotGrid extends StatelessWidget {
                   const Color(0xFF0037B1),
                   AppDarkColors.primaryForeground,
                 ),
-                label: 'COUNSELOR',
+                label: AppStrings.tr('counselor_label', lang),
                 labelColor: context.themed(
                   const Color(0xFF475569),
                   AppDarkColors.textSecondary,
                 ),
-                value: 'Support',
+                value: AppStrings.tr('support', lang),
                 valueColor: context.themed(
                   const Color(0xFF0F172A),
                   AppDarkColors.textPrimary,
                 ),
                 onTap: () => context.push(AppRoutePaths.parentCounselor),
                 footer: Text(
-                  'Book guidance',
+                  AppStrings.tr('book_guidance', lang),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
@@ -106,7 +115,7 @@ class BentoSnapshotGrid extends StatelessWidget {
                   const Color(0xFF0F172A),
                   AppDarkColors.textSecondary,
                 ),
-                label: 'ATTENDANCE',
+                label: AppStrings.tr('attendance_label', lang),
                 labelColor: context.themed(
                   const Color(0xFF475569),
                   AppDarkColors.textSecondary,
@@ -146,7 +155,7 @@ class BentoSnapshotGrid extends StatelessWidget {
                   const Color(0xFF7C3AED),
                   const Color(0xFFA78BFA),
                 ),
-                label: 'ASSIGNMENTS',
+                label: AppStrings.tr('assignments_label', lang),
                 labelColor: context.themed(
                   const Color(0xFF6D28D9),
                   const Color(0xFFC4B5FD),
@@ -158,7 +167,7 @@ class BentoSnapshotGrid extends StatelessWidget {
                 ),
                 onTap: () => context.go(AppRoutePaths.parentAssignments),
                 footer: Text(
-                  'Pending',
+                  AppStrings.tr('pending', lang),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.bodySmall.copyWith(
@@ -185,7 +194,7 @@ class BentoSnapshotGrid extends StatelessWidget {
                   const Color(0xFF0E7490),
                   const Color(0xFF22D3EE),
                 ),
-                label: 'CURRENT TOPIC',
+                label: AppStrings.tr('current_topic_label', lang),
                 labelColor: context.themed(
                   const Color(0xFF0E7490),
                   const Color(0xFF67E8F9),

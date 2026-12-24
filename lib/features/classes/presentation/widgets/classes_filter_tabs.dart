@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
@@ -15,7 +17,7 @@ import '../../../../core/theme/app_typography.dart';
 /// - White background
 /// - Border: rgba(196,197,215,0.3)
 /// - Text: #0F172A, 12px Medium, tracking 0.5px
-class ClassesFilterTabs extends StatelessWidget {
+class ClassesFilterTabs extends ConsumerWidget {
   const ClassesFilterTabs({
     super.key,
     required this.selectedFilter,
@@ -28,7 +30,8 @@ class ClassesFilterTabs extends StatelessWidget {
   static const filters = ['Upcoming', 'Completed', 'Missed', 'Cancelled'];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLocaleProvider).languageCode;
     return SizedBox(
       height: 42,
       child: ListView.separated(
@@ -80,7 +83,7 @@ class ClassesFilterTabs extends StatelessWidget {
                 ),
                 child: Center(
                   child: Text(
-                    filter,
+                    AppStrings.tr(filter.toLowerCase(), lang),
                     style: AppTypography.labelMedium.copyWith(
                       color: isSelected
                           ? Colors.white

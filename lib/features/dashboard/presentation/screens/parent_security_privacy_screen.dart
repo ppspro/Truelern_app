@@ -46,7 +46,7 @@ class _ParentSecurityPrivacyScreenState
   bool _biometricEnabled = false;
   bool _biometricBusy = false;
   bool _deviceSecure = false;
-  String _biometricTitle = 'App Lock';
+  String _biometricTitle = 'Biometric Login';
   String _biometricSubtitle = 'Checking device security...';
 
   // Icon assets downloaded directly from Figma MCP asset server
@@ -77,8 +77,10 @@ class _ParentSecurityPrivacyScreenState
     setState(() {
       _deviceSecure = capability.isDeviceSecure;
       _biometricEnabled = enabled && capability.isDeviceSecure;
-      _biometricTitle =
-          capability.hasBiometrics ? 'Biometric Login' : 'Device Lock Login';
+      // Keep one familiar feature name on every device. The subtitle explains
+      // whether this device will use Face Unlock, iris/fingerprint, or its
+      // PIN, pattern, or password fallback.
+      _biometricTitle = 'Biometric Login';
       _biometricSubtitle = capability.subtitle;
     });
   }
@@ -128,7 +130,7 @@ class _ParentSecurityPrivacyScreenState
       if (mounted) {
         setState(() => _biometricEnabled = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Device lock login disabled.')),
+          const SnackBar(content: Text('Biometric login disabled.')),
         );
       }
       return;
@@ -138,8 +140,7 @@ class _ParentSecurityPrivacyScreenState
     try {
       final result = await deviceAuth.authenticate(
         title: 'Enable TrueLern Lock',
-        reason:
-            'Confirm your biometrics or device screen lock to enable quick unlock',
+        reason: 'Confirm your biometrics or device screen lock to enable quick unlock',
       );
       if (!mounted) return;
 
@@ -152,7 +153,7 @@ class _ParentSecurityPrivacyScreenState
         });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Device lock enabled for next app startup.'),
+            content: Text('Biometric login enabled for next app startup.'),
           ),
         );
       } else if (result.needsSecuritySettings) {
@@ -161,8 +162,7 @@ class _ParentSecurityPrivacyScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              result.message ??
-                  'Device lock was not enabled because verification was not completed.',
+              result.message ?? 'Device lock was not enabled because verification was not completed.',
             ),
           ),
         );
@@ -670,46 +670,46 @@ class _ParentSecurityPrivacyScreenState
             // Switch toggle matching Figma Node 104:361 (44x24 pill)
             GestureDetector(
               onTap: _toggleBiometric,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 44,
-              height: 24,
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(9999),
-                color: _biometricEnabled
-                    ? context.themed(
-                        const Color(0xFF1E4ED8),
-                        AppDarkColors.primary,
-                      )
-                    : context.themed(
-                        const Color(0xFFC4C5D7),
-                        AppDarkColors.borderMedium,
-                      ),
-              ),
-              child: AnimatedAlign(
+              child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                alignment: _biometricEnabled
-                    ? Alignment.centerRight
-                    : Alignment.centerLeft,
-                child: Container(
-                  width: 20,
-                  height: 20,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0x1A000000),
-                        blurRadius: 2,
-                        offset: Offset(0, 1),
-                      ),
-                    ],
+                width: 44,
+                height: 24,
+                padding: const EdgeInsets.all(2),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(9999),
+                  color: _biometricEnabled
+                      ? context.themed(
+                          const Color(0xFF1E4ED8),
+                          AppDarkColors.primary,
+                        )
+                      : context.themed(
+                          const Color(0xFFC4C5D7),
+                          AppDarkColors.borderMedium,
+                        ),
+                ),
+                child: AnimatedAlign(
+                  duration: const Duration(milliseconds: 200),
+                  alignment: _biometricEnabled
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
+                  child: Container(
+                    width: 20,
+                    height: 20,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x1A000000),
+                          blurRadius: 2,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
         ],
       ),
     );

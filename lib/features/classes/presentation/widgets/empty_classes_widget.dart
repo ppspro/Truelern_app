@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 
@@ -8,7 +10,7 @@ import '../../../../core/theme/app_typography.dart';
 /// Displayed when the verified API returns `HTTP 200` with an empty array `[]`.
 /// Follows Figma typography, spacing, and neutral color tokens.
 /// Does not invent fake classes.
-class EmptyClassesWidget extends StatelessWidget {
+class EmptyClassesWidget extends ConsumerWidget {
   const EmptyClassesWidget({super.key, this.childName, this.onRefresh});
 
   /// Name of the active ward.
@@ -18,14 +20,18 @@ class EmptyClassesWidget extends StatelessWidget {
   final VoidCallback? onRefresh;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final lang = ref.watch(appLocaleProvider).languageCode;
     final title = childName != null && childName!.isNotEmpty
-        ? 'No Classes Scheduled for $childName'
-        : 'No Classes Scheduled';
+        ? AppStrings.tr('no_classes_for', lang).replaceAll('{name}', childName!)
+        : AppStrings.tr('no_classes', lang);
 
     final subtitle = childName != null && childName!.isNotEmpty
-        ? 'There are currently no live or upcoming sessions scheduled for $childName. Check back later or contact your academic counselor for updates.'
-        : 'There are currently no live or upcoming sessions scheduled. New sessions will appear here as soon as they are assigned by teachers.';
+        ? AppStrings.tr(
+            'no_classes_for_desc',
+            lang,
+          ).replaceAll('{name}', childName!)
+        : AppStrings.tr('no_classes_desc', lang);
 
     return Center(
       child: Padding(
@@ -68,7 +74,7 @@ class EmptyClassesWidget extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: onRefresh,
                 icon: const Icon(Icons.refresh_rounded, size: 18),
-                label: const Text('Check for Updates'),
+                label: Text(AppStrings.tr('check_for_updates', lang)),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: context.appColors.brandForeground,
                   side: BorderSide(color: context.appColors.border),

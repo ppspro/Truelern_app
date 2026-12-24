@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../domain/entities/dashboard_entity.dart';
@@ -14,13 +15,15 @@ class MyLearningSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    String tr(String key) => AppStrings.tr(key, languageCode);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(
-            'My Learning',
+            tr('my_learning'),
             style: AppTypography.titleMedium.copyWith(
               fontSize: 21.5,
               fontWeight: FontWeight.w700,
@@ -54,13 +57,13 @@ class MyLearningSection extends StatelessWidget {
                       1.0,
                     )
                   : 0.0,
-              completedText: 'Progress',
+              completedText: tr('progress'),
               percentageText: enrolledBatches[i].progressPercentage != null
                   ? '${enrolledBatches[i].progressPercentage!.toInt()}%'
                   : '--',
               scheduleText: enrolledBatches[i].instructor != null
-                  ? 'Instructor: ${enrolledBatches[i].instructor}'
-                  : 'Scheduled Class',
+                  ? '${tr('instructor')}: ${enrolledBatches[i].instructor}'
+                  : tr('scheduled_class'),
             ),
           ],
         ] else ...[
@@ -110,7 +113,7 @@ class MyLearningSection extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'No enrolled courses',
+                          tr('no_enrolled_courses'),
                           style: AppTypography.titleMedium.copyWith(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
@@ -122,7 +125,7 @@ class MyLearningSection extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Explore available courses to enroll',
+                          tr('explore_courses'),
                           style: AppTypography.bodySmall.copyWith(
                             color: context.themed(
                               const Color(0xFF434655),

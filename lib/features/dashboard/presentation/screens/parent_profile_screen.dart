@@ -12,6 +12,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_router.dart' show rootNavigatorKey;
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -166,18 +167,17 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
           // Hamburger — Node 76:1715
           IconButton(
             key: const Key('profile_menu_button'),
-            icon: const Icon(
-              Icons.menu_rounded,
-              color: Colors.white,
-              size: 24,
-            ),
+            icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
             onPressed: () => Scaffold.maybeOf(context)?.openDrawer(),
             tooltip: 'Menu',
           ),
 
           // "Profile" title — Node 76:1718/76:1719
           Text(
-            'Profile',
+            AppStrings.tr(
+              'profile_title',
+              ref.watch(appLocaleProvider).languageCode,
+            ),
             style: GoogleFonts.hankenGrotesk(
               fontSize: 25.5,
               fontWeight: FontWeight.w700,
@@ -354,7 +354,10 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   child: Text(
-                    'Account Overview',
+                    AppStrings.tr(
+                      'account_overview',
+                      ref.watch(appLocaleProvider).languageCode,
+                    ),
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 21.5,
                       fontWeight: FontWeight.w600,
@@ -481,7 +484,10 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
             const SizedBox(width: 16),
             Expanded(
               child: Text(
-                'App Theme',
+                AppStrings.tr(
+                  'app_theme',
+                  ref.watch(appLocaleProvider).languageCode,
+                ),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w500,
@@ -523,7 +529,9 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
             children: [
               const ListTile(
                 title: Text('App Theme'),
-                subtitle: Text('Choose how TrueLern follows your device theme.'),
+                subtitle: Text(
+                  'Choose how TrueLern follows your device theme.',
+                ),
               ),
               RadioGroup<ThemeMode>(
                 groupValue: current,
@@ -604,7 +612,13 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
             // Label
             Expanded(
               child: Text(
-                item.label,
+                AppStrings.tr(switch (item.label) {
+                  'My Profile' => 'my_profile',
+                  'My Child' => 'my_child',
+                  'Security & Privacy' => 'security_privacy',
+                  'Invoices' => 'invoices',
+                  _ => item.label,
+                }, ref.watch(appLocaleProvider).languageCode),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w500,
@@ -701,9 +715,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? AppDarkColors.error
-                      : const Color(0xFFEF4444),
+                  color: isDark ? AppDarkColors.error : const Color(0xFFEF4444),
                 ),
               ),
             ),
@@ -724,8 +736,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
         _showIosConfirmDialog(
           context: context,
           title: 'Log Out of Your Account?',
-          message:
-              'You will need to sign in again to access your child\'s classes and updates.',
+          message: 'You will need to sign in again to access your child\'s classes and updates.',
           confirmLabel: 'Log Out',
           cancelKey: const Key('profile_logout_cancel_button'),
           confirmKey: const Key('profile_logout_confirm_button'),
@@ -744,10 +755,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
       child: Container(
         padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
-          color: context.themed(
-            const Color(0xFFF1F5F9),
-            AppDarkColors.surface,
-          ),
+          color: context.themed(const Color(0xFFF1F5F9), AppDarkColors.surface),
           border: Border.all(
             color: context.themed(
               const Color(0xFFE2E8F0),
@@ -770,7 +778,10 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
             const SizedBox(width: 16),
             Expanded(
               child: Text(
-                'Log Out',
+                AppStrings.tr(
+                  'logout',
+                  ref.watch(appLocaleProvider).languageCode,
+                ),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w600,
@@ -807,8 +818,7 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
         _showIosConfirmDialog(
           context: context,
           title: 'Delete Account',
-          message:
-              'You will be taken to Data & Privacy to check eligibility and confirm deletion.',
+          message: 'You will be taken to Data & Privacy to check eligibility and confirm deletion.',
           confirmLabel: 'Continue',
           cancelKey: const Key('delete_account_cancel_button'),
           confirmKey: const Key('delete_account_confirm_button'),
@@ -852,7 +862,10 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
             // "Delete Account" label
             Expanded(
               child: Text(
-                'Delete Account',
+                AppStrings.tr(
+                  'delete_account',
+                  ref.watch(appLocaleProvider).languageCode,
+                ),
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 17,
                   fontWeight: FontWeight.w500,

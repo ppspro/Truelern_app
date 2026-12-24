@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../dashboard/domain/entities/child_entity.dart';
@@ -335,7 +336,7 @@ class _ParentClassesScreenState extends ConsumerState<ParentClassesScreen> {
 
           // Center: My Classes Title (Node 76:1825 / 76:1826)
           Text(
-            'My Classes',
+            AppStrings.tr('my_classes', ref.watch(appLocaleProvider).languageCode),
             style: AppTypography.displayLarge.copyWith(
               fontSize: 25.5,
               fontWeight: FontWeight.w700,
@@ -451,8 +452,20 @@ class _ParentClassesScreenState extends ConsumerState<ParentClassesScreen> {
                   // Heading: Upcoming Events (Node 76:1894 / 76:1895)
                   Text(
                     _selectedFilter.toLowerCase() == 'upcoming'
-                        ? 'Upcoming Events'
-                        : '$_selectedFilter Events',
+                        ? AppStrings.tr(
+                            'upcoming_events',
+                            ref.watch(appLocaleProvider).languageCode,
+                          )
+                        : AppStrings.tr(
+                            'events_suffix',
+                            ref.watch(appLocaleProvider).languageCode,
+                          ).replaceAll(
+                            '{filter}',
+                            AppStrings.tr(
+                              _selectedFilter.toLowerCase(),
+                              ref.watch(appLocaleProvider).languageCode,
+                            ),
+                          ),
                     style: AppTypography.displayLarge.copyWith(
                       fontSize: 25.5,
                       fontWeight: FontWeight.w600,
@@ -573,7 +586,10 @@ class _ParentClassesScreenState extends ConsumerState<ParentClassesScreen> {
                     shadowColor: Colors.black.withValues(alpha: 0.05),
                   ),
                   child: Text(
-                    'Explore Programs',
+                    AppStrings.tr(
+                      'explore_programs',
+                      ref.watch(appLocaleProvider).languageCode,
+                    ),
                     style: AppTypography.labelLarge.copyWith(
                       color: context.themed(
                         const Color(0xFF0037B1),

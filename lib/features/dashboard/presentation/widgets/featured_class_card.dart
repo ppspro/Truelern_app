@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../classes/domain/entities/class_entity.dart';
 
 /// Featured Primary Card matching Figma Node `76:3513` (Section - Primary Featured Card).
@@ -17,13 +18,15 @@ class FeaturedClassCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    String tr(String key) => AppStrings.tr(key, languageCode);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 10),
           child: Text(
-            "TODAY'S CLASS",
+            tr('todays_class'),
             style: AppTypography.labelSmall.copyWith(
               color: context.themed(
                 AppColors.textPrimary,
@@ -92,8 +95,8 @@ class FeaturedClassCard extends StatelessWidget {
                           ),
                           child: Text(
                             upcomingClass != null
-                                ? (upcomingClass!.subject ?? 'Live Class')
-                                : 'Schedule',
+                                ? (upcomingClass!.subject ?? tr('live_class'))
+                                : tr('schedule'),
                             style: AppTypography.labelSmall.copyWith(
                               color: const Color(0xFF22D3EE),
                               fontWeight: FontWeight.w500,
@@ -105,7 +108,7 @@ class FeaturedClassCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          upcomingClass?.title ?? 'No live class today',
+                          upcomingClass?.title ?? tr('no_live_class'),
                           style: AppTypography.titleMedium.copyWith(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
@@ -122,9 +125,9 @@ class FeaturedClassCard extends StatelessWidget {
                           upcomingClass != null
                               ? (upcomingClass!.teacherName != null &&
                                         upcomingClass!.teacherName!.isNotEmpty
-                                    ? 'Instructor: ${upcomingClass!.teacherName} • ${_formatTimeShort(upcomingClass!)}'
+                                    ? '${tr('instructor')}: ${upcomingClass!.teacherName} • ${_formatTimeShort(upcomingClass!)}'
                                     : _formatTimeShort(upcomingClass!))
-                              : 'Check upcoming classes in schedule',
+                              : tr('check_schedule'),
                           style: AppTypography.bodySmall.copyWith(
                             color: context.themed(
                               const Color(0xFF434655),
@@ -161,7 +164,9 @@ class FeaturedClassCard extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    upcomingClass != null ? 'Join Class' : 'View Classes',
+                    upcomingClass != null
+                        ? tr('join_class')
+                        : tr('view_classes'),
                     style: AppTypography.buttonText.copyWith(
                       fontWeight: FontWeight.w700,
                       fontSize: 15,

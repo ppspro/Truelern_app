@@ -14,6 +14,7 @@ import '../widgets/assignment_card.dart';
 import '../widgets/assignments_skeleton.dart';
 import '../widgets/competitions_banner.dart';
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/app_locale_timezone.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 
@@ -257,7 +258,10 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
 
           // Center: Title "My Assignments" (Node 76:1972)
           Text(
-            'My Assignments',
+            AppStrings.tr(
+              'my_assignments',
+              ref.watch(appLocaleProvider).languageCode,
+            ),
             style: GoogleFonts.hankenGrotesk(
               fontSize: 25.5,
               fontWeight: FontWeight.w700,
@@ -355,7 +359,10 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    filter,
+                    AppStrings.tr(
+                      filter.toLowerCase(),
+                      ref.watch(appLocaleProvider).languageCode,
+                    ),
                     style: GoogleFonts.hankenGrotesk(
                       fontSize: 15,
                       fontWeight: FontWeight.w500,
@@ -520,7 +527,10 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
             ),
             const SizedBox(height: 12),
             Text(
-              'No assignments found',
+              AppStrings.tr(
+                'no_assignments_found',
+                ref.watch(appLocaleProvider).languageCode,
+              ),
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 17,
                 fontWeight: FontWeight.w600,
@@ -532,7 +542,10 @@ class _AssignmentsScreenState extends ConsumerState<AssignmentsScreen> {
             ),
             const SizedBox(height: 4),
             Text(
-              'There are no assignments in this category.',
+              AppStrings.tr(
+                'no_assignments_desc',
+                ref.watch(appLocaleProvider).languageCode,
+              ),
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 14,
                 color: context.themed(

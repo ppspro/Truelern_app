@@ -44,7 +44,9 @@ class _ParentAccountSettingsScreenState
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(parentProfileControllerProvider.notifier).loadProfile();
-      ref.read(notificationPreferencesControllerProvider.notifier).loadPreferences();
+      ref
+          .read(notificationPreferencesControllerProvider.notifier)
+          .loadPreferences();
       ref.read(parentPreferencesControllerProvider.notifier).loadPreferences();
     });
   }
@@ -168,7 +170,12 @@ class _ParentAccountSettingsScreenState
                                 const SizedBox(height: 24),
 
                                 // ── PERSONAL Section (Node 76:1505) ──────────────
-                                _buildSectionHeader('PERSONAL'),
+                                _buildSectionHeader(
+                                  AppStrings.tr(
+                                    'personal',
+                                    ref.watch(appLocaleProvider).languageCode,
+                                  ),
+                                ),
                                 const SizedBox(height: 12),
                                 _buildPersonalCard(
                                   context,
@@ -180,21 +187,36 @@ class _ParentAccountSettingsScreenState
                                 const SizedBox(height: 24),
 
                                 // ── PREFERENCES Section (Node 76:1545) ───────────
-                                _buildSectionHeader('PREFERENCES'),
+                                _buildSectionHeader(
+                                  AppStrings.tr(
+                                    'preferences',
+                                    ref.watch(appLocaleProvider).languageCode,
+                                  ),
+                                ),
                                 const SizedBox(height: 12),
                                 _buildPreferencesCard(),
 
                                 const SizedBox(height: 24),
 
                                 // ── SECURITY Section (Node 76:1583) ──────────────
-                                _buildSectionHeader('SECURITY'),
+                                _buildSectionHeader(
+                                  AppStrings.tr(
+                                    'security',
+                                    ref.watch(appLocaleProvider).languageCode,
+                                  ),
+                                ),
                                 const SizedBox(height: 12),
                                 _buildSecurityCard(context),
 
                                 const SizedBox(height: 24),
 
                                 // ── ACCOUNT Section (Node 76:1599) ───────────────
-                                _buildSectionHeader('ACCOUNT'),
+                                _buildSectionHeader(
+                                  AppStrings.tr(
+                                    'account',
+                                    ref.watch(appLocaleProvider).languageCode,
+                                  ),
+                                ),
                                 const SizedBox(height: 12),
                                 _buildAccountCard(context),
 
@@ -228,7 +250,10 @@ class _ParentAccountSettingsScreenState
           // Centered Title (Node 76:1490/76:1491)
           Center(
             child: Text(
-              'Account Settings',
+              AppStrings.tr(
+                'account_settings',
+                ref.watch(appLocaleProvider).languageCode,
+              ),
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 25.5,
                 fontWeight: FontWeight.w700,
@@ -489,7 +514,10 @@ class _ParentAccountSettingsScreenState
           iconWidth: 16,
           iconHeight: 16,
           iconDarkTint: AppDarkColors.primaryForeground,
-          label: 'Name',
+          label: AppStrings.tr(
+            'name',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
           value: name,
           showChevron: true,
           showDivider: true,
@@ -506,7 +534,10 @@ class _ParentAccountSettingsScreenState
           iconWidth: 20,
           iconHeight: 16,
           iconDarkTint: AppDarkColors.primaryForeground,
-          label: 'Email',
+          label: AppStrings.tr(
+            'email',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
           value: email.isNotEmpty ? email : 'Not set',
           showChevron: true,
           showDivider: true,
@@ -522,7 +553,10 @@ class _ParentAccountSettingsScreenState
           iconSvg: _svgWhatsapp,
           iconWidth: 15,
           iconHeight: 22,
-          label: 'WhatsApp',
+          label: AppStrings.tr(
+            'whatsapp',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
           value: phone,
           showChevron: true,
           showDivider: false,
@@ -594,7 +628,10 @@ class _ParentAccountSettingsScreenState
                   // Title (Node 76:1555)
                   Expanded(
                     child: Text(
-                      'Notifications',
+                      AppStrings.tr(
+                        'notifications',
+                        ref.watch(appLocaleProvider).languageCode,
+                      ),
                       style: GoogleFonts.hankenGrotesk(
                         fontSize: 17,
                         fontWeight: FontWeight.w600,
@@ -727,8 +764,11 @@ class _ParentAccountSettingsScreenState
           iconWidth: 23,
           iconHeight: 12,
           iconDarkTint: AppDarkColors.textPrimary,
-          label: 'Login Methods',
-          value: 'WhatsApp, Email, Device security',
+          label: AppStrings.tr(
+            'login_methods',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
+          value: 'WhatsApp, Email, Biometric Login',
           showChevron: true,
           showDivider: false,
           onTap: () => context.push(AppRoutePaths.parentLoginMethods),
@@ -750,7 +790,10 @@ class _ParentAccountSettingsScreenState
           iconWidth: 16,
           iconHeight: 20,
           iconDarkTint: AppDarkColors.textPrimary,
-          title: 'Privacy Policy',
+          title: AppStrings.tr(
+            'privacy_policy',
+            ref.watch(appLocaleProvider).languageCode,
+          ),
           showDivider: false,
           onTap: () => context.push(AppRoutePaths.parentPrivacyPolicy),
         ),
@@ -1274,7 +1317,14 @@ class _ParentAccountSettingsScreenState
 
   String _resolvedLanguage(WidgetRef ref) {
     final activeCode = ref.watch(appLocaleProvider).languageCode;
-    return activeCode.toUpperCase();
+    return const {
+          'en': 'English',
+          'hi': 'हिन्दी',
+          'es': 'Español',
+          'fr': 'Français',
+          'ar': 'العربية',
+        }[activeCode] ??
+        'English';
   }
 
   Future<void> _showThemePicker(BuildContext context) async {
@@ -1290,7 +1340,9 @@ class _ParentAccountSettingsScreenState
             children: [
               const ListTile(
                 title: Text('App Theme'),
-                subtitle: Text('Choose how TrueLern follows your device theme.'),
+                subtitle: Text(
+                  'Choose how TrueLern follows your device theme.',
+                ),
               ),
               RadioGroup<ThemeMode>(
                 groupValue: current,
@@ -1391,14 +1443,12 @@ class _ParentAccountSettingsScreenState
                 ? (profileState.updateErrorMessage ??
                       'Failed to update profile photo.')
                 : 'Failed to update profile photo.');
-      ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(content: Text(msg)),
-      );
+      ScaffoldMessenger.of(this.context)
+          .showSnackBar(SnackBar(content: Text(msg)));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(this.context).showSnackBar(
-        SnackBar(content: Text('Unable to select image: $e')),
-      );
+      ScaffoldMessenger.of(this.context)
+          .showSnackBar(SnackBar(content: Text('Unable to select image: $e')));
     }
   }
 

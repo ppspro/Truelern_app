@@ -115,8 +115,7 @@ class _ParentLoginMethodsScreenState
     try {
       final result = await deviceAuth.authenticate(
         title: 'Enable TrueLern Lock',
-        reason:
-            'Confirm your biometrics or device screen lock to enable quick unlock',
+        reason: 'Confirm your biometrics or device screen lock to enable quick unlock',
       );
       if (!mounted) return;
       if (result.isSuccess) {
@@ -125,7 +124,7 @@ class _ParentLoginMethodsScreenState
         setState(() => _deviceLockEnabled = true);
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Device lock enabled for next app startup.'),
+            content: Text('Biometric login enabled for next app startup.'),
           ),
         );
       } else if (result.needsSecuritySettings) {
@@ -134,8 +133,7 @@ class _ParentLoginMethodsScreenState
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              result.message ??
-                  'Device lock was not enabled because verification was not completed.',
+              result.message ?? 'Device lock was not enabled because verification was not completed.',
             ),
           ),
         );
@@ -310,9 +308,7 @@ class _ParentLoginMethodsScreenState
                                 accentColor: hasPhone
                                     ? successColor
                                     : mutedColor,
-                                badgeText: hasPhone
-                                    ? 'Configured'
-                                    : 'Not Set',
+                                badgeText: hasPhone ? 'Configured' : 'Not Set',
                                 badgeTextColor: hasPhone
                                     ? successColor
                                     : mutedColor,
@@ -340,9 +336,7 @@ class _ParentLoginMethodsScreenState
                                 accentColor: hasEmail
                                     ? successColor
                                     : mutedColor,
-                                badgeText: hasEmail
-                                    ? 'Configured'
-                                    : 'Not Set',
+                                badgeText: hasEmail ? 'Configured' : 'Not Set',
                                 badgeTextColor: hasEmail
                                     ? successColor
                                     : mutedColor,
@@ -746,7 +740,7 @@ class _ParentLoginMethodsScreenState
         const SizedBox(width: 8),
         Flexible(
           child: Text(
-            'TrueLern uses secure account verification and optional device lock (biometrics or screen lock).',
+            'TrueLern uses secure account verification and optional biometric login with your device security method.',
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
