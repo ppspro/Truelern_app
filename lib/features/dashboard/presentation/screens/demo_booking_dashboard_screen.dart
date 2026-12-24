@@ -2308,13 +2308,16 @@ class _DemoBookingDashboardScreenState
     ChildDemoTerminal status,
   ) {
     final isCancelled = status.isCancelled;
+    final isCompleted = status.booking.status.trim().toLowerCase() == 'completed';
     showDialog<void>(
       context: context,
       builder: (dialogCtx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
           title: Text(
-            isCancelled ? 'Demo Class Cancelled' : 'Demo Class Concluded',
+            isCancelled
+                ? 'Demo Class Cancelled'
+                : (isCompleted ? 'Demo Class Concluded' : 'Demo Class Missed'),
             style: GoogleFonts.hankenGrotesk(
               fontSize: 18,
               fontWeight: FontWeight.bold,
@@ -2323,7 +2326,9 @@ class _DemoBookingDashboardScreenState
           content: Text(
             isCancelled
                 ? 'This demo session was cancelled. You can select another available slot below to apply for a new demo class.'
-                : 'This demo class has ended. Thank you for attending! If you would like to book another demo, please select a new slot below.',
+                : (isCompleted
+                      ? 'This demo class has ended. Thank you for attending! If you would like to book another demo, please select a new slot below.'
+                      : 'The scheduled demo time has passed without attendance. Please select a new available slot below to book another demo.'),
             style: GoogleFonts.hankenGrotesk(
               fontSize: 14,
               height: 1.4,

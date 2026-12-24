@@ -76,17 +76,52 @@ final parentChildStatusProvider = FutureProvider.autoDispose
             final isCancelled =
                 bookingStatus == 'cancelled' || bookingStatus == 'canceled';
             final isCompleted = bookingStatus == 'completed';
-            if (!isCancelled && !isCompleted && !booking.isExpired()) {
-              final normalized = <String, dynamic>{...?status};
+            final isExplicitlyMissed =
+                bookingStatus == 'missed' ||
+                bookingStatus == 'no_show' ||
+                bookingStatus == 'no-show' ||
+                bookingStatus == 'expired';
+            final stateCode = status?['state']?.toString().toUpperCase();
+            final action = status?['action']?.toString().toLowerCase();
+
+            // Never override an approved/active enrollment (STATE_4 / STATE_5 / payment).
+            if (stateCode == 'STATE_4' ||
+                stateCode == 'STATE_5' ||
+                action == 'payment' ||
+                action == 'dashboard') {
+              return status;
+            }
+
+            final normalized = <String, dynamic>{...?status};
+            normalized['scheduledStart'] = booking.startDateTime
+                .toIso8601String();
+            normalized['scheduledEnd'] = booking.eligibility.effectiveEndTime
+                .toIso8601String();
+
+            if (isCancelled) {
               normalized['state'] = 'STATE_2';
-              normalized['action'] = 'join_demo';
-              normalized['demoStatus'] = 'scheduled';
-              normalized['scheduledStart'] = booking.startDateTime
-                  .toIso8601String();
-              normalized['scheduledEnd'] = booking.eligibility.effectiveEndTime
-                  .toIso8601String();
+              normalized['action'] = 'rebook_demo';
+              normalized['demoStatus'] = 'cancelled';
               return normalized;
             }
+            if (isCompleted) {
+              normalized['state'] = 'STATE_3';
+              normalized['action'] = 'waiting_review';
+              normalized['demoStatus'] = 'completed';
+              return normalized;
+            }
+            if (isExplicitlyMissed || booking.isExpired()) {
+              // Scheduled demo ended without being marked completed (student did not attend).
+              normalized['state'] = 'STATE_2';
+              normalized['action'] = 'rebook_demo';
+              normalized['demoStatus'] = 'missed';
+              return normalized;
+            }
+
+            normalized['state'] = 'STATE_2';
+            normalized['action'] = 'join_demo';
+            normalized['demoStatus'] = 'scheduled';
+            return normalized;
           }
         }
         return status;
@@ -672,8 +707,37 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
         activeChild != null) {
       final stateCode = childStatusMap['state']?.toString().toUpperCase();
       final action = childStatusMap['action']?.toString().toLowerCase();
+      final demoStatus =
+          childStatusMap['demoStatus']?.toString().toLowerCase() ?? '';
+      final description =
+          childStatusMap['description']?.toString().toLowerCase() ?? '';
 
-      if (stateCode == 'STATE_3') {
+      if (demoStatus == 'cancelled') {
+        return ChildEnrollmentStatusCard(
+          stage: ChildPreEnrollmentStage.demoCancelled,
+          childFirstName: activeChild.firstName,
+          onActionTap: () => _pushAndRefresh(
+            context,
+            AppRoutePaths.demoBookingDashboard,
+            activeChild.studentId,
+          ),
+        );
+      }
+      if (demoStatus == 'missed' || action == 'rebook_demo') {
+        return ChildEnrollmentStatusCard(
+          stage: ChildPreEnrollmentStage.demoMissed,
+          childFirstName: activeChild.firstName,
+          onActionTap: () => _pushAndRefresh(
+            context,
+            AppRoutePaths.demoBookingDashboard,
+            activeChild.studentId,
+          ),
+        );
+      }
+      if (stateCode == 'STATE_3' &&
+          (demoStatus == 'completed' ||
+              (description.contains('completed') &&
+                  !description.contains('scheduled')))) {
         return ChildEnrollmentStatusCard(
           stage: ChildPreEnrollmentStage.waitingForAdmin,
           childFirstName: activeChild.firstName,
@@ -697,6 +761,7 @@ class _ParentDashboardScreenState extends ConsumerState<ParentDashboardScreen> {
       }
       if (stateCode == 'STATE_1' ||
           stateCode == 'STATE_2' ||
+          stateCode == 'STATE_3' ||
           action == 'schedule_demo' ||
           action == 'join_demo') {
         final targetRoute = stateCode == 'STATE_1'

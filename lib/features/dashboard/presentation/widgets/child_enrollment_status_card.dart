@@ -5,6 +5,8 @@ import '../../../../core/theme/app_typography.dart';
 
 enum ChildPreEnrollmentStage {
   demoPending,
+  demoMissed,
+  demoCancelled,
   waitingForAdmin,
   paymentPending,
 }
@@ -44,6 +46,22 @@ class ChildEnrollmentStatusCard extends StatelessWidget {
         subtitle =
             '$displayChild has not completed a demo session yet. Book or join a demo to get started.';
         buttonLabel = 'Go to Demo Session';
+      case ChildPreEnrollmentStage.demoMissed:
+        accentColor = const Color(0xFFD97706);
+        icon = Icons.event_busy_rounded;
+        badgeText = 'Demo Missed';
+        title = 'Missed Demo — Book Again';
+        subtitle =
+            '$displayChild did not attend the scheduled demo session. Book another time slot to continue.';
+        buttonLabel = 'Rebook Demo Session';
+      case ChildPreEnrollmentStage.demoCancelled:
+        accentColor = const Color(0xFF64748B);
+        icon = Icons.cancel_outlined;
+        badgeText = 'Demo Cancelled';
+        title = 'Demo Session Cancelled';
+        subtitle =
+            'The scheduled demo for $displayChild was cancelled. Pick a new time slot to continue.';
+        buttonLabel = 'Book Demo Session';
       case ChildPreEnrollmentStage.waitingForAdmin:
         accentColor = const Color(0xFFD97706);
         icon = Icons.hourglass_top_rounded;

@@ -46,6 +46,21 @@ class _DemoWaitingForAdminScreenState
   // Status flags resolved from backend
   bool _isEnrollmentApproved = false;
   bool _isEnrollmentActive = false;
+
+  bool get _isDemoCancelled {
+    final s = (_booking?.status ?? '').trim().toLowerCase();
+    return s == 'cancelled' || s == 'canceled';
+  }
+
+  bool get _isDemoCompleted =>
+      (_booking?.status ?? '').trim().toLowerCase() == 'completed';
+
+  bool get _isDemoMissed =>
+      !_isEnrollmentActive &&
+      !_isEnrollmentApproved &&
+      !_isDemoCancelled &&
+      !_isDemoCompleted &&
+      _booking != null;
   String? _resolvedCourseName;
   String? _resolvedStudentName;
   String? _resolvedDemoCode;
@@ -327,7 +342,13 @@ class _DemoWaitingForAdminScreenState
           ),
           Expanded(
             child: Text(
-              'Waiting for Admin Enrollment',
+              _isEnrollmentActive || _isEnrollmentApproved
+                  ? 'Waiting for Admin Enrollment'
+                  : (_isDemoCancelled
+                        ? 'Demo Cancelled'
+                        : (_isDemoMissed
+                              ? 'Demo Missed — Rebook'
+                              : 'Waiting for Admin Enrollment')),
               textAlign: TextAlign.center,
               style: GoogleFonts.hankenGrotesk(
                 fontSize: 18,
@@ -444,7 +465,11 @@ class _DemoWaitingForAdminScreenState
                               ? 'Enrollment Confirmed'
                               : (_isEnrollmentApproved
                                     ? 'Enrollment Approved — Invoice Ready'
-                                    : 'Demo Completed — Awaiting Review'),
+                                    : (_isDemoCancelled
+                                          ? 'Demo Cancelled — Rebook Required'
+                                          : (_isDemoMissed
+                                                ? 'Demo Missed — Please Rebook'
+                                                : 'Demo Completed — Awaiting Review'))),
                           overflow: TextOverflow.ellipsis,
                           style: GoogleFonts.hankenGrotesk(
                             fontSize: 12,
@@ -510,7 +535,11 @@ class _DemoWaitingForAdminScreenState
                       ? 'Welcome to the Program!'
                       : (_isEnrollmentApproved
                             ? 'Enrollment Approved!'
-                            : 'Demo Session Completed'),
+                            : (_isDemoCancelled
+                                  ? 'Demo Session Cancelled'
+                                  : (_isDemoMissed
+                                        ? 'Demo Session Missed'
+                                        : 'Demo Session Completed'))),
                   textAlign: TextAlign.center,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 22,
@@ -530,7 +559,11 @@ class _DemoWaitingForAdminScreenState
                     ? 'Your child has been successfully enrolled into the class cohort. Tap below to access your dashboard and schedule.'
                     : (_isEnrollmentApproved
                           ? 'Great news! Our academic team has approved the enrollment. Your tuition invoice is now ready for payment to activate the class cohort.'
-                          : 'Your demo session has ended. Our academic team will review the session and update your enrollment status. Please wait while the admin reviews your demo and confirms enrollment. Your invoice will become available once enrollment is approved.'),
+                          : (_isDemoCancelled
+                                ? 'The scheduled demo session was cancelled. Please book a new available time slot to continue.'
+                                : (_isDemoMissed
+                                      ? 'Your child did not attend the scheduled demo session. Please book another available time slot to continue.'
+                                      : 'Your demo session has ended. Our academic team will review the session and update your enrollment status. Please wait while the admin reviews your demo and confirms enrollment. Your invoice will become available once enrollment is approved.'))),
                 textAlign: TextAlign.center,
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 14,
@@ -655,6 +688,47 @@ class _DemoWaitingForAdminScreenState
                       color: context.themed(
                         const Color(0xFF1E4ED8),
                         AppDarkColors.primaryForeground,
+                      ),
+                    ),
+                  ),
+                ),
+              ] else if (_isDemoMissed || _isDemoCancelled) ...[
+                ElevatedButton(
+                  key: const Key('waiting_admin_rebook_demo_button'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF1E4ED8),
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(double.infinity, 50),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    elevation: 0,
+                  ),
+                  onPressed: () {
+                    context.go(AppRoutePaths.demoBookingDashboard);
+                  },
+                  child: Text(
+                    'Rebook Demo Session',
+                    style: GoogleFonts.hankenGrotesk(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  key: const Key('waiting_admin_return_dashboard_button'),
+                  onPressed: () {
+                    context.go(AppRoutePaths.parentDashboard);
+                  },
+                  child: Text(
+                    'Return to Dashboard',
+                    style: GoogleFonts.hankenGrotesk(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: context.themed(
+                        const Color(0xFF747686),
+                        AppDarkColors.textSecondary,
                       ),
                     ),
                   ),
