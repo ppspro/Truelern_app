@@ -42,19 +42,28 @@ class _CertificatePdfViewerScreenState
           .replaceAll(RegExp(r'^_+|_+$'), '');
       final fileName = '${safeName.isEmpty ? 'document' : safeName}.pdf';
 
-      Directory targetDir;
+      File dest;
       if (Platform.isAndroid) {
         final downloadsDir = Directory('/storage/emulated/0/Download');
-        targetDir = await downloadsDir.exists()
-            ? downloadsDir
-            : (await getExternalStorageDirectory() ??
-                  await getApplicationDocumentsDirectory());
+        if (await downloadsDir.exists()) {
+          try {
+            dest = await source.copy('${downloadsDir.path}/$fileName');
+          } on FileSystemException {
+            final fallbackDir =
+                await getExternalStorageDirectory() ??
+                await getApplicationDocumentsDirectory();
+            dest = await source.copy('${fallbackDir.path}/$fileName');
+          }
+        } else {
+          final fallbackDir =
+              await getExternalStorageDirectory() ??
+              await getApplicationDocumentsDirectory();
+          dest = await source.copy('${fallbackDir.path}/$fileName');
+        }
       } else {
-        targetDir = await getApplicationDocumentsDirectory();
+        final targetDir = await getApplicationDocumentsDirectory();
+        dest = await source.copy('${targetDir.path}/$fileName');
       }
-
-      final dest = File('${targetDir.path}/$fileName');
-      await source.copy(dest.path);
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
