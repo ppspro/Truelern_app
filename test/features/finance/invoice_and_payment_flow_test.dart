@@ -41,6 +41,12 @@ class MockFinanceRepository implements FinanceRepository {
   bool shouldFailPayment = false;
 
   @override
+  Future<String> downloadInvoicePdf({
+    required String studentId,
+    required String invoiceId,
+  }) async => '/tmp/invoice_$invoiceId.pdf';
+
+  @override
   Future<({
     FinanceOverviewEntity overview,
     List<InvoiceEntity> invoices,

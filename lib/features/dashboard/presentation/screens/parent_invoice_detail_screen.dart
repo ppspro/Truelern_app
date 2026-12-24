@@ -11,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../../../auth/presentation/controllers/auth_controller.dart';
 import '../../../auth/presentation/controllers/auth_state.dart';
+import '../../../certificates/presentation/screens/certificate_pdf_viewer_screen.dart';
 import '../../presentation/controllers/children_controller.dart';
 import '../../presentation/controllers/children_state.dart';
 import '../../../finance/domain/entities/invoice_entity.dart';
@@ -52,6 +53,7 @@ class _ParentInvoiceDetailScreenState
   CheckoutUiState _checkoutState = CheckoutUiState.idle;
   String? _statusBannerMessage;
   bool _isAwaitingExternalReturn = false;
+  bool _isDownloadingInvoice = false;
   String? _activeStudentId;
 
   @override
@@ -69,6 +71,49 @@ class _ParentInvoiceDetailScreenState
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  Future<void> _handleDownloadInvoice(InvoiceEntity invoice) async {
+    final studentId = _activeStudentId ?? invoice.studentId;
+    if (studentId == null || studentId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Unable to determine student for this invoice.'),
+        ),
+      );
+      return;
+    }
+
+    setState(() => _isDownloadingInvoice = true);
+    try {
+      final filePath = await ref
+          .read(financeRepositoryProvider)
+          .downloadInvoicePdf(
+            studentId: studentId,
+            invoiceId: invoice.id,
+          );
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CertificatePdfViewerScreen(
+            filePath: filePath,
+            title: 'Invoice #${invoice.invoiceNumber}',
+          ),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to download invoice: $e'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isDownloadingInvoice = false);
+      }
+    }
   }
 
   /// App lifecycle listener to detect return from external browser checkout.
@@ -1318,29 +1363,29 @@ class _ParentInvoiceDetailScreenState
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Downloading invoice #${invoice.invoiceNumber}...',
+              onPressed: _isDownloadingInvoice
+                  ? null
+                  : () => _handleDownloadInvoice(invoice),
+              icon: _isDownloadingInvoice
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : SvgPicture.asset(
+                      _svgDownload,
+                      width: 16,
+                      height: 16,
+                      fit: BoxFit.contain,
+                      colorFilter: context.isDarkMode
+                          ? const ColorFilter.mode(
+                              AppDarkColors.primaryForeground,
+                              BlendMode.srcIn,
+                            )
+                          : null,
                     ),
-                  ),
-                );
-              },
-              icon: SvgPicture.asset(
-                _svgDownload,
-                width: 16,
-                height: 16,
-                fit: BoxFit.contain,
-                colorFilter: context.isDarkMode
-                    ? const ColorFilter.mode(
-                        AppDarkColors.primaryForeground,
-                        BlendMode.srcIn,
-                      )
-                    : null,
-              ),
               label: Text(
-                'Download Invoice',
+                _isDownloadingInvoice ? 'Downloading...' : 'Download Invoice',
                 style: GoogleFonts.hankenGrotesk(
                   fontSize: 15,
                   fontWeight: FontWeight.w600,

@@ -88,6 +88,12 @@ class TestFinanceRepository implements FinanceRepository {
   int receiptsRefreshCount = 0;
   int enrollmentsRefreshCount = 0;
 
+  @override
+  Future<String> downloadInvoicePdf({
+    required String studentId,
+    required String invoiceId,
+  }) async => '/tmp/invoice_$invoiceId.pdf';
+
   bool shouldFailCheckout = false;
   String? checkoutErrorMessage;
 

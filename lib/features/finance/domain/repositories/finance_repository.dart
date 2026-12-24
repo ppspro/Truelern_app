@@ -55,4 +55,11 @@ abstract interface class FinanceRepository {
   /// Refreshes active enrollments from the backend.
   /// GET /api/enrollments?limit=10
   Future<void> refreshEnrollments({int limit = 10});
+
+  /// Downloads the invoice PDF bytes from the backend and saves to a local file.
+  /// GET /api/parent/children/{studentId}/finance/invoices/{invoiceId}/download
+  Future<String> downloadInvoicePdf({
+    required String studentId,
+    required String invoiceId,
+  });
 }

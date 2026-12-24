@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../../../core/error/failures.dart';
 import '../../../../core/network/api_client.dart';
@@ -347,5 +351,35 @@ class FinanceRepositoryImpl implements FinanceRepository {
       transactionReference: 'TXN-${DateTime.now().millisecondsSinceEpoch}',
       status: 'success',
     );
+  }
+
+  @override
+  Future<String> downloadInvoicePdf({
+    required String studentId,
+    required String invoiceId,
+  }) async {
+    final response = await apiClient.get<List<int>>(
+      '/parent/children/$studentId/finance/invoices/$invoiceId/download',
+      options: Options(
+        responseType: ResponseType.bytes,
+        headers: const {'Accept': 'application/pdf'},
+      ),
+    );
+
+    final bytes = response.data;
+    if (bytes == null ||
+        bytes.length < 4 ||
+        bytes[0] != 0x25 ||
+        bytes[1] != 0x50 ||
+        bytes[2] != 0x44 ||
+        bytes[3] != 0x46) {
+      throw const ServerFailure('Server did not return a valid PDF invoice.');
+    }
+
+    final dir = await getTemporaryDirectory();
+    final safeId = invoiceId.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final file = File('${dir.path}/invoice_$safeId.pdf');
+    await file.writeAsBytes(bytes, flush: true);
+    return file.path;
   }
 }
