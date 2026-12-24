@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:truelearn/core/network/api_client.dart';
+import 'package:truelearn/core/services/device_auth_service.dart';
 import 'package:truelearn/features/dashboard/data/models/login_methods_dto.dart';
 import 'package:truelearn/features/dashboard/data/repositories/login_methods_repository_impl.dart';
 import 'package:truelearn/features/dashboard/domain/entities/login_methods_entity.dart';
@@ -46,6 +47,27 @@ class FakeApiClient extends Fake implements ApiClient {
       data: profileResponseData as T?,
     );
   }
+}
+
+class FakeDeviceLockPrefs implements DeviceLockPreferenceStore {
+  bool enabled = false;
+
+  @override
+  Future<bool> isEnabled() async => enabled;
+
+  @override
+  Future<void> setEnabled(bool value) async {
+    enabled = value;
+  }
+}
+
+class FakeDeviceAuthService extends Fake implements DeviceAuthService {
+  FakeDeviceAuthService({this.capability = const DeviceAuthCapability.none()});
+
+  DeviceAuthCapability capability;
+
+  @override
+  Future<DeviceAuthCapability> getCapability() async => capability;
 }
 
 class FakeLoginMethodsRepository extends Fake
@@ -230,6 +252,19 @@ void main() {
           ProviderScope(
             overrides: [
               loginMethodsRepositoryProvider.overrideWithValue(fakeRepo),
+              deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs()),
+              deviceAuthServiceProvider.overrideWithValue(
+                FakeDeviceAuthService(
+                  capability: const DeviceAuthCapability(
+                    isDeviceSecure: true,
+                    hasFace: false,
+                    hasFingerprint: true,
+                    hasIris: false,
+                    hasStrongBiometric: false,
+                    hasNativeDeviceCredential: true,
+                  ),
+                ),
+              ),
             ],
             child: const MaterialApp(home: ParentLoginMethodsScreen()),
           ),
@@ -244,12 +279,12 @@ void main() {
         expect(find.text('+1-582482368'), findsOneWidget);
         expect(find.text('Email'), findsOneWidget);
         expect(find.text('brock.mercer@truelern.com'), findsOneWidget);
+        expect(find.text('Password'), findsOneWidget);
         expect(find.text('PIN'), findsOneWidget);
-        expect(find.text('Unavailable'), findsOneWidget);
         expect(find.text('Biometrics'), findsOneWidget);
-        expect(find.text('Device Only'), findsOneWidget);
+        expect(find.text('Available'), findsNWidgets(2));
         expect(
-          find.textContaining('TrueLern uses secure verification'),
+          find.textContaining('TrueLern uses secure account verification'),
           findsOneWidget,
         );
       },
@@ -264,6 +299,10 @@ void main() {
         ProviderScope(
           overrides: [
             loginMethodsRepositoryProvider.overrideWithValue(fakeRepo),
+            deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs()),
+            deviceAuthServiceProvider.overrideWithValue(
+              FakeDeviceAuthService(),
+            ),
           ],
           child: const MaterialApp(home: ParentLoginMethodsScreen()),
         ),

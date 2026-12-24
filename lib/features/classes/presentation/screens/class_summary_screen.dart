@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/router/route_paths.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../domain/entities/class_entity.dart';
 import '../../domain/entities/class_summary_entity.dart';
@@ -402,7 +403,7 @@ class _ClassSummaryScreenState extends ConsumerState<ClassSummaryScreen> {
               InkWell(
                 key: const Key('summary_notifications_button'),
                 borderRadius: BorderRadius.circular(9999),
-                onTap: () {},
+                onTap: () => context.push(AppRoutePaths.notifications),
                 child: Padding(
                   padding: const EdgeInsets.all(6.0),
                   child: Icon(

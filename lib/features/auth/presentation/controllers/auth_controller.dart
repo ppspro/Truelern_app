@@ -1,13 +1,11 @@
 import 'dart:convert';
 
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:local_auth/local_auth.dart';
 
-import '../../../../core/constants/storage_keys.dart';
 import '../../../../core/error/error_handler.dart';
 import '../../../../core/error/failures.dart';
 import '../../../../core/network/api_client.dart';
+import '../../../../core/services/device_auth_service.dart';
 import '../../../../core/services/push_notification_service.dart';
 import '../../../../core/storage/secure_storage_service.dart';
 import '../../../assessments/presentation/controllers/assessments_controller.dart';
@@ -155,8 +153,6 @@ class AuthoritativeAuthResolution {
 
 /// Controller managing authentication state and login operations.
 class AuthController extends Notifier<AuthState> {
-  final LocalAuthentication _localAuthentication = LocalAuthentication();
-  final FlutterSecureStorage _rawSecureStorage = const FlutterSecureStorage();
   @override
   AuthState build() {
     return const AuthInitial();
@@ -166,6 +162,9 @@ class AuthController extends Notifier<AuthState> {
   GoogleSignInService get _googleSignInService =>
       ref.read(googleSignInServiceProvider);
   SecureStorageService get _storage => ref.read(secureStorageProvider);
+  DeviceAuthService get _deviceAuth => ref.read(deviceAuthServiceProvider);
+  DeviceLockPreferenceStore get _deviceLockPrefs =>
+      ref.read(deviceLockPreferenceStoreProvider);
 
   /// Checks if a valid session exists in secure storage.
   /// Resolves authoritative backend destination to resume exact user screen state.
@@ -174,36 +173,20 @@ class AuthController extends Notifier<AuthState> {
     try {
       final token = await _repository.checkPersistedSession();
       if (token != null && token.isNotEmpty) {
-        final biometricEnabled =
-            await _rawSecureStorage.read(key: StorageKeys.biometricEnabled) ==
-            'true';
+        final biometricEnabled = await _deviceLockPrefs.isEnabled();
         if (biometricEnabled) {
-          try {
-            final supported = await _localAuthentication.isDeviceSupported();
-            if (supported) {
-              final authenticated = await _localAuthentication.authenticate(
-                localizedReason: 'Verify your identity with biometrics or your device PIN/password',
-                options: const AuthenticationOptions(
-                  biometricOnly: false,
-                  stickyAuth: true,
-                  useErrorDialogs: true,
-                ),
-              );
-              if (!authenticated) {
-                state = const Unauthenticated();
-                return false;
-              }
-            } else {
-              // A device without a secure lock cannot use this opt-in gate;
-              // clear the stale preference and retain the normal session flow.
-              await _rawSecureStorage.write(
-                key: StorageKeys.biometricEnabled,
-                value: 'false',
-              );
-            }
-          } catch (_) {
-            // Do not silently disable biometric protection or bypass it on an
-            // unexpected authentication failure; require manual login instead.
+          final authResult = await _deviceAuth.authenticate(
+            title: 'Unlock TrueLern',
+            reason:
+                'Verify your identity with biometrics or your device screen lock',
+          );
+          if (authResult.status == DeviceAuthStatus.noScreenLock) {
+            // A device without a secure lock cannot use this opt-in gate;
+            // clear the stale preference and retain the normal session flow.
+            await _deviceLockPrefs.setEnabled(false);
+          } else if (!authResult.isSuccess) {
+            // Do not silently disable biometric protection or bypass it on
+            // cancellation or failure; require manual login instead.
             state = const Unauthenticated();
             return false;
           }

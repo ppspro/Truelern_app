@@ -5,23 +5,15 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/device_auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
 import '../controllers/login_methods_controller.dart';
 import '../controllers/login_methods_state.dart';
 import '../widgets/parent_hamburger_drawer.dart';
 
-/// Parent Login Methods Screen connected to real TrueLern Backend API.
-///
-/// Figma Source of Truth: `Parent(full app)_TreLern`, Frame: `Login Methods` (Node 104:462).
-/// Displays:
-/// - Header with Back button and centered Title "Login Methods"
-/// - Gradient background (Lavender -> Sky Blue -> White)
-/// - Method 1: WhatsApp (real parent phone from API) with green accent border & "Verified" badge
-/// - Method 2: Email (real parent email from API) with green accent border & "Verified" badge
-/// - Method 3: Device PIN/password fallback for phones without biometrics
-/// - Method 4: Biometrics (Face ID / Fingerprint) with blue accent border & "Device Only" badge
-/// - Footer Note: Lock icon & "TrueLern uses secure verification. No passwords required."
+/// Parent Login Methods Screen connected to real TrueLern Backend API
+/// and live device lock / biometric capabilities.
 class ParentLoginMethodsScreen extends ConsumerStatefulWidget {
   const ParentLoginMethodsScreen({super.key});
 
@@ -37,17 +29,200 @@ class _ParentLoginMethodsScreenState
   static const _svgBiometric = 'assets/icons/login_biometric.svg';
   static const _svgLock = 'assets/icons/login_lock.svg';
 
+  DeviceAuthCapability _capability = const DeviceAuthCapability.none();
+  bool _deviceAuthLoaded = false;
+  bool _deviceLockEnabled = false;
+  bool _deviceAuthBusy = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(loginMethodsControllerProvider.notifier).loadLoginMethods();
+      _loadDeviceSecurity();
     });
+  }
+
+  Future<void> _loadDeviceSecurity() async {
+    final deviceAuth = ref.read(deviceAuthServiceProvider);
+    final prefs = ref.read(deviceLockPreferenceStoreProvider);
+    final capability = await deviceAuth.getCapability();
+    final enabled = await prefs.isEnabled();
+    if (!mounted) return;
+    setState(() {
+      _capability = capability;
+      _deviceLockEnabled = enabled && capability.isDeviceSecure;
+      _deviceAuthLoaded = true;
+    });
+  }
+
+  Future<void> _showNoScreenLockDialog() async {
+    final deviceAuth = ref.read(deviceAuthServiceProvider);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Screen lock required'),
+        content: const Text(
+          'Set a PIN, pattern, password, fingerprint, or Face Unlock in your phone settings first to protect TrueLern.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              final opened = await deviceAuth.openSecuritySettings();
+              if (!opened && mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Open your device Settings > Security to set a screen lock.',
+                    ),
+                  ),
+                );
+              }
+            },
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleDeviceLockTap() async {
+    if (_deviceAuthBusy) return;
+    final prefs = ref.read(deviceLockPreferenceStoreProvider);
+    final deviceAuth = ref.read(deviceAuthServiceProvider);
+
+    if (!_capability.isDeviceSecure) {
+      await _showNoScreenLockDialog();
+      return;
+    }
+
+    if (_deviceLockEnabled) {
+      await prefs.setEnabled(false);
+      if (!mounted) return;
+      setState(() => _deviceLockEnabled = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Device lock login disabled.')),
+      );
+      return;
+    }
+
+    setState(() => _deviceAuthBusy = true);
+    try {
+      final result = await deviceAuth.authenticate(
+        title: 'Enable TrueLern Lock',
+        reason:
+            'Confirm your biometrics or device screen lock to enable quick unlock',
+      );
+      if (!mounted) return;
+      if (result.isSuccess) {
+        await prefs.setEnabled(true);
+        if (!mounted) return;
+        setState(() => _deviceLockEnabled = true);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Device lock enabled for next app startup.'),
+          ),
+        );
+      } else if (result.needsSecuritySettings) {
+        await _showNoScreenLockDialog();
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              result.message ??
+                  'Device lock was not enabled because verification was not completed.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _deviceAuthBusy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(loginMethodsControllerProvider);
+
+    final pinAvailable = _deviceAuthLoaded && _capability.isDeviceSecure;
+    final bioAvailable = _deviceAuthLoaded && _capability.hasBiometrics;
+
+    final pinSubtitle = !_deviceAuthLoaded
+        ? 'Checking device screen lock...'
+        : pinAvailable
+        ? (_deviceLockEnabled
+              ? 'Enabled for app startup unlock'
+              : 'Tap to enable PIN, pattern, or password lock')
+        : 'No screen lock set on this device';
+
+    final pinBadge = !_deviceAuthLoaded
+        ? 'Checking'
+        : pinAvailable
+        ? (_deviceLockEnabled ? 'Enabled' : 'Available')
+        : 'Not Set Up';
+
+    final bioSubtitle = !_deviceAuthLoaded
+        ? 'Checking biometric hardware...'
+        : bioAvailable
+        ? (_deviceLockEnabled
+              ? '${_capability.subtitle} · Enabled'
+              : _capability.subtitle)
+        : 'Not available on this device';
+
+    final bioBadge = !_deviceAuthLoaded
+        ? 'Checking'
+        : bioAvailable
+        ? (_deviceLockEnabled ? 'Enabled' : 'Available')
+        : 'Unavailable';
+
+    final successColor = context.themed(
+      const Color(0xFF10B981),
+      AppDarkColors.success,
+    );
+    final successBg = context.themed(
+      const Color(0x1A10B981),
+      AppDarkColors.successBg,
+    );
+    final successBorder = context.themed(
+      const Color(0x3310B981),
+      AppDarkColors.success.withValues(alpha: 0.35),
+    );
+    final primaryColor = context.themed(
+      const Color(0xFF3B82F6),
+      AppDarkColors.primaryForeground,
+    );
+    final primaryBg = context.themed(
+      const Color(0x1A3B82F6),
+      AppDarkColors.infoBg,
+    );
+    final primaryBorder = context.themed(
+      const Color(0x333B82F6),
+      AppDarkColors.primary.withValues(alpha: 0.35),
+    );
+    final mutedColor = context.themed(
+      const Color(0xFF6B7280),
+      AppDarkColors.textSecondary,
+    );
+    final mutedBg = context.themed(
+      const Color(0x1A9CA3AF),
+      AppDarkColors.surfaceSecondary,
+    );
+    final mutedBorder = context.themed(
+      const Color(0x339CA3AF),
+      AppDarkColors.border,
+    );
+
+    final hasPhone =
+        state is LoginMethodsLoaded && state.methods.phone.isNotEmpty;
+    final hasEmail =
+        state is LoginMethodsLoaded && state.methods.email.isNotEmpty;
+    final hasPassword =
+        state is LoginMethodsLoaded && state.methods.hasPassword;
 
     return PopScope(
       canPop: false,
@@ -68,9 +243,9 @@ class _ParentLoginMethodsScreenState
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: context.themedColors(const [
-                Color(0xFFF3E8FF), // rgb(243, 232, 255)
-                Color(0xFFE0F2FE), // rgb(224, 242, 254)
-                Color(0xFFFFFFFF), // rgb(255, 255, 255)
+                Color(0xFFF3E8FF),
+                Color(0xFFE0F2FE),
+                Color(0xFFFFFFFF),
               ], AppDarkColors.canvasGradient),
               stops: const [0.0, 0.5, 1.0],
             ),
@@ -78,16 +253,16 @@ class _ParentLoginMethodsScreenState
           child: SafeArea(
             child: Column(
               children: [
-                // Header (Transactional - No Shell Nav) (Node 104:523)
                 _buildTopHeader(context),
-
-                // Main Content ScrollView (Node 104:463)
                 Expanded(
                   child: AppRefreshIndicator(
                     onRefresh: () async {
-                      await ref
-                          .read(loginMethodsControllerProvider.notifier)
-                          .loadLoginMethods(isRefresh: true);
+                      await Future.wait([
+                        ref
+                            .read(loginMethodsControllerProvider.notifier)
+                            .loadLoginMethods(isRefresh: true),
+                        _loadDeviceSecurity(),
+                      ]);
                     },
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(
@@ -119,7 +294,7 @@ class _ParentLoginMethodsScreenState
                                 const SizedBox(height: 16),
                               ],
 
-                              // Method 1: WhatsApp (Node 104:465)
+                              // Method 1: WhatsApp
                               _buildMethodCard(
                                 iconPath: _svgWhatsApp,
                                 iconWidth: 20,
@@ -132,32 +307,24 @@ class _ParentLoginMethodsScreenState
                                     : (state is LoginMethodsLoading
                                           ? 'Loading...'
                                           : 'Not configured'),
-                                accentColor: context.themed(
-                                  const Color(0xFF10B981),
-                                  AppDarkColors.success,
-                                ),
-                                badgeText:
-                                    state is LoginMethodsLoaded &&
-                                        state.methods.phone.isNotEmpty
-                                    ? 'Verified'
-                                    : 'Active',
-                                badgeTextColor: context.themed(
-                                  const Color(0xFF10B981),
-                                  AppDarkColors.success,
-                                ),
-                                badgeBgColor: context.themed(
-                                  const Color(0x1A10B981),
-                                  AppDarkColors.successBg,
-                                ),
-                                badgeBorderColor: context.themed(
-                                  const Color(0x3310B981),
-                                  AppDarkColors.success.withValues(alpha: 0.35),
-                                ),
+                                accentColor: hasPhone
+                                    ? successColor
+                                    : mutedColor,
+                                badgeText: hasPhone
+                                    ? 'Configured'
+                                    : 'Not Set',
+                                badgeTextColor: hasPhone
+                                    ? successColor
+                                    : mutedColor,
+                                badgeBgColor: hasPhone ? successBg : mutedBg,
+                                badgeBorderColor: hasPhone
+                                    ? successBorder
+                                    : mutedBorder,
                               ),
 
                               const SizedBox(height: 12),
 
-                              // Method 2: Email (Node 104:478)
+                              // Method 2: Email
                               _buildMethodCard(
                                 iconPath: _svgEmail,
                                 iconWidth: 20,
@@ -170,89 +337,120 @@ class _ParentLoginMethodsScreenState
                                     : (state is LoginMethodsLoading
                                           ? 'Loading...'
                                           : 'Not configured'),
-                                accentColor: context.themed(
-                                  const Color(0xFF10B981),
-                                  AppDarkColors.success,
-                                ),
-                                badgeText:
-                                    state is LoginMethodsLoaded &&
-                                        state.methods.email.isNotEmpty
-                                    ? 'Verified'
-                                    : 'Active',
-                                badgeTextColor: context.themed(
-                                  const Color(0xFF10B981),
-                                  AppDarkColors.success,
-                                ),
-                                badgeBgColor: context.themed(
-                                  const Color(0x1A10B981),
-                                  AppDarkColors.successBg,
-                                ),
-                                badgeBorderColor: context.themed(
-                                  const Color(0x3310B981),
-                                  AppDarkColors.success.withValues(alpha: 0.35),
-                                ),
+                                accentColor: hasEmail
+                                    ? successColor
+                                    : mutedColor,
+                                badgeText: hasEmail
+                                    ? 'Configured'
+                                    : 'Not Set',
+                                badgeTextColor: hasEmail
+                                    ? successColor
+                                    : mutedColor,
+                                badgeBgColor: hasEmail ? successBg : mutedBg,
+                                badgeBorderColor: hasEmail
+                                    ? successBorder
+                                    : mutedBorder,
                               ),
 
                               const SizedBox(height: 12),
 
-                              // Method 3: PIN
+                              // Method 3: Account Password (from backend security.hasPassword)
+                              if (state is LoginMethodsLoaded) ...[
+                                _buildMethodCard(
+                                  iconPath: _svgLock,
+                                  iconWidth: 16,
+                                  iconHeight: 20,
+                                  title: 'Password',
+                                  subtitle: hasPassword
+                                      ? 'Password sign-in is enabled on your account'
+                                      : 'No password set on this account',
+                                  accentColor: hasPassword
+                                      ? primaryColor
+                                      : mutedColor,
+                                  badgeText: hasPassword ? 'Set' : 'Not Set',
+                                  badgeTextColor: hasPassword
+                                      ? primaryColor
+                                      : mutedColor,
+                                  badgeBgColor: hasPassword
+                                      ? primaryBg
+                                      : mutedBg,
+                                  badgeBorderColor: hasPassword
+                                      ? primaryBorder
+                                      : mutedBorder,
+                                ),
+                                const SizedBox(height: 12),
+                              ],
+
+                              // Method 4: Device PIN / Screen Lock (dynamic, interactive)
                               _buildMethodCard(
                                 iconPath: _svgLock,
                                 iconWidth: 16,
                                 iconHeight: 20,
                                 title: 'PIN',
-                                subtitle: 'Device PIN / password fallback',
-                                accentColor: context.themed(
-                                  const Color(0xFF9CA3AF),
-                                  AppDarkColors.textMuted,
-                                ),
-                                badgeText: 'Device security',
-                                badgeTextColor: context.themed(
-                                  const Color(0xFF6B7280),
-                                  AppDarkColors.textSecondary,
-                                ),
-                                badgeBgColor: context.themed(
-                                  const Color(0x1A9CA3AF),
-                                  AppDarkColors.surfaceSecondary,
-                                ),
-                                badgeBorderColor: context.themed(
-                                  const Color(0x339CA3AF),
-                                  AppDarkColors.border,
-                                ),
+                                subtitle: pinSubtitle,
+                                accentColor: _deviceLockEnabled
+                                    ? successColor
+                                    : (pinAvailable
+                                          ? primaryColor
+                                          : mutedColor),
+                                badgeText: _deviceAuthBusy && !bioAvailable
+                                    ? 'Checking'
+                                    : pinBadge,
+                                badgeTextColor: _deviceLockEnabled
+                                    ? successColor
+                                    : (pinAvailable
+                                          ? primaryColor
+                                          : mutedColor),
+                                badgeBgColor: _deviceLockEnabled
+                                    ? successBg
+                                    : (pinAvailable ? primaryBg : mutedBg),
+                                badgeBorderColor: _deviceLockEnabled
+                                    ? successBorder
+                                    : (pinAvailable
+                                          ? primaryBorder
+                                          : mutedBorder),
+                                onTap: _handleDeviceLockTap,
                               ),
 
                               const SizedBox(height: 12),
 
-                              // Method 4: Biometrics (Node 104:504)
+                              // Method 5: Biometrics (dynamic, interactive when hardware exists)
                               _buildMethodCard(
                                 iconPath: _svgBiometric,
                                 iconWidth: 18,
                                 iconHeight: 20,
                                 title: 'Biometrics',
-                                subtitle:
-                                    'Face ID / Fingerprint (Local Device)',
-                                accentColor: context.themed(
-                                  const Color(0xFF3B82F6),
-                                  AppDarkColors.primaryForeground,
-                                ),
-                                badgeText: 'Device Only',
-                                badgeTextColor: context.themed(
-                                  const Color(0xFF3B82F6),
-                                  AppDarkColors.primaryForeground,
-                                ),
-                                badgeBgColor: context.themed(
-                                  const Color(0x1A3B82F6),
-                                  AppDarkColors.infoBg,
-                                ),
-                                badgeBorderColor: context.themed(
-                                  const Color(0x333B82F6),
-                                  AppDarkColors.primary.withValues(alpha: 0.35),
-                                ),
+                                subtitle: bioSubtitle,
+                                accentColor: _deviceLockEnabled && bioAvailable
+                                    ? successColor
+                                    : (bioAvailable
+                                          ? primaryColor
+                                          : mutedColor),
+                                badgeText: _deviceAuthBusy && bioAvailable
+                                    ? 'Checking'
+                                    : bioBadge,
+                                badgeTextColor:
+                                    _deviceLockEnabled && bioAvailable
+                                    ? successColor
+                                    : (bioAvailable
+                                          ? primaryColor
+                                          : mutedColor),
+                                badgeBgColor: _deviceLockEnabled && bioAvailable
+                                    ? successBg
+                                    : (bioAvailable ? primaryBg : mutedBg),
+                                badgeBorderColor:
+                                    _deviceLockEnabled && bioAvailable
+                                    ? successBorder
+                                    : (bioAvailable
+                                          ? primaryBorder
+                                          : mutedBorder),
+                                onTap: bioAvailable
+                                    ? _handleDeviceLockTap
+                                    : null,
                               ),
 
                               const SizedBox(height: 32),
 
-                              // Footer Note (Node 104:518)
                               _buildFooterNote(),
 
                               const SizedBox(height: 32),
@@ -271,7 +469,6 @@ class _ParentLoginMethodsScreenState
     );
   }
 
-  /// Error banner with retry button
   Widget _buildErrorCard(String error) {
     return Container(
       width: double.infinity,
@@ -343,14 +540,12 @@ class _ParentLoginMethodsScreenState
     );
   }
 
-  /// Top header matching transparent Home Screen AppBar geometry
   Widget _buildTopHeader(BuildContext context) {
     return Container(
       height: 59,
       padding: const EdgeInsets.only(left: 16, right: 56),
       child: Row(
         children: [
-          // Back button (Node 104:525)
           InkWell(
             borderRadius: BorderRadius.circular(9999),
             onTap: () {
@@ -372,8 +567,6 @@ class _ParentLoginMethodsScreenState
               ),
             ),
           ),
-
-          // Centered Title (Node 104:529)
           Expanded(
             child: Center(
               child: Text(
@@ -395,7 +588,6 @@ class _ParentLoginMethodsScreenState
     );
   }
 
-  /// Single login method card matching Figma Nodes 104:465, 104:478, 104:504
   Widget _buildMethodCard({
     required String iconPath,
     required double iconWidth,
@@ -407,8 +599,9 @@ class _ParentLoginMethodsScreenState
     required Color badgeTextColor,
     required Color badgeBgColor,
     required Color badgeBorderColor,
+    VoidCallback? onTap,
   }) {
-    return Container(
+    final card = Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: context.themed(const Color(0xFFFAF8FF), AppDarkColors.surface),
@@ -418,7 +611,7 @@ class _ParentLoginMethodsScreenState
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x0A000000), // rgba(0, 0, 0, 0.04)
+            color: Color(0x0A000000),
             blurRadius: 20,
             offset: Offset(0, 4),
           ),
@@ -427,7 +620,6 @@ class _ParentLoginMethodsScreenState
       padding: const EdgeInsets.all(20),
       child: Row(
         children: [
-          // Neumorphic Icon Container (Node 104:467)
           Container(
             width: 48,
             height: 48,
@@ -474,10 +666,7 @@ class _ParentLoginMethodsScreenState
               ),
             ),
           ),
-
           const SizedBox(width: 16),
-
-          // Title & Subtitle
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -510,8 +699,7 @@ class _ParentLoginMethodsScreenState
               ],
             ),
           ),
-
-          // Pill Badge (Node 104:475)
+          const SizedBox(width: 8),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
             decoration: BoxDecoration(
@@ -532,9 +720,15 @@ class _ParentLoginMethodsScreenState
         ],
       ),
     );
+
+    if (onTap == null) return card;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: card,
+    );
   }
 
-  /// Footer note matching Figma Node 104:518
   Widget _buildFooterNote() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -552,10 +746,10 @@ class _ParentLoginMethodsScreenState
         const SizedBox(width: 8),
         Flexible(
           child: Text(
-            'TrueLern uses secure verification. No passwords\nrequired.',
+            'TrueLern uses secure account verification and optional device lock (biometrics or screen lock).',
             textAlign: TextAlign.center,
             style: GoogleFonts.hankenGrotesk(
-              fontSize: 15,
+              fontSize: 14,
               fontWeight: FontWeight.w400,
               height: 20 / 14,
               color: context.themed(

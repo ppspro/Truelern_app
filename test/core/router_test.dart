@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:truelearn/core/router/app_router.dart';
 import 'package:truelearn/core/router/route_names.dart';
+import 'package:truelearn/core/services/device_auth_service.dart';
 import 'package:truelearn/features/auth/data/models/auth_response.dart';
 import 'package:truelearn/features/auth/data/models/login_request.dart';
 import 'package:truelearn/features/auth/data/models/password_prompt_status.dart';
@@ -13,6 +14,18 @@ import 'package:truelearn/features/auth/domain/repositories/auth_repository.dart
 import 'package:truelearn/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:truelearn/features/auth/presentation/controllers/auth_state.dart';
 import 'package:truelearn/features/dashboard/domain/entities/demo_booking_entity.dart';
+
+class FakeDeviceLockPrefs implements DeviceLockPreferenceStore {
+  bool enabled = false;
+
+  @override
+  Future<bool> isEnabled() async => enabled;
+
+  @override
+  Future<void> setEnabled(bool value) async {
+    enabled = value;
+  }
+}
 
 class FakeAuthRepo implements AuthRepository {
   String? token;
@@ -91,7 +104,7 @@ void main() {
   group('Router Tests', () {
     test('routerProvider can be instantiated with initial location /splash and handles /splash', () {
       final container = ProviderContainer(
-        overrides: [authRepositoryProvider.overrideWithValue(FakeAuthRepo())],
+        overrides: [authRepositoryProvider.overrideWithValue(FakeAuthRepo()), deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs())],
       );
       addTearDown(container.dispose);
 
@@ -118,7 +131,7 @@ void main() {
       'CASE 9: RouterNotifier redirects unauthenticated users away from /parent to /login',
       (WidgetTester tester) async {
         final container = ProviderContainer(
-          overrides: [authRepositoryProvider.overrideWithValue(FakeAuthRepo())],
+          overrides: [authRepositoryProvider.overrideWithValue(FakeAuthRepo()), deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs())],
         );
         addTearDown(container.dispose);
 
@@ -153,7 +166,7 @@ void main() {
       'CASE 9: RouterNotifier redirects unauthenticated users away from nested parent routes to /login',
       (WidgetTester tester) async {
         final container = ProviderContainer(
-          overrides: [authRepositoryProvider.overrideWithValue(FakeAuthRepo())],
+          overrides: [authRepositoryProvider.overrideWithValue(FakeAuthRepo()), deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs())],
         );
         addTearDown(container.dispose);
 
@@ -187,7 +200,7 @@ void main() {
       (WidgetTester tester) async {
         final fakeRepo = FakeAuthRepo()..token = 'existing_valid_token';
         final container = ProviderContainer(
-          overrides: [authRepositoryProvider.overrideWithValue(fakeRepo)],
+          overrides: [authRepositoryProvider.overrideWithValue(fakeRepo), deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs())],
         );
         addTearDown(container.dispose);
 
@@ -222,7 +235,7 @@ void main() {
       (WidgetTester tester) async {
         final fakeRepo = FakeAuthRepo()..token = 'existing_valid_token';
         final container = ProviderContainer(
-          overrides: [authRepositoryProvider.overrideWithValue(fakeRepo)],
+          overrides: [authRepositoryProvider.overrideWithValue(fakeRepo), deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs())],
         );
         addTearDown(container.dispose);
 
@@ -310,7 +323,7 @@ void main() {
       (WidgetTester tester) async {
         final fakeRepo = FakeAuthRepo()..token = 'existing_valid_token';
         final container = ProviderContainer(
-          overrides: [authRepositoryProvider.overrideWithValue(fakeRepo)],
+          overrides: [authRepositoryProvider.overrideWithValue(fakeRepo), deviceLockPreferenceStoreProvider.overrideWithValue(FakeDeviceLockPrefs())],
         );
         addTearDown(container.dispose);
 

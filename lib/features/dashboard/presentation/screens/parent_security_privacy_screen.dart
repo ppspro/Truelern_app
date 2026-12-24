@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:local_auth/local_auth.dart';
 
-import '../../../../core/constants/storage_keys.dart';
 import '../../../../core/router/route_paths.dart';
+import '../../../../core/services/device_auth_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../widgets/parent_hamburger_drawer.dart';
 import '../../../../core/widgets/app_refresh_indicator.dart';
@@ -35,19 +33,20 @@ import '../../../../core/widgets/app_refresh_indicator.dart';
 /// STRICT RULES:
 /// - Zero backend calls / Zero API calls / Pure static frontend
 /// - No bottom navigation bar (matching Figma Node 104:314)
-class ParentSecurityPrivacyScreen extends StatefulWidget {
+class ParentSecurityPrivacyScreen extends ConsumerStatefulWidget {
   const ParentSecurityPrivacyScreen({super.key});
 
   @override
-  State<ParentSecurityPrivacyScreen> createState() =>
+  ConsumerState<ParentSecurityPrivacyScreen> createState() =>
       _ParentSecurityPrivacyScreenState();
 }
 
 class _ParentSecurityPrivacyScreenState
-    extends State<ParentSecurityPrivacyScreen> {
-  // Local state for the Biometric switch
+    extends ConsumerState<ParentSecurityPrivacyScreen> {
   bool _biometricEnabled = false;
   bool _biometricBusy = false;
+  bool _deviceSecure = false;
+  String _biometricTitle = 'App Lock';
   String _biometricSubtitle = 'Checking device security...';
 
   // Icon assets downloaded directly from Figma MCP asset server
@@ -63,9 +62,6 @@ class _ParentSecurityPrivacyScreenState
   static const _svgPrivacyPolicy = 'assets/icons/sec_privacy_policy.svg';
   static const _svgTerms = 'assets/icons/sec_terms.svg';
 
-  final LocalAuthentication _localAuthentication = LocalAuthentication();
-  final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
-
   @override
   void initState() {
     super.initState();
@@ -73,108 +69,100 @@ class _ParentSecurityPrivacyScreenState
   }
 
   Future<void> _loadBiometricPreference() async {
-    final value = await _secureStorage.read(key: StorageKeys.biometricEnabled);
-    String subtitle = 'Biometric or device screen lock';
-    try {
-      final supported = await _localAuthentication.isDeviceSupported();
-      if (!supported) {
-        subtitle = 'No secure screen lock set on this device';
-      } else {
-        final types = await _localAuthentication.getAvailableBiometrics();
-        final hasFace = types.contains(BiometricType.face);
-        final hasFingerprint =
-            types.contains(BiometricType.fingerprint) ||
-            types.contains(BiometricType.strong);
-        if (hasFace && hasFingerprint) {
-          subtitle = 'Fingerprint or Face Unlock';
-        } else if (hasFace) {
-          subtitle = 'Face ID / Face Unlock';
-        } else if (hasFingerprint) {
-          subtitle = 'Fingerprint Unlock';
-        } else {
-          subtitle = 'Device PIN, pattern, or password';
-        }
-      }
-    } catch (_) {
-      subtitle = 'Biometric or device screen lock';
-    }
-    if (mounted) {
-      setState(() {
-        _biometricEnabled = value == 'true';
-        _biometricSubtitle = subtitle;
-      });
-    }
+    final prefs = ref.read(deviceLockPreferenceStoreProvider);
+    final deviceAuth = ref.read(deviceAuthServiceProvider);
+    final enabled = await prefs.isEnabled();
+    final capability = await deviceAuth.getCapability();
+    if (!mounted) return;
+    setState(() {
+      _deviceSecure = capability.isDeviceSecure;
+      _biometricEnabled = enabled && capability.isDeviceSecure;
+      _biometricTitle =
+          capability.hasBiometrics ? 'Biometric Login' : 'Device Lock Login';
+      _biometricSubtitle = capability.subtitle;
+    });
+  }
+
+  Future<void> _showNoScreenLockDialog() async {
+    final deviceAuth = ref.read(deviceAuthServiceProvider);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Screen lock required'),
+        content: const Text(
+          'Set a PIN, pattern, password, fingerprint, or Face Unlock in your phone settings first to protect TrueLern.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () async {
+              Navigator.of(dialogContext).pop();
+              final opened = await deviceAuth.openSecuritySettings();
+              if (!opened && mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'Open your device Settings > Security to set a screen lock.',
+                    ),
+                  ),
+                );
+              }
+            },
+            child: const Text('Open Settings'),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _toggleBiometric() async {
     if (_biometricBusy) return;
+    final prefs = ref.read(deviceLockPreferenceStoreProvider);
+    final deviceAuth = ref.read(deviceAuthServiceProvider);
+
     if (_biometricEnabled) {
-      await _secureStorage.write(
-        key: StorageKeys.biometricEnabled,
-        value: 'false',
-      );
-      if (mounted) setState(() => _biometricEnabled = false);
+      await prefs.setEnabled(false);
+      if (mounted) {
+        setState(() => _biometricEnabled = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Device lock login disabled.')),
+        );
+      }
       return;
     }
+
     setState(() => _biometricBusy = true);
     try {
-      final supported = await _localAuthentication.isDeviceSupported();
-      if (!supported) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'This device has no secure biometric or device-lock method configured.',
-              ),
-            ),
-          );
-        }
-        return;
-      }
-      final authenticated = await _localAuthentication.authenticate(
-        localizedReason:
-            'Verify your identity with biometrics or your device PIN/password',
-        options: const AuthenticationOptions(
-          // false intentionally allows Android device PIN/password and iOS
-          // passcode fallback on phones without a fingerprint sensor.
-          biometricOnly: false,
-          stickyAuth: true,
-          useErrorDialogs: true,
-        ),
+      final result = await deviceAuth.authenticate(
+        title: 'Enable TrueLern Lock',
+        reason:
+            'Confirm your biometrics or device screen lock to enable quick unlock',
       );
-      if (authenticated) {
-        await _secureStorage.write(
-          key: StorageKeys.biometricEnabled,
-          value: 'true',
-        );
-        if (mounted) setState(() => _biometricEnabled = true);
-      } else if (mounted) {
+      if (!mounted) return;
+
+      if (result.isSuccess) {
+        await prefs.setEnabled(true);
+        if (!mounted) return;
+        setState(() {
+          _deviceSecure = true;
+          _biometricEnabled = true;
+        });
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text(
-              'Biometric login was not enabled because verification was not completed.',
-            ),
+            content: Text('Device lock enabled for next app startup.'),
           ),
         );
-      }
-    } on PlatformException catch (error) {
-      if (mounted) {
+      } else if (result.needsSecuritySettings) {
+        await _showNoScreenLockDialog();
+      } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              error.message?.trim().isNotEmpty == true
-                  ? error.message!
-                  : 'Unable to verify device biometrics or screen lock.',
-            ),
-          ),
-        );
-      }
-    } catch (_) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Biometric login could not be enabled on this device.',
+              result.message ??
+                  'Device lock was not enabled because verification was not completed.',
             ),
           ),
         );
@@ -249,10 +237,13 @@ class _ParentSecurityPrivacyScreenState
                                     title: 'Login Methods',
                                     subtitle: 'WhatsApp, Email, PIN, Biometric',
                                     showDivider: true,
-                                    onTap: () {
-                                      context.push(
+                                    onTap: () async {
+                                      await context.push(
                                         AppRoutePaths.parentLoginMethods,
                                       );
+                                      if (mounted) {
+                                        await _loadBiometricPreference();
+                                      }
                                     },
                                   ),
                                   _buildBiometricRow(),
@@ -640,7 +631,7 @@ class _ParentSecurityPrivacyScreenState
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  'Biometric Login',
+                  _biometricTitle,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 17,
                     fontWeight: FontWeight.w600,
@@ -652,7 +643,9 @@ class _ParentSecurityPrivacyScreenState
                   ),
                 ),
                 Text(
-                  _biometricSubtitle,
+                  _deviceSecure
+                      ? '$_biometricSubtitle${_biometricEnabled ? ' · On' : ''}'
+                      : _biometricSubtitle,
                   style: GoogleFonts.hankenGrotesk(
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
@@ -667,9 +660,16 @@ class _ParentSecurityPrivacyScreenState
             ),
           ),
 
-          // Switch toggle matching Figma Node 104:361 (44x24 pill)
-          GestureDetector(
-            onTap: _toggleBiometric,
+          if (_biometricBusy)
+            const SizedBox(
+              width: 22,
+              height: 22,
+              child: CircularProgressIndicator(strokeWidth: 2.2),
+            )
+          else
+            // Switch toggle matching Figma Node 104:361 (44x24 pill)
+            GestureDetector(
+              onTap: _toggleBiometric,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               width: 44,

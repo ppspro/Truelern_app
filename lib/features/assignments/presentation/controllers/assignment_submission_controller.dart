@@ -313,29 +313,19 @@ class AssignmentSubmissionController
       );
 
       AssignmentSubmissionEntity submission;
-      if (childId != null && childId.isNotEmpty) {
-        submission = await _repo.submitAssignment(
-          childStudentId: childId,
-          assignmentId: assignmentId,
-          fileName: fileName,
-          fileSize: fileSize,
-          fileType: fileType,
-          comments: comments,
-        );
-      } else {
-        await Future.delayed(const Duration(milliseconds: 500));
-        submission = AssignmentSubmissionEntity(
-          submittedAt: DateTime.now(),
-          status: SubmissionStatus.submitted,
-          files: [
-            SubmissionFileEntity(
-              fileName: fileName,
-              fileSize: fileSize,
-              fileType: fileType,
-            ),
-          ],
+      if (childId == null || childId.isEmpty) {
+        throw const ValidationFailure(
+          'Please select a child before submitting an assignment.',
         );
       }
+      submission = await _repo.submitAssignment(
+        childStudentId: childId,
+        assignmentId: assignmentId,
+        fileName: fileName,
+        fileSize: fileSize,
+        fileType: fileType,
+        comments: comments,
+      );
 
       final latest = getState(assignmentId);
       _updateState(
