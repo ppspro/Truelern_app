@@ -119,6 +119,9 @@ class _ParentShellScreenState extends ConsumerState<ParentShellScreen> {
       if (shouldExit == true) {
         await SystemNavigator.pop();
       }
+    } catch (_) {
+      // Never trap the user on Home if a route dialog fails unexpectedly.
+      await SystemNavigator.pop();
     } finally {
       _isExitDialogOpen = false;
     }

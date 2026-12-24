@@ -30,6 +30,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
 
   # Authorized Foundation Dependencies (Phase 1A Action 2B)
   flutter_riverpod: ^3.4.3

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/network/api_client.dart';
@@ -13,7 +14,8 @@ import 'features/auth/presentation/controllers/auth_state.dart';
 
 /// TrueLern application root widget.
 ///
-/// Configures MaterialApp with centralized GoRouter and design system theme.
+/// Configures MaterialApp with centralized GoRouter, localization delegates,
+/// and design system theme.
 class TrueLernApp extends ConsumerStatefulWidget {
   const TrueLernApp({super.key});
 
@@ -79,6 +81,19 @@ class _TrueLernAppState extends ConsumerState<TrueLernApp> {
         Locale('fr'),
         Locale('ar'),
       ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      localeResolutionCallback: (resolved, supported) {
+        if (resolved != null) {
+          for (final s in supported) {
+            if (s.languageCode == resolved.languageCode) return s;
+          }
+        }
+        return const Locale('en');
+      },
       routerConfig: router,
     );
   }
