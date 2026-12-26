@@ -36,9 +36,9 @@ class AppConfig {
   static const AppConfig production = AppConfig(
     environment: AppEnvironment.production,
     apiBaseUrl: 'https://truelern.visital.in/api',
-    connectTimeout: Duration(seconds: 15),
-    receiveTimeout: Duration(seconds: 15),
-    sendTimeout: Duration(seconds: 15),
+    connectTimeout: Duration(seconds: 25),
+    receiveTimeout: Duration(seconds: 35),
+    sendTimeout: Duration(seconds: 30),
   );
 }
 
