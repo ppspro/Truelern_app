@@ -44,6 +44,7 @@ class _DemoBookingDashboardScreenState
   bool _isNavigating = false;
   late DateTime _selectedDate;
   bool _showAllDaySlots = false;
+  bool _hasPromptedLinkChild = false;
 
   DateTime _normalizeDate(DateTime dt) => DateTime(dt.year, dt.month, dt.day);
 
@@ -109,8 +110,101 @@ class _DemoBookingDashboardScreenState
         ref
             .read(childDemoStatusControllerProvider.notifier)
             .resolveStatusForChild(studentId: activeStudentId);
+      } else if (childrenState is ChildrenLoaded &&
+          childrenState.children.isEmpty) {
+        _maybePromptLinkChild();
       }
     });
+  }
+
+  void _maybePromptLinkChild() {
+    if (_hasPromptedLinkChild || !mounted) return;
+    _hasPromptedLinkChild = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _showLinkChildPromptDialog();
+    });
+  }
+
+  Future<void> _showLinkChildPromptDialog({bool fromBookingTap = false}) async {
+    if (!mounted) return;
+    final shouldAdd = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0037B1).withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.person_add_alt_1_rounded,
+                  color: Color(0xFF0037B1),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  fromBookingTap
+                      ? 'Link a Child to Book Demo'
+                      : 'Link Your Child First',
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          content: Text(
+            'Add your child\'s profile first to book a free demo class, view schedules, and unlock their learning dashboard.',
+            style: GoogleFonts.hankenGrotesk(
+              fontSize: 14.5,
+              height: 1.45,
+              color: context.themed(
+                const Color(0xFF434655),
+                AppDarkColors.textSecondary,
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Later'),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF0037B1),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: const Text('Add Child'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldAdd == true && mounted) {
+      await context.push(AppRoutePaths.onboardingChild);
+      if (mounted) {
+        ref
+            .read(childrenControllerProvider.notifier)
+            .loadChildren(isRefresh: true);
+      }
+    }
   }
 
   @override
@@ -142,6 +236,9 @@ class _DemoBookingDashboardScreenState
 
     // Listen for child switching to refresh demo status
     ref.listen<ChildrenState>(childrenControllerProvider, (prev, next) {
+      if (next is ChildrenLoaded && next.children.isEmpty) {
+        _maybePromptLinkChild();
+      }
       if (next is ChildrenLoaded && next.activeChildId != null) {
         final prevId = prev is ChildrenLoaded ? prev.activeChildId : null;
         if (prevId != next.activeChildId) {
@@ -2175,6 +2272,10 @@ class _DemoBookingDashboardScreenState
                     final studentId = childrenState is ChildrenLoaded
                         ? childrenState.activeChildId ?? ''
                         : '';
+                    if (studentId.isEmpty) {
+                      _showLinkChildPromptDialog(fromBookingTap: true);
+                      return;
+                    }
                     final studentName = childrenState is ChildrenLoaded
                         ? childrenState.activeChild?.displayName
                         : null;
