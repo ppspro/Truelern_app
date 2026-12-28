@@ -331,18 +331,6 @@ class _ParentProfileScreenState extends ConsumerState<ParentProfileScreen> {
             topLeft: Radius.circular(32),
             topRight: Radius.circular(32),
           ),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A0F172A),
-              blurRadius: 25,
-              offset: Offset(0, 20),
-            ),
-            BoxShadow(
-              color: Color(0x1A0F172A),
-              blurRadius: 10,
-              offset: Offset(0, 8),
-            ),
-          ],
         ),
         child: Center(
           child: ConstrainedBox(
