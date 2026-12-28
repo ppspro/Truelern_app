@@ -21,7 +21,6 @@ abstract interface class SecureStorageService {
   Future<void> deleteActiveChildId();
 
   Future<void> clearAuthSession();
-
 }
 
 /// Standard production implementation backed by [FlutterSecureStorage].
@@ -100,7 +99,6 @@ class FlutterSecureStorageServiceImpl implements SecureStorageService {
     await _storage.delete(key: StorageKeys.activeChildId);
     await _storage.delete(key: StorageKeys.assessmentProxyToken);
   }
-
 }
 
 /// Global provider for [SecureStorageService].

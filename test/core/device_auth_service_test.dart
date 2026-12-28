@@ -137,3 +137,4 @@ void main() {
     expect(fakeLocalAuth.authenticateCalls, 1);
   });
 }
+

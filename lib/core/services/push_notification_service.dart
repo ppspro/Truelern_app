@@ -21,7 +21,14 @@ class PushNotificationService {
 
   static StreamSubscription<String>? _onTokenRefreshSub;
   static String? _registeredToken;
+  static String? _pendingToken;
   static bool _initialized = false;
+  static final StreamController<InAppNotificationEvent>
+  _inAppNotificationController =
+      StreamController<InAppNotificationEvent>.broadcast();
+
+  static Stream<InAppNotificationEvent> get inAppNotifications =>
+      _inAppNotificationController.stream;
 
   static Future<void> initializeAndRegister(
     ApiClient apiClient, {
@@ -38,12 +45,33 @@ class PushNotificationService {
         _initialized = true;
         FirebaseMessaging.onMessage.listen((message) {
           final notification = message.notification;
-          if (notification == null) return;
+          final rawTitle =
+              notification?.title ?? message.data['title']?.toString();
+          final rawBody =
+              notification?.body ?? message.data['body']?.toString();
+          if ((rawTitle == null || rawTitle.trim().isEmpty) &&
+              (rawBody == null || rawBody.trim().isEmpty)) {
+            return;
+          }
+          final title = (rawTitle != null && rawTitle.trim().isNotEmpty)
+              ? rawTitle.trim()
+              : 'TrueLern update';
+          final body = (rawBody != null && rawBody.trim().isNotEmpty)
+              ? rawBody.trim()
+              : 'You have a new update from TrueLern.';
+          final payload = _payloadFromMessage(message);
+          _inAppNotificationController.add(
+            InAppNotificationEvent(
+              title: title,
+              body: body,
+              payload: payload,
+            ),
+          );
           LocalNotificationService.instance.showNow(
             id: message.messageId?.hashCode.abs() ?? DateTime.now().millisecond,
-            title: notification.title ?? 'TrueLern update',
-            body: notification.body ?? 'You have a new update from TrueLern.',
-            payload: _payloadFromMessage(message),
+            title: title,
+            body: body,
+            payload: payload,
           );
         });
 
@@ -65,13 +93,16 @@ class PushNotificationService {
 
       final token = await messaging.getToken();
       if (token != null && token.trim().isNotEmpty) {
-        await _register(apiClient, token.trim());
+        final trimmed = token.trim();
+        if (kDebugMode) debugPrint('FCM_DEBUG_TOKEN: $trimmed');
+        await _register(apiClient, trimmed);
       }
 
       await _onTokenRefreshSub?.cancel();
       _onTokenRefreshSub = messaging.onTokenRefresh.listen((nextToken) {
         final trimmed = nextToken.trim();
         if (trimmed.isNotEmpty) {
+          if (kDebugMode) debugPrint('FCM_DEBUG_TOKEN: $trimmed');
           _register(apiClient, trimmed);
         }
       });
@@ -109,15 +140,40 @@ class PushNotificationService {
   }
 
   static Future<void> _register(ApiClient apiClient, String token) async {
-    final info = await PackageInfo.fromPlatform();
-    await apiClient.post<Map<String, dynamic>>(
-      '/notifications/devices',
-      data: {
-        'token': token,
-        'platform': Platform.isIOS ? 'ios' : 'android',
-        'appVersion': info.version,
-      },
-    );
-    _registeredToken = token;
+    _pendingToken = token;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      await apiClient.post<Map<String, dynamic>>(
+        '/notifications/devices',
+        data: {
+          'token': token,
+          'platform': Platform.isIOS ? 'ios' : 'android',
+          'appVersion': info.version,
+        },
+      );
+      _registeredToken = token;
+      _pendingToken = null;
+    } catch (error) {
+      // Treat 404 / transient failures as retryable; keep _pendingToken locally
+      // and retry on next login or app launch without surfacing UI errors.
+      if (kDebugMode) {
+        debugPrint('Push token registration deferred (will retry): $error');
+      }
+    }
   }
+
+  /// Exposed for diagnostics/retry checks without leaking to release UI.
+  static String? get pendingToken => _pendingToken;
+}
+
+class InAppNotificationEvent {
+  const InAppNotificationEvent({
+    required this.title,
+    required this.body,
+    this.payload,
+  });
+
+  final String title;
+  final String body;
+  final String? payload;
 }

@@ -1,0 +1,54 @@
+{
+  "project_info": {
+    "project_number": "765360296728",
+    "project_id": "truelern",
+    "storage_bucket": "truelern.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:765360296728:android:7b494e818253ccf43dc46d",
+        "android_client_info": {
+          "package_name": "com.truelern.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "765360296728-tm48hu83j5aokc1o6ccjg1ahtlkn9bjc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.truelern.app",
+            "certificate_hash": "608d11cc0f2ad253031fe5b0dd2c29273e47ce2a"
+          }
+        },
+        {
+          "client_id": "765360296728-9djdevn7k3vle3k4hjc0naq5k6el4s9e.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCT780loJzDDaaHsSCwc-5LVuJZXG8pkFI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "765360296728-9djdevn7k3vle3k4hjc0naq5k6el4s9e.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "765360296728-n98nmrlmtshlpucqracd6amu08s9156p.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.truelern.app"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
